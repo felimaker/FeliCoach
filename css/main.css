@@ -678,16 +678,13 @@ textarea,
 	padding-left: 40px; overflow: hidden;
 	}
   .home-logo-center {
-	  font-size: 0; line-height: 0; padding: calc(2px + 1.2vw); position: relative; background-color: #000;
+	  font-size: 0; line-height: 0; padding: calc(2px + 1.2vw); position: relative; background-color: #fff;
 	}
   .home-logo-right {
 	padding-right: 40px; overflow: hidden;
 	}
   .home-icon {
-	position: relative; display: block; width: 3.6vw; /* IE 11 fix */ width: 3.6vmax; 
-	background: transparent !important;
-    box-shadow: none !important;
-    border: none !important;
+	position: relative; display: block; width: 3.6vw; /* IE 11 fix */ width: 3.6vmax;
 	}
   .home-icon img {
    user-select: none; max-height: 100%;
@@ -2963,56 +2960,3 @@ button,
 #nprogress .spinner-icon {
   	border-top-color: #1851f1; border-left-color: #1851f1;
 	}
-
-	/* Card negro alrededor del icono + nombre */
-.home-name-card {
-    display: inline-block;
-    padding: 0.6rem 1.6rem;
-    border-radius: 999px;              /* totalmente redondo tipo "pill" */
-    background: #000000;
-    border: 1px solid rgba(255, 255, 255, 0.75);
-    box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
-}
-
-/* Dejamos que la animación siga igual, pero sin fondo blanco extra */
-.home-name-card .home-logo-center {
-    background: transparent;           /* quitamos el fondo blanco original */
-    padding: 0;                        /* el padding ya lo da .home-name-card */
-}
-
-/* Aseguramos que no se estire raro verticalmente */
-.home-name-card .home-icon {
-    vertical-align: middle;
-	background: transparent !important;
-    box-shadow: none !important;
-    border: none !important;
-}
-
-.home-name-card .home-text,
-.home-name-card .home-text-container-placeholder {
-    line-height: 1;
-}
-
-.site-alert {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #111;
-  color: #fff;
-  padding: 12px 20px;
-  border-radius: 999px;
-  font-size: 13px;
-  z-index: 9999;
-  opacity: 0;
-  display: none;
-  transition: opacity 0.4s ease;
-}
-
-.site-alert.success {
-  border: 1px solid #3ddc84;
-}
-
-.site-alert.error {
-  border: 1px solid #ff4d4f;
-}
