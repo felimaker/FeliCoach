@@ -6,14 +6,34 @@
 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- SEO PRINCIPAL -->
     <meta name="description"
-        content="FeliCoach – Carlos Molano, Business Mentor & Leadership Coach helping Latino entrepreneurs build strong, structured, and scalable businesses in the United States.">
+        content="FeliCoach – Business Mentor & Leadership Coach helping Latino entrepreneurs and business owners in the United States build strong, structured, and scalable businesses.">
     <meta name="keywords"
-        content="business mentor, leadership coach, latino entrepreneurs, business growth, leadership training, Carlos Molano, FeliCoach">
+        content="business mentor, leadership coach, latino entrepreneurs, business growth, leadership training, business structure, business strategy, Carlos Molano, FeliCoach">
     <meta name="author" content="Carlos Molano">
     <meta name="theme-color" content="#1755cf" />
 
-    <title>FeliCoach – Carlos Molano</title>
+    <title>FeliCoach – Business Mentor for Latino Entrepreneurs | Carlos Molano</title>
+
+    <!-- CANONICAL -->
+    <link rel="canonical" href="https://felicoach.com/">
+
+    <!-- OPEN GRAPH -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="FeliCoach – Business Mentor for Latino Entrepreneurs | Carlos Molano">
+    <meta property="og:description"
+        content="Helping Latino entrepreneurs and business owners in the United States build strong, structured, and scalable businesses through clarity, leadership, and practical strategy.">
+    <meta property="og:url" content="https://felicoach.com/">
+    <meta property="og:image" content="https://felicoach.com/images/home/Felicoach_BG_1.jpg">
+
+    <!-- TWITTER CARDS -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FeliCoach – Business Mentor for Latino Entrepreneurs">
+    <meta name="twitter:description"
+        content="Leadership & business mentoring to structure and scale your company in the United States.">
+    <meta name="twitter:image" content="https://felicoach.com/images/home/Felicoach_BG_1.jpg">
 
     <!-- FAV and TOUCH ICONS -->
     <link rel="shortcut icon" href="images/ico/favicon.ico">
@@ -21,7 +41,7 @@
 
     <!-- FONTS -->
     <link rel="stylesheet" href="css/fonts/jost/jost.css">
-    <link href="../../fonts.googleapis.com/cssaa28.css?family=Anton" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 
     <!-- STYLES -->
     <link rel="stylesheet" type="text/css" href="css/normalize.css">
@@ -34,6 +54,40 @@
 
     <!-- INITIAL SCRIPTS -->
     <script src="js/jquery.js"></script>
+
+    <!-- H1 OCULTO PARA SEO -->
+    <style>
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+
+    <!-- DATOS ESTRUCTURADOS (SCHEMA.ORG) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Carlos Molano",
+      "alternateName": "FeliCoach",
+      "jobTitle": "Business Mentor & Leadership Coach",
+      "url": "https://felicoach.com/",
+      "image": "https://felicoach.com/images/home/icon.svg",
+      "sameAs": [
+        "https://www.facebook.com/felicoach/",
+        "https://www.linkedin.com/in/felicoach/",
+        "https://www.instagram.com/felicoach/"
+      ],
+      "description": "Business Mentor & Leadership Coach helping Latino entrepreneurs and business owners build strong, structured, and scalable businesses in the United States."
+    }
+    </script>
 
     <!-- InstanceParam name="OnePageLayout" type="boolean" value="true" -->
     <!-- InstanceParam name="SoundEffects" type="boolean" value="true" -->
@@ -57,13 +111,6 @@
         <div class="home-bg" style="background-image: url(images/home/Felicoach_BG_1.jpg)"></div>
         <!-- HOME BG IMAGE -->
 
-        <!-- HOME BG LOGO (disabled) -->
-        <!--
-        <div class="home-bg-logo">
-            <img src="images/home/icon-bg.svg" alt="icon" />
-        </div>
-        -->
-
         <!-- .home-menu -->
         <nav class="home-menu">
             <a href="about.html" data-slug="about">
@@ -75,9 +122,6 @@
             <a href="portfolio.html" data-slug="portfolio">
                 <span class="item-name">Portfolio</span>
             </a>
-            <!-- <a href="blog-latest.html" data-slug="blog">
-                <span class="item-name">Blog</span>
-            </a> -->
             <a href="gallery.html" data-slug="gallery">
                 <span class="item-name">Gallery</span>
             </a>
@@ -90,22 +134,28 @@
         <!-- .home-heading -->
         <div class="home-heading">
 
+            <!-- H1 PARA SEO -->
+            <h1 class="visually-hidden">
+                FeliCoach – Business Mentor & Leadership Coach for Latino Entrepreneurs in the United States – Carlos
+                Molano
+            </h1>
+
             <!-- .home-logo -->
             <div class="home-logo">
 
                 <p class="home-job-title">Business Mentor</p>
 
                 <p class="home-marquee">
-                    Helping Entrepreneurs and business owners in the United States build strong, structured, and
-                    scalable businesses through clarity, leadership, and practical strategy.
-                    Helping Entrepreneurs and business owners in the United States build strong, structured, and
-                    scalable businesses through clarity, leadership, and practical strategy.
+                    Helping entrepreneurs and business owners in the United States build strong, structured, and scalable
+                    businesses through clarity, leadership, and practical strategy.
+                    Supporting Latino founders and business owners to create companies that grow with structure, numbers,
+                    and aligned leadership.
                 </p>
 
                 <i class="home-logo-left"><span>FeliCoach</span></i>
                 <i class="home-logo-center">
                     <span class="home-icon">
-                        <img src="images/home/icon.svg" alt="icon" />
+                        <img src="images/home/icon.svg" alt="FeliCoach icon" />
                     </span>
                     <span class="home-text-container">
                         <span class="home-text-container-placeholder">Carlos Molano</span>
@@ -122,9 +172,12 @@
 
         <!-- .home-social -->
         <p class="home-social">
-            <a class="social-link facebook" href="https://www.facebook.com/felicoach/" target="_blank"></a>
-            <a class="social-link linkedin" href="https://www.linkedin.com/in/felicoach/" target="_blank"></a>
-            <a class="social-link instagram" href="https://www.instagram.com/felicoach/" target="_blank"></a>
+            <a class="social-link facebook" href="https://www.facebook.com/felicoach/" target="_blank"
+                aria-label="FeliCoach on Facebook"></a>
+            <a class="social-link linkedin" href="https://www.linkedin.com/in/felicoach/" target="_blank"
+                aria-label="FeliCoach on LinkedIn"></a>
+            <a class="social-link instagram" href="https://www.instagram.com/felicoach/" target="_blank"
+                aria-label="FeliCoach on Instagram"></a>
         </p>
         <!-- .home-social -->
 
@@ -145,7 +198,7 @@
         </div>
         <!-- FULL SCREEN TOGGLE -->
 
-        <!-- BG AUDIO (you can remove this whole block if you want no music) -->
+        <!-- BG AUDIO CONFIRM -->
         <div class="bg-music-confirm">
             <p>Autoplay Music?</p>
             <p><a class="bg-music-yes">Yeah!</a> <a class="bg-music-no">Nope</a> </p>
@@ -174,7 +227,6 @@
     <!-- .one-page-content-->
     <div class="one-page-content">
 
-        <!-- close-page: changed to # so it doesn't go to Pixelwars -->
         <a href="#" class="close-page">
             <span class="close-text"></span>
         </a>
