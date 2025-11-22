@@ -214,6 +214,11 @@ dd {
 /* Bootstrap Grid Fix */
 @media (max-width:767px){
 	.col-xs-6:nth-child(2n+1) { clear: left; }
+	
+	/* Background position adjustment for mobile */
+	.page-layout {
+		background-position: 35% center;
+	}
 }
 
 /* CONTENT ALIGNMENT */
