@@ -65,6 +65,16 @@
             text-align: center;
             font-size: 14px;
         }
+
+        /* Improve spacing for reCAPTCHA and submit button */
+        .contact-form-centered .g-recaptcha {
+            display: inline-block;
+            margin: 12px 0 18px;
+        }
+        .contact-form-centered .submit.button.primary {
+            display: inline-block;
+            margin-top: 4px;
+        }
     </style>
 
 </head>
@@ -247,7 +257,7 @@
                                         <!-- .contact-form -->
                                         <div class="contact-form contact-form-centered">
                                             <form id="contact-form" method="post"
-                                                action="https://script.google.com/macros/s/AKfycbxKJcZ4uodmwkCRm3T0beqXYfWPaZ2OpvyAKhXJVNDBZsbNVzr1G6uwFiVu_jdoXaNU/exec">
+                                                action="https://script.google.com/macros/s/AKfycbw55tUrKnWyUeUbzsS0sEZBKve755DBU5Kc7bSdgqBNm1PEwbC1AdY9X6x3Y99bfrac/exec">
 
                                                 <input type="hidden" name="subject" id="subject"
                                                     value="You have a new message from FeliCoach!">
@@ -273,9 +283,11 @@
                                                         name="message" id="message" required></textarea>
                                                 </p>
 
-                                                <p>
-                                                    <button type="submit" class="submit button primary">Send</button>
-                                                </p>
+                                                    <div class="g-recaptcha" data-sitekey="6LeZfB8sAAAAAMyqNDDu_eftO7l9_48e-LNpamDM"></div>
+
+                                                    <p>
+                                                        <button type="submit" class="submit button primary">Send</button>
+                                                    </p>
                                             </form>
 
                                             <p id="contact-result" style="display:none; margin-top:10px;"></p>
@@ -343,6 +355,8 @@
     <script src="js/resize-sensor.js"></script>
     <script src="js/jquery-sticky-sidebar.js"></script>
     <script src="js/main.js"></script>
+    <!-- Google reCAPTCHA v2 -->
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
     <!-- SCRIPT PARA ENVIAR A GOOGLE APPS SCRIPT (FORZAR SOLO 1 HANDLER) -->
     <script>
@@ -358,6 +372,18 @@
             $form.on('submit', function (e) {
                 e.preventDefault();
 
+                // Validate reCAPTCHA before sending
+                try {
+                    const captchaResponse = (typeof grecaptcha !== 'undefined') ? grecaptcha.getResponse() : '';
+                    if (!captchaResponse) {
+                        showModal('⚠ Verify reCAPTCHA', 'Please check the reCAPTCHA box before sending your message.');
+                        return;
+                    }
+                } catch (_) {
+                    showModal('⚠ reCAPTCHA not loaded', 'Please reload the page and try again.');
+                    return;
+                }
+
                 const formData = $form.serialize();
 
                 // Mostrar animación de “enviando”
@@ -372,52 +398,47 @@
                             const data = typeof res === 'string' ? JSON.parse(res) : res;
 
                             if (data.result === 'success') {
-                                showAlert('Thank you! Your message has been sent.', 'success');
+                                showModal('✓ Message Sent Successfully', 'Thank you! Your message has been sent. We will get back to you soon.');
                                 $form[0].reset();
+                                if (typeof grecaptcha !== 'undefined') { grecaptcha.reset(); }
                             } else {
-                                showAlert(
-                                    'There was a problem sending your message. Please try again.',
-                                    'error');
+                                showModal('✗ Error', 'There was a problem sending your message. Please try again.');
                             }
 
                         } catch (e) {
                             // Si la respuesta no es JSON, asumimos que fue exitosa (Apps Script estándar)
-                            showAlert('Thank you! Your message has been sent.', 'success');
+                            showModal('✓ Message Sent Successfully', 'Thank you! Your message has been sent. We will get back to you soon.');
                             $form[0].reset();
+                            if (typeof grecaptcha !== 'undefined') { grecaptcha.reset(); }
                         }
                     },
                     error: function () {
-                        showAlert('Error sending your message. Please try again.', 'error');
+                        showModal('✗ Error', 'Error sending your message. Please try again.');
                     }
                 });
             });
 
-            // 3. FUNCION: usar animación original del template
-            function showAlert(message, type) {
-                let bg = '#333';
-
-                if (type === 'success') bg = '#7ddc7d';
-                if (type === 'error') bg = '#ff8080';
-                if (type === 'info') bg = '#1755cf';
-
-                $alert
-                    .text(message)
-                    .css({
-                        'background': bg,
-                        'color': '#fff',
-                        'padding': '15px 20px',
-                        'border-radius': '6px',
-                        'text-align': 'center'
-                    })
-                    .addClass('visible animated fadeInDown');
-
-                // ocultar después de 3 segundos
-                setTimeout(() => {
-                    $alert.removeClass('fadeInDown').addClass('fadeOutUp');
-                    setTimeout(() => {
-                        $alert.removeClass('visible fadeOutUp');
-                    }, 600);
-                }, 3000);
+            // Modal helper using Magnific Popup
+            function showModal(title, message) {
+                $.magnificPopup.open({
+                    items: {
+                        src: `
+                            <div class="white-popup" style="max-width: 500px; margin: 40px auto; padding: 40px; background: #fff; border-radius: 8px; text-align: center;">
+                                <h2 style="color: #1755cf; margin-bottom: 20px; font-size: 24px;">${title}</h2>
+                                <p style="font-size: 16px; line-height: 1.6; color: #333;">${message}</p>
+                                <button onclick="$.magnificPopup.close();" style="margin-top: 30px; padding: 12px 30px; background: #1755cf; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; text-transform: uppercase;">Close</button>
+                            </div>
+                        `,
+                        type: 'inline'
+                    },
+                    mainClass: 'mfp-fade',
+                    removalDelay: 300,
+                    callbacks: {
+                        beforeOpen: function() {
+                            this.st.mainClass = 'mfp-zoom-in';
+                        }
+                    }
+                });
             }
 
         });
