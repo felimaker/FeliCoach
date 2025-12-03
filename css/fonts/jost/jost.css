@@ -3,8 +3,7 @@
 
 @font-face {
     font-family: 'Jost*';
-    src: url('jost-700-bold.woff2') format('woff2'),
-         url('jost-700-bold.woff') format('woff');
+    src: url('jost-700-bold.woff') format('woff');
     font-weight: bold;
     font-style: normal;
 

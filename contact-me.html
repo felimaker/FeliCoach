@@ -386,8 +386,8 @@
 
                 const formData = $form.serialize();
 
-                // Mostrar animación de “enviando”
-                showAlert('Sending your message...', 'info');
+                // Mostrar modal de estado de envío
+                showModal('Sending your message...', 'We are processing your message.');
 
                 $.ajax({
                     url: $form.attr('action'),
