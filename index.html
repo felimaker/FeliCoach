@@ -1,263 +1,1597 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js one-page-layout sound-effects" data-audio-tick="audio/tick.mp3"
-    data-click-ripple-animation="yes">
+<html lang="es" class="scroll-smooth">
 
 <head>
-
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- SEO PRINCIPAL -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carlos Molano · FeliCoach — Arquitectura Empresarial, IA & Liderazgo</title>
+    <link rel="icon" href="images/ico/favicon.ico" />
     <meta name="description"
-        content="FeliCoach – Business Mentor & Leadership Coach helping Latino entrepreneurs and business owners in the United States build strong, structured, and scalable businesses.">
-    <meta name="keywords"
-        content="business mentor, leadership coach, latino entrepreneurs, business growth, leadership training, business structure, business strategy, Carlos Molano, FeliCoach">
-    <meta name="author" content="Carlos Molano">
-    <meta name="theme-color" content="#1755cf" />
+        content="Mentor de Negocios, IA y Coach de Liderazgo Transformacional para dueños de negocio latinos en EE. UU. Dallas–Fort Worth, TX." />
 
-    <title>FeliCoach – Business Mentor for Latino Entrepreneurs | Carlos Molano</title>
+    <!-- Tipografías de Alto Contraste Editorial: Cormorant Garamond + Space Grotesk + Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet" />
 
-    <!-- CANONICAL -->
-    <link rel="canonical" href="https://felicoach.com/">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- OPEN GRAPH -->
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="FeliCoach – Business Mentor for Latino Entrepreneurs | Carlos Molano">
-    <meta property="og:description"
-        content="Helping Latino entrepreneurs and business owners in the United States build strong, structured, and scalable businesses through clarity, leadership, and practical strategy.">
-    <meta property="og:url" content="https://felicoach.com/">
-    <meta property="og:image" content="https://felicoach.com/images/home/Felicoach_BG_1.jpg">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- TWITTER CARDS -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="FeliCoach – Business Mentor for Latino Entrepreneurs">
-    <meta name="twitter:description"
-        content="Leadership & business mentoring to structure and scale your company in the United States.">
-    <meta name="twitter:image" content="https://felicoach.com/images/home/Felicoach_BG_1.jpg">
-
-    <!-- FAV and TOUCH ICONS -->
-    <link rel="shortcut icon" href="images/ico/favicon.ico">
-    <link rel="apple-touch-icon" href="images/ico/apple-touch-icon.png">
-
-    <!-- FONTS -->
-    <link rel="stylesheet" href="css/fonts/jost/jost.css">
-    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
-
-    <!-- STYLES -->
-    <link rel="stylesheet" type="text/css" href="css/normalize.css">
-    <link rel="stylesheet" type="text/css" href="css/bootstrap.css">
-    <link rel="stylesheet" type="text/css" href="js/nprogress/nprogress.css">
-    <link rel="stylesheet" type="text/css" href="js/jquery.magnific-popup/magnific-popup.css">
-    <link rel="stylesheet" type="text/css" href="css/fonts/fontello/css/fontello.css">
-    <link rel="stylesheet" type="text/css" href="css/main.css">
-    <link rel="stylesheet" type="text/css" href="css/768.css">
-
-    <!-- INITIAL SCRIPTS -->
-    <script src="js/jquery.js"></script>
-
-    <!-- H1 OCULTO PARA SEO -->
-    <style>
-        .visually-hidden {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border: 0;
-        }
-    </style>
-
-    <!-- DATOS ESTRUCTURADOS (SCHEMA.ORG) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Carlos Molano",
-      "alternateName": "FeliCoach",
-      "jobTitle": "Business Mentor & Leadership Coach",
-      "url": "https://felicoach.com/",
-      "image": "https://felicoach.com/images/home/icon.svg",
-      "sameAs": [
-        "https://www.facebook.com/felicoach/",
-        "https://www.linkedin.com/in/felicoach/",
-        "https://www.instagram.com/felicoach/"
-      ],
-      "description": "Business Mentor & Leadership Coach helping Latino entrepreneurs and business owners build strong, structured, and scalable businesses in the United States."
-    }
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alabaster: '#F5F3EE',
+                        paper: '#ECE9E1',
+                        obsidian: '#0D0E12',
+                        charcoal: '#171920',
+                        vermilion: {
+                            DEFAULT: '#E63926',
+                            dark: '#C52817'
+                        },
+                        champagne: {
+                            DEFAULT: '#C59B27',
+                            light: '#DFBA52'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
     </script>
 
-    <!-- InstanceParam name="OnePageLayout" type="boolean" value="true" -->
-    <!-- InstanceParam name="SoundEffects" type="boolean" value="true" -->
-    <!-- InstanceParam name="Sidebar" type="boolean" value="false" -->
-    <!-- InstanceParam name="PageDefault" type="boolean" value="false" -->
-    <!-- InstanceParam name="PageFixed" type="boolean" value="false" -->
-    <!-- InstanceParam name="PageFull" type="boolean" value="false" -->
-    <!-- InstanceParam name="PagePlain" type="boolean" value="true" -->
-    <!-- InstanceParam name="ClassicMenu" type="boolean" value="false" -->
+    <style>
+        :root {
+            --alabaster: #F5F3EE;
+            --obsidian: #0D0E12;
+            --vermilion: #E63926;
+            --champagne: #C59B27;
+        }
 
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            background-color: var(--alabaster);
+            color: var(--obsidian);
+            font-family: 'Inter', sans-serif;
+            overflow-x: clip;
+        }
+
+        ::selection {
+            background-color: #E63926;
+            color: #FFFFFF;
+        }
+
+        /* Cursor personalizado sutil en desktop */
+        @media (pointer: fine) {
+            .custom-cursor {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 14px;
+                height: 14px;
+                border-radius: 9999px;
+                background-color: #E63926;
+                pointer-events: none;
+                z-index: 9999;
+                transform: translate(-50%, -50%);
+                transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                    height 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                    background-color 0.25s ease,
+                    opacity 0.25s ease;
+                mix-blend-mode: difference;
+            }
+
+            .custom-cursor.hovered {
+                width: 44px;
+                height: 44px;
+                background-color: #FFFFFF;
+            }
+        }
+
+        /* Grilla arquitectónica sutil de fondo */
+        .arch-grid {
+            background-size: 64px 64px;
+            background-image:
+                linear-gradient(to right, rgba(13, 14, 18, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(13, 14, 18, 0.045) 1px, transparent 1px);
+        }
+
+        .arch-grid-dark {
+            background-size: 64px 64px;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        }
+
+        /* Animación de entrada por palabras en el Hero */
+        .word-mask {
+            display: inline-block;
+            overflow: hidden;
+            vertical-align: bottom;
+        }
+
+        .word-inner {
+            display: inline-block;
+            transform: translateY(110%);
+            opacity: 0;
+            animation: wordRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes wordRise {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Ticker cinético infinito */
+        @keyframes tickerMove {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .ticker-track {
+            display: flex;
+            width: max-content;
+            animation: tickerMove 34s linear infinite;
+        }
+
+        .ticker-wrap:hover .ticker-track {
+            animation-play-state: paused;
+        }
+
+        /* Barra de progreso de scroll superior */
+        .scroll-progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #E63926, #C59B27);
+            transform-origin: 0 50%;
+            transform: scaleX(0);
+            z-index: 9998;
+            pointer-events: none;
+        }
+
+        /* Scroll Reveal escalonado con profundidad */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(42px) scale(0.96);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+
+        .reveal-up.in-view {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reveal-up {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+            .ticker-track {
+                animation: none !important;
+            }
+        }
+
+        /* Bento Cards con elevación editorial */
+        .bento-card {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.3s ease;
+        }
+
+        .bento-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 24px 48px -16px rgba(13, 14, 18, 0.14);
+        }
+
+        /* Drawer lateral Slide-Over con física spring */
+        .drawer-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer-panel {
+            transform: translateX(100%);
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .drawer-backdrop.open .drawer-panel {
+            transform: translateX(0);
+        }
+
+        /* Ocultar scrollbar en carrusel horizontal pero permitir desplazamiento */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Botón magnético */
+        .magnetic-btn {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+        }
+    </style>
 </head>
 
+<body class="antialiased selection:bg-vermilion selection:text-white">
 
+    <!-- Barra de Progreso al Desplazar -->
+    <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
 
-<body>
+    <!-- Cursor Personalizado Desktop -->
+    <div id="customCursor" class="custom-cursor hidden lg:block"></div>
 
-    <!-- .home-wrap -->
-    <div class="home-wrap">
-
-        <!-- HOME BG IMAGE -->
-        <div class="home-bg" style="background-image: url(images/home/Felicoach_BG_8.png)"></div>
-        <!-- HOME BG IMAGE -->
-
-        <!-- .home-menu -->
-        <nav class="home-menu">
-            <a href="about.html" data-slug="about">
-                <span class="item-name">About</span>
+    <!-- =====================================================================
+       1. NAVEGACIÓN FLOTANTE MINIMALISTA (ESTILO EDITORIAL)
+  ====================================================================== -->
+    <header class="fixed top-4 inset-x-0 z-40 px-4 sm:px-6 lg:px-10 pointer-events-none">
+        <div
+            class="max-w-7xl mx-auto flex items-center justify-between pointer-events-auto bg-alabaster/85 backdrop-blur-xl border border-obsidian/10 rounded-full px-4 sm:px-6 py-2.5 shadow-sm">
+            <!-- Marca -->
+            <a href="#top" class="flex items-center gap-2.5 interactive-target">
+                <span
+                    class="w-8 h-8 rounded-full bg-obsidian text-alabaster flex items-center justify-center font-display font-bold text-xs tracking-tighter">
+                    FC
+                </span>
+                <div class="flex items-baseline gap-2">
+                    <span
+                        class="font-display font-bold text-sm sm:text-base tracking-tight text-obsidian">FeliCoach</span>
+                    <span class="hidden sm:inline text-xs text-obsidian/50 font-medium">· Carlos Molano</span>
+                </div>
             </a>
-            <a href="resume.html" data-slug="resume">
-                <span class="item-name">Resume</span>
+
+            <!-- Enlaces Ultra-Limpios -->
+            <nav
+                class="hidden md:flex items-center gap-7 text-xs font-display font-semibold uppercase tracking-wider text-obsidian/70">
+                <a href="#vision" class="hover:text-vermilion transition-colors interactive-target">Visión</a>
+                <a href="#metodo" class="hover:text-vermilion transition-colors interactive-target">Método</a>
+                <a href="#ecosistemas" class="hover:text-vermilion transition-colors interactive-target">Ecosistemas</a>
+                <a href="#sala" class="hover:text-vermilion transition-colors interactive-target">En la Sala</a>
+            </nav>
+
+            <!-- CTA Directo -->
+            <div class="flex items-center gap-2">
+                <a href="#diagnostico"
+                    class="magnetic-btn interactive-target px-4 sm:px-5 py-2 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-semibold text-xs tracking-wide flex items-center gap-2">
+                    <span>Diagnóstico 20m</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </a>
+                <button id="mobileNavToggle" aria-label="Menú"
+                    class="md:hidden p-2 rounded-full border border-obsidian/15 text-obsidian">
+                    <i data-lucide="menu" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobileNavMenu"
+            class="hidden md:hidden max-w-7xl mx-auto mt-2 pointer-events-auto bg-obsidian text-alabaster rounded-3xl p-6 shadow-2xl border border-white/10 space-y-3">
+            <a href="#vision" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">01 · Visión
+                &amp; Autoridad</a>
+            <a href="#metodo" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">02 · El
+                Método FeliCoach</a>
+            <a href="#ecosistemas" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">03 · 4
+                Ecosistemas &amp; Libros</a>
+            <a href="#sala" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">04 · En la
+                Sala</a>
+            <a href="https://wa.me/14695596166" target="_blank" rel="noopener noreferrer"
+                class="mt-3 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-vermilion text-white font-display font-semibold text-xs">
+                <span>WhatsApp (469) 559-6166</span>
             </a>
-            <a href="portfolio.html" data-slug="portfolio">
-                <span class="item-name">Portfolio</span>
-            </a>
-            <a href="gallery.html" data-slug="gallery">
-                <span class="item-name">Gallery</span>
-            </a>
-            <a href="contact-me.html" data-slug="contact" class="no-ajax">
-                <span class="item-name">Contact</span>
-            </a>
-        </nav>
-        <!-- .home-menu -->
+        </div>
+    </header>
 
-        <!-- .home-heading -->
-        <div class="home-heading">
+    <!-- =====================================================================
+       2. HERO CINÉTICO EDITORIAL (ALABASTRO + TIPOGRAFÍA MONUMENTAL)
+  ====================================================================== -->
+    <section id="top"
+        class="relative min-h-screen arch-grid pt-28 pb-16 sm:pt-36 sm:pb-20 flex flex-col justify-between overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 w-full my-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-end">
 
-            <!-- H1 PARA SEO -->
-            <h1 class="visually-hidden">
-                FeliCoach – Business Mentor & Leadership Coach for Latino Entrepreneurs in the United States – Carlos
-                Molano
-            </h1>
+                <!-- Columna Principal: Tipografía Monumental Animada por Palabras -->
+                <div class="lg:col-span-8">
+                    <!-- Píldora de Estado en Vivo -->
+                    <div
+                        class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-paper border border-obsidian/10 mb-8">
+                        <span class="relative flex h-2 w-2">
+                            <span
+                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-vermilion opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-vermilion"></span>
+                        </span>
+                        <span
+                            class="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian/80">
+                            Dallas–Fort Worth, TX · Disponible Q1 · Español / Inglés
+                        </span>
+                    </div>
 
-            <!-- .home-logo -->
-            <div class="home-logo">
+                    <!-- Titular Cinético -->
+                    <h1
+                        class="font-display font-bold text-4xl sm:text-6xl lg:text-[4.6rem] leading-[1.02] tracking-tight text-obsidian">
+                        <span class="word-mask"><span class="word-inner"
+                                style="animation-delay: 0.05s;">Estructura</span></span>
+                        <span class="word-mask"><span class="word-inner"
+                                style="animation-delay: 0.12s;">tu</span></span>
+                        <span class="word-mask"><span class="word-inner"
+                                style="animation-delay: 0.18s;">empresa.</span></span>
+                        <br />
+                        <span class="word-mask">
+                            <span
+                                class="word-inner font-serif italic font-bold text-vermilion text-5xl sm:text-7xl lg:text-[5.5rem] pr-2"
+                                style="animation-delay: 0.28s;">
+                                Libera
+                            </span>
+                        </span>
+                        <span class="word-mask"><span class="word-inner"
+                                style="animation-delay: 0.35s;">al</span></span>
+                        <span class="word-mask"><span class="word-inner"
+                                style="animation-delay: 0.42s;">líder.</span></span>
+                    </h1>
 
-                <p class="home-job-title">Business Mentor</p>
+                    <!-- Copy Quirúrgico (2 líneas) -->
+                    <p class="mt-7 text-base sm:text-xl text-obsidian/75 max-w-xl leading-relaxed">
+                        Mentoría de negocios, automatización con <strong
+                            class="text-obsidian font-semibold">Inteligencia Artificial</strong> y liderazgo
+                        transformacional para dueños de negocio latinos en EE. UU.
+                    </p>
 
-                <p class="home-marquee">
-                    Helping entrepreneurs and business owners in the United States build strong, structured, and scalable
-                    businesses through clarity, leadership, and practical strategy.
-                    Supporting Latino founders and business owners to create companies that grow with structure, numbers,
-                    and aligned leadership.
+                    <!-- Botones de Acción -->
+                    <div class="mt-9 flex flex-wrap items-center gap-4">
+                        <a href="#diagnostico"
+                            class="magnetic-btn interactive-target px-7 py-4 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-sm flex items-center gap-3 shadow-lg">
+                            <span>Agenda tu Diagnóstico Estratégico</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+
+                        <a href="https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20de%20FeliCoach%20y%20quiero%20conversar%20sobre%20mi%20negocio."
+                            target="_blank" rel="noopener noreferrer"
+                            class="interactive-target px-6 py-4 rounded-full bg-paper hover:bg-obsidian hover:text-alabaster border border-obsidian/15 font-display font-semibold text-sm flex items-center gap-2.5 transition-colors">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-vermilion"></i>
+                            <span>(469) 559-6166</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Tarjeta Flotante de Diagnóstico Rápido con Parallax -->
+                <div class="lg:col-span-4" id="heroParallaxCard">
+                    <div
+                        class="bg-obsidian text-alabaster rounded-[2rem] p-7 sm:p-8 shadow-2xl border border-white/10 relative overflow-hidden">
+                        <div
+                            class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-vermilion/20 blur-2xl pointer-events-none">
+                        </div>
+
+                        <div class="flex items-center justify-between mb-6">
+                            <span
+                                class="text-[11px] font-display uppercase tracking-[0.2em] text-champagne font-semibold">
+                                Carlos Molano · FeliCoach
+                            </span>
+                            <span
+                                class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-champagne">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+
+                        <p class="font-serif italic text-2xl sm:text-3xl leading-snug text-white mb-6">
+                            “El crecimiento real empieza cuando el dueño deja de sobrevivir y empieza a estructurar.”
+                        </p>
+
+                        <div
+                            class="pt-5 border-t border-white/10 flex items-center justify-between text-xs text-white/70">
+                            <span>Misión: +10,000 familias</span>
+                            <a href="#ecosistemas"
+                                class="text-champagne hover:underline font-display font-semibold flex items-center gap-1 interactive-target">
+                                <span>Explorar Oferta</span>
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+       3. CINTA CINÉTICA (TICKER) DE IMPACTO Y CREDENCIALES REALES
+  ====================================================================== -->
+    <div class="ticker-wrap bg-obsidian text-alabaster py-4 border-y border-white/10 overflow-hidden select-none">
+        <div class="ticker-track items-center gap-10">
+            <div
+                class="flex items-center gap-10 font-display text-xs sm:text-sm font-semibold tracking-[0.18em] uppercase">
+                <span class="text-champagne">+10 AÑOS MENTOREANDO DUEÑOS</span>
+                <span class="text-vermilion">●</span>
+                <span>SENA · COMPORTAMIENTO HUMANO (2019)</span>
+                <span class="text-vermilion">●</span>
+                <span class="text-champagne">+12 SUCURSALES ESCALADAS EN SALUD</span>
+                <span class="text-vermilion">●</span>
+                <span>PROWORKS · NEUROCOACHING &amp; BUSINESS COACHING (2017)</span>
+                <span class="text-vermilion">●</span>
+                <span>UNIV. TECNOLÓGICA FIDEL VELÁZQUEZ (2017)</span>
+                <span class="text-vermilion">●</span>
+                <span>THETAHEALING INSTITUTE OF KNOWLEDGE (2017)</span>
+                <span class="text-vermilion">●</span>
+            </div>
+            <!-- Duplicado exacto -->
+            <div class="flex items-center gap-10 font-display text-xs sm:text-sm font-semibold tracking-[0.18em] uppercase"
+                aria-hidden="true">
+                <span class="text-champagne">+10 AÑOS MENTOREANDO DUEÑOS</span>
+                <span class="text-vermilion">●</span>
+                <span>SENA · COMPORTAMIENTO HUMANO (2019)</span>
+                <span class="text-vermilion">●</span>
+                <span class="text-champagne">+12 SUCURSALES ESCALADAS EN SALUD</span>
+                <span class="text-vermilion">●</span>
+                <span>PROWORKS · NEUROCOACHING &amp; BUSINESS COACHING (2017)</span>
+                <span class="text-vermilion">●</span>
+                <span>UNIV. TECNOLÓGICA FIDEL VELÁZQUEZ (2017)</span>
+                <span class="text-vermilion">●</span>
+                <span>THETAHEALING INSTITUTE OF KNOWLEDGE (2017)</span>
+                <span class="text-vermilion">●</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+       4. BENTO GRID DE PRUEBA SOCIAL, POV CONTRARIO Y AUTORIDAD
+  ====================================================================== -->
+    <section id="vision" class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <!-- Encabezado Compacto -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 reveal-up">
+            <div>
+                <span class="font-display text-xs font-bold uppercase tracking-[0.2em] text-vermilion">01 ·
+                    Posicionamiento &amp; Prueba</span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight text-obsidian mt-1">
+                    Resultados verificados. <span class="font-serif italic font-normal text-obsidian/70">Cero
+                        humo.</span>
+                </h2>
+            </div>
+            <p class="text-sm text-obsidian/65 max-w-sm">
+                Trayectoria real en Colombia, México y Estados Unidos uniendo sistemas empresariales e inteligencia
+                emocional.
+            </p>
+        </div>
+
+        <!-- Bento Grid Asimétrico -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+
+            <!-- Card 1: Punto de Vista Contrario (Bloque Obsidiana) -->
+            <div
+                class="md:col-span-7 bg-obsidian text-alabaster rounded-[2rem] p-8 sm:p-11 bento-card flex flex-col justify-between reveal-up">
+                <div>
+                    <span
+                        class="inline-block px-3 py-1 rounded-full bg-vermilion/20 text-vermilion font-display text-[11px] font-bold uppercase tracking-widest mb-6">
+                        La Verdad del Estancamiento
+                    </span>
+                    <blockquote
+                        class="font-serif italic text-3xl sm:text-4xl lg:text-[2.65rem] leading-[1.12] text-white">
+                        “Más horas no escalan un negocio; <span class="text-champagne">la estructura y la madurez
+                            emocional del líder, sí.</span>”
+                    </blockquote>
+                </div>
+
+                <p class="mt-8 text-sm text-white/70 border-t border-white/10 pt-5">
+                    Los negocios latinos en EE. UU. no fallan por falta de trabajo duro, sino cuando el dueño se vuelve
+                    el cuello de botella de su propia operación.
+                </p>
+            </div>
+
+            <!-- Card 2: Métricas Gigantes Animadas -->
+            <div class="md:col-span-5 bg-paper rounded-[2rem] p-8 sm:p-10 border border-obsidian/10 bento-card grid grid-cols-2 gap-6 reveal-up"
+                style="transition-delay: 80ms;">
+                <div class="flex flex-col justify-between">
+                    <span class="font-display font-bold text-4xl sm:text-5xl text-obsidian tracking-tight">
+                        +<span class="stat-num" data-val="500">0</span>
+                    </span>
+                    <span class="text-xs font-medium text-obsidian/65 mt-2">Líderes y ejecutivos entrenados</span>
+                </div>
+
+                <div class="flex flex-col justify-between">
+                    <span class="font-display font-bold text-4xl sm:text-5xl text-vermilion tracking-tight">
+                        +<span class="stat-num" data-val="200">0</span>
+                    </span>
+                    <span class="text-xs font-medium text-obsidian/65 mt-2">Talleres y seminarios impartidos</span>
+                </div>
+
+                <div class="flex flex-col justify-between pt-4 border-t border-obsidian/10">
+                    <span class="font-display font-bold text-4xl sm:text-5xl text-obsidian tracking-tight">
+                        +<span class="stat-num" data-val="12">0</span>
+                    </span>
+                    <span class="text-xs font-medium text-obsidian/65 mt-2">Sucursales escaladas (Sector Médico)</span>
+                </div>
+
+                <div class="flex flex-col justify-between pt-4 border-t border-obsidian/10">
+                    <span class="font-display font-bold text-4xl sm:text-5xl text-champagne tracking-tight">
+                        +<span class="stat-num" data-val="10">0</span>
+                    </span>
+                    <span class="text-xs font-medium text-obsidian/65 mt-2">Años mentoreando dueños (+15 en
+                        liderazgo)</span>
+                </div>
+            </div>
+
+            <!-- Card 3: Historia del Mentor (Compacta) -->
+            <div
+                class="md:col-span-5 bg-white rounded-[2rem] p-8 border border-obsidian/10 bento-card flex flex-col justify-between reveal-up">
+                <div>
+                    <span class="text-[11px] font-display font-bold uppercase tracking-widest text-champagne">El
+                        Puente</span>
+                    <h3 class="font-display font-bold text-2xl text-obsidian mt-2">
+                        Tecnología médica a escala + Transformación humana.
+                    </h3>
+                    <p class="text-sm text-obsidian/70 mt-3 leading-relaxed">
+                        Ex Director de Tecnología y Procesos en cardiología (+12 sedes en Colombia). Comprobó en campo
+                        que <strong>toda empresa es el reflejo exacto de la estructura interior de quien la
+                            dirige</strong>.
+                    </p>
+                </div>
+                <div class="mt-6 flex items-center gap-2 text-xs font-display font-semibold text-obsidian">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-vermilion"></i>
+                    <span>Base: Dallas–Fort Worth, Texas · Impacto: +10,000 familias</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Pestañas Compactas de Autoridad Académica -->
+            <div class="md:col-span-7 bg-white rounded-[2rem] p-8 border border-obsidian/10 bento-card reveal-up"
+                style="transition-delay: 80ms;">
+                <div class="flex items-center justify-between mb-5">
+                    <span
+                        class="text-[11px] font-display font-bold uppercase tracking-widest text-obsidian/50">Credenciales
+                        Verificadas</span>
+                    <div class="flex gap-1.5" id="credTabs">
+                        <button onclick="selectCred(0)"
+                            class="cred-pill active px-3 py-1 rounded-full text-xs font-display font-bold bg-obsidian text-white cursor-pointer">2019</button>
+                        <button onclick="selectCred(1)"
+                            class="cred-pill px-3 py-1 rounded-full text-xs font-display font-bold bg-paper text-obsidian cursor-pointer">Neurocoaching</button>
+                        <button onclick="selectCred(2)"
+                            class="cred-pill px-3 py-1 rounded-full text-xs font-display font-bold bg-paper text-obsidian cursor-pointer">Coaching</button>
+                        <button onclick="selectCred(3)"
+                            class="cred-pill px-3 py-1 rounded-full text-xs font-display font-bold bg-paper text-obsidian cursor-pointer">ThetaHealing</button>
+                    </div>
+                </div>
+
+                <div id="credDisplay"
+                    class="p-6 rounded-2xl bg-alabaster border border-obsidian/10 min-h-[128px] flex flex-col justify-center">
+                    <!-- Inyectado por JS -->
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+       5. EL MÉTODO FELICOACH — STEPPER HORIZONTAL INTERACTIVO (1 FASE A LA VEZ)
+  ====================================================================== -->
+    <section id="metodo" class="py-20 sm:py-28 bg-obsidian text-alabaster arch-grid-dark relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal-up">
+                <div>
+                    <span class="font-display text-xs font-bold uppercase tracking-[0.2em] text-champagne">02 ·
+                        Arquitectura de Ejecución</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight text-white mt-1">
+                        El Método FeliCoach
+                    </h2>
+                </div>
+
+                <!-- Controles Anterior / Siguiente -->
+                <div class="flex items-center gap-3">
+                    <button onclick="stepMethod(-1)" aria-label="Fase anterior"
+                        class="interactive-target w-11 h-11 rounded-full border border-white/20 hover:border-champagne hover:text-champagne flex items-center justify-center transition-colors cursor-pointer">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                    <span id="stepperCounter"
+                        class="font-display text-sm font-bold tracking-widest px-2 text-champagne">01 / 06</span>
+                    <button onclick="stepMethod(1)" aria-label="Siguiente fase"
+                        class="interactive-target w-11 h-11 rounded-full bg-vermilion hover:bg-vermilion-dark text-white flex items-center justify-center transition-colors cursor-pointer">
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Nodos Interactivos -->
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-8 reveal-up" id="stepperNodes">
+                <!-- Renderizado por JS -->
+            </div>
+
+            <!-- Escenario Único de Fase Activa (Sin muros de texto) -->
+            <div id="stepperStage"
+                class="bg-charcoal border border-white/10 rounded-[2rem] p-8 sm:p-12 transition-all duration-300 reveal-up">
+                <!-- Contenido dinámico -->
+            </div>
+
+            <!-- Los 4 Pilares de "Liderazgo con Propósito" en Cápsulas Interactivas -->
+            <div class="mt-14 pt-10 border-t border-white/10 reveal-up">
+                <div class="text-xs font-display font-bold uppercase tracking-[0.2em] text-white/50 mb-5">
+                    Los 4 Pilares de Liderazgo con Propósito · Haz clic para revelar
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="pillarsContainer">
+                    <!-- Renderizado por JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+       6. ARQUITECTURA DE LOS 4 ECOSISTEMAS — DOCK + DRAWER LATERAL SLIDE-OVER
+  ====================================================================== -->
+    <section id="ecosistemas" class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal-up">
+            <div>
+                <span class="font-display text-xs font-bold uppercase tracking-[0.2em] text-vermilion">03 · Oferta
+                    Integral</span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight text-obsidian mt-1">
+                    4 Ecosistemas. <span class="font-serif italic font-normal text-obsidian/70">Un solo estándar.</span>
+                </h2>
+            </div>
+            <p class="text-sm text-obsidian/65 max-w-xs">
+                Haz clic en cualquier tarjeta para abrir su ficha completa, temario o módulos en el panel lateral.
+            </p>
+        </div>
+
+        <!-- Dock Selector de Ecosistema -->
+        <div class="inline-flex flex-wrap gap-2 p-2 rounded-3xl bg-paper border border-obsidian/10 mb-10 reveal-up">
+            <button onclick="setEcoFilter('negocios')" id="eco-btn-negocios"
+                class="eco-dock-btn active interactive-target px-5 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm bg-obsidian text-alabaster transition-all cursor-pointer">
+                I. Negocios &amp; IA (4)
+            </button>
+            <button onclick="setEcoFilter('liderazgo')" id="eco-btn-liderazgo"
+                class="eco-dock-btn interactive-target px-5 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm text-obsidian/75 hover:text-obsidian transition-all cursor-pointer">
+                II. Liderazgo Corporativo (4)
+            </button>
+            <button onclick="setEcoFilter('familia')" id="eco-btn-familia"
+                class="eco-dock-btn interactive-target px-5 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm text-obsidian/75 hover:text-obsidian transition-all cursor-pointer">
+                III. Familia &amp; Constelaciones (3)
+            </button>
+            <button onclick="setEcoFilter('patrimonio')" id="eco-btn-patrimonio"
+                class="eco-dock-btn interactive-target px-5 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm text-obsidian/75 hover:text-obsidian transition-all cursor-pointer">
+                IV. Libros &amp; WolfAuction (3)
+            </button>
+        </div>
+
+        <!-- Grid Limpio de Tarjetas Compactas -->
+        <div id="ecoCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5 reveal-up">
+            <!-- Inyectado por JS -->
+        </div>
+    </section>
+
+    <!-- =====================================================================
+       7. GALERÍA "EN LA SALA" — CARRUSEL ARRASTRABLE DE 9 MOMENTOS REALES
+  ====================================================================== -->
+    <section id="sala" class="py-20 sm:py-28 bg-paper border-y border-obsidian/10 overflow-hidden">
+        <div
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 reveal-up">
+            <div>
+                <span class="font-display text-xs font-bold uppercase tracking-[0.2em] text-vermilion">04 · Evidencia en
+                    Vivo</span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight text-obsidian mt-1">
+                    En la Sala <span class="font-serif italic font-normal text-obsidian/65">(9 Momentos)</span>
+                </h2>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="scrollGallery(-360)" aria-label="Desplazar izquierda"
+                    class="interactive-target w-10 h-10 rounded-full bg-white border border-obsidian/15 hover:bg-obsidian hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <button onclick="scrollGallery(360)" aria-label="Desplazar derecha"
+                    class="interactive-target w-10 h-10 rounded-full bg-white border border-obsidian/15 hover:bg-obsidian hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Track Horizontal Arrastrable -->
+        <div id="salaCarousel"
+            class="flex gap-5 overflow-x-auto no-scrollbar px-4 sm:px-6 lg:px-10 pb-4 cursor-grab active:cursor-grabbing select-none">
+            <!-- Renderizado por JS -->
+        </div>
+    </section>
+
+    <!-- =====================================================================
+       8. CONVERSIÓN FINAL — SELECTOR DE CUELLO DE BOTELLA EN 1 CLIC
+  ====================================================================== -->
+    <section id="diagnostico" class="py-24 sm:py-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div
+            class="bg-obsidian text-alabaster rounded-[2.5rem] p-8 sm:p-14 lg:p-16 relative overflow-hidden shadow-2xl reveal-up">
+            <div
+                class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-vermilion/20 blur-3xl pointer-events-none">
+            </div>
+
+            <div class="relative z-10 max-w-4xl">
+                <span
+                    class="inline-block px-3.5 py-1 rounded-full bg-white/10 text-champagne font-display text-xs font-bold uppercase tracking-widest mb-5">
+                    Diagnóstico Ejecutivo · 20 Minutos
+                </span>
+
+                <h2
+                    class="font-display font-bold text-3xl sm:text-5xl lg:text-6xl leading-[1.06] tracking-tight text-white">
+                    ¿Tu empresa depende <span class="font-serif italic text-vermilion font-normal">100% de ti</span>
+                    para funcionar hoy?
+                </h2>
+
+                <p class="mt-4 text-white/75 text-base sm:text-lg max-w-2xl">
+                    Selecciona tu cuello de botella principal ahora mismo y abre una conversación directa con Carlos en
+                    WhatsApp:
                 </p>
 
-                <i class="home-logo-left"><span>FeliCoach</span></i>
-                <i class="home-logo-center">
-                    <span class="home-icon">
-                        <img src="images/home/icon.svg" alt="FeliCoach icon" />
-                    </span>
-                    <span class="home-text-container">
-                        <span class="home-text-container-placeholder">Carlos Molano</span>
-                    </span>
-                    <span class="home-text">Carlos Molano</span>
-                </i>
-                <i class="home-logo-right"><span>Business Mentor</span></i>
+                <!-- Selector Interactivo en 1 Clic -->
+                <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="bottleneckSelector">
+                    <!-- Renderizado por JS -->
+                </div>
 
+                <!-- Barra de Acción Generada Dinámicamente -->
+                <div
+                    class="mt-8 pt-7 border-t border-white/15 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                    <div class="text-xs sm:text-sm text-white/70">
+                        Selección actual: <strong id="selectedBottleneckLabel"
+                            class="text-champagne font-display">Operación caótica / Todo depende de mí</strong>
+                    </div>
+
+                    <a id="finalWhatsAppCta"
+                        href="https://wa.me/14695596166?text=Hola%20Carlos%2C%20mi%20cuello%20de%20botella%20hoy%20es%3A%20Operaci%C3%B3n%20ca%C3%B3tica%20%2F%20Todo%20depende%20de%20m%C3%AD.%20Quiero%20mi%20Diagn%C3%B3stico%20de%2020%20minutos."
+                        target="_blank" rel="noopener noreferrer"
+                        class="magnetic-btn interactive-target px-7 py-4 rounded-full bg-vermilion hover:bg-vermilion-dark text-white font-display font-bold text-sm flex items-center justify-center gap-3 shadow-xl">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                        <span>Enviar a WhatsApp · (469) 559-6166</span>
+                    </a>
+                </div>
             </div>
-            <!-- .home-logo -->
-
         </div>
-        <!-- .home-heading -->
+    </section>
 
-        <!-- .home-social -->
-        <p class="home-social">
-            <a class="social-link facebook" href="https://www.facebook.com/felicoach/" target="_blank"
-                aria-label="FeliCoach on Facebook"></a>
-            <a class="social-link linkedin" href="https://www.linkedin.com/in/felicoach/" target="_blank"
-                aria-label="FeliCoach on LinkedIn"></a>
-            <a class="social-link instagram" href="https://www.instagram.com/felicoach/" target="_blank"
-                aria-label="FeliCoach on Instagram"></a>
+    <!-- =====================================================================
+       FOOTER ARQUITECTÓNICO
+  ====================================================================== -->
+    <footer class="border-t border-obsidian/10 py-12 px-4 sm:px-6 lg:px-10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <span
+                    class="w-8 h-8 rounded-full bg-obsidian text-alabaster flex items-center justify-center font-display font-bold text-xs">FC</span>
+                <span class="font-display font-bold text-sm text-obsidian">Carlos Molano · FeliCoach</span>
+                <span class="text-xs text-obsidian/50 hidden sm:inline">· Dallas–Fort Worth, Texas, EE. UU.</span>
+            </div>
+
+            <!-- Enlaces Verificados -->
+            <div
+                class="flex flex-wrap items-center justify-center gap-5 text-xs font-display font-semibold text-obsidian/70">
+                <a href="https://facebook.com/felicoach" target="_blank" rel="noopener noreferrer"
+                    class="hover:text-vermilion transition-colors interactive-target">Facebook @felicoach</a>
+                <a href="https://instagram.com/felicoach" target="_blank" rel="noopener noreferrer"
+                    class="hover:text-vermilion transition-colors interactive-target">Instagram @felicoach</a>
+                <a href="https://linkedin.com/in/felicoach" target="_blank" rel="noopener noreferrer"
+                    class="hover:text-vermilion transition-colors interactive-target">LinkedIn /in/felicoach</a>
+                <a href="https://github.com/felicoach" target="_blank" rel="noopener noreferrer"
+                    class="hover:text-vermilion transition-colors interactive-target">GitHub @felicoach</a>
+                <a href="https://wolf.auction/" target="_blank" rel="noopener noreferrer"
+                    class="text-vermilion hover:underline interactive-target">WolfAuction ↗</a>
+            </div>
+
+            <div class="text-xs text-obsidian/50">
+                © <span id="yearFooter"></span> FeliCoach
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+       DRAWER LATERAL (SLIDE-OVER) PARA DETALLE DE ECOSISTEMAS, LIBROS & MÓDULOS
+  ====================================================================== -->
+    <div id="ecoDrawerBackdrop"
+        class="drawer-backdrop fixed inset-0 z-50 bg-obsidian/65 backdrop-blur-sm flex justify-end" role="dialog"
+        aria-modal="true">
+        <div
+            class="drawer-panel w-full max-w-xl bg-alabaster text-obsidian h-full overflow-y-auto p-6 sm:p-10 shadow-2xl border-l border-obsidian/15 flex flex-col justify-between">
+            <div>
+                <!-- Top Bar Drawer -->
+                <div class="flex items-center justify-between pb-5 border-b border-obsidian/10">
+                    <span id="drawerCategoryTag"
+                        class="font-display text-xs font-bold uppercase tracking-widest text-vermilion">Ecosistema</span>
+                    <button onclick="closeEcoDrawer()" aria-label="Cerrar panel"
+                        class="interactive-target w-10 h-10 rounded-full bg-paper hover:bg-obsidian hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Contenido Inyectado -->
+                <div id="drawerBody" class="mt-6"></div>
+            </div>
+
+            <!-- Footer Sticky del Drawer -->
+            <div id="drawerFooter" class="mt-8 pt-5 border-t border-obsidian/10 flex flex-col sm:flex-row gap-3"></div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+       JAVASCRIPT: INTERACTIVIDAD, DATOS COMPLETOS Y ANIMACIONES
+  ====================================================================== -->
+    <script>
+        lucide.createIcons();
+        document.getElementById('yearFooter').textContent = new Date().getFullYear();
+
+        // Menú Móvil
+        const mobileToggle = document.getElementById('mobileNavToggle');
+        const mobileMenu = document.getElementById('mobileNavMenu');
+        mobileToggle.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+        /* ---------------------------------------------------------------------
+           1. CURSOR PERSONALIZADO & PARALLAX SUAVE EN HERO
+        ---------------------------------------------------------------------- */
+        const cursor = document.getElementById('customCursor');
+        const heroCard = document.getElementById('heroParallaxCard');
+
+        window.addEventListener('mousemove', (e) => {
+            if (cursor) {
+                cursor.style.left = `${e.clientX}px`;
+                cursor.style.top = `${e.clientY}px`;
+            }
+            if (heroCard && window.innerWidth >= 1024) {
+                const x = (e.clientX / window.innerWidth - 0.5) * -18;
+                const y = (e.clientY / window.innerHeight - 0.5) * -18;
+                heroCard.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+            }
+        });
+
+        function refreshCursorTargets() {
+            if (!cursor) return;
+            document.querySelectorAll('.interactive-target, button, a').forEach(el => {
+                el.onmouseenter = () => cursor.classList.add('hovered');
+                el.onmouseleave = () => cursor.classList.remove('hovered');
+            });
+        }
+        refreshCursorTargets();
+
+        /* ---------------------------------------------------------------------
+           2. SCROLL REVEAL ESCALONADO, PARALLAX AL DESPLAZAR & CONTADORES
+        ---------------------------------------------------------------------- */
+        const revealObs = new IntersectionObserver((entries) => {
+            let stagger = 0;
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.transitionDelay = `${Math.min(stagger * 70, 280)}ms`;
+                    entry.target.classList.add('in-view');
+                    stagger++;
+                    revealObs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+        function observeReveals(root = document) {
+            root.querySelectorAll('.reveal-up').forEach(el => revealObs.observe(el));
+        }
+        observeReveals();
+
+        // Motor de movimiento continuo ligado al scroll (GPU translate3d / scaleX)
+        const progressBar = document.getElementById('scrollProgressBar');
+        const salaSection = document.getElementById('sala');
+        let scrollRaf = null;
+
+        function updateScrollMotion() {
+            const y = window.scrollY;
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const p = maxScroll > 0 ? Math.min(1, y / maxScroll) : 0;
+            if (progressBar) progressBar.style.transform = `scaleX(${p.toFixed(4)})`;
+
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            // Parallax vertical en tarjeta del Hero al bajar
+            if (heroCard && y < 900) {
+                heroCard.style.transform = `translate3d(0, ${(y * 0.12).toFixed(1)}px, 0)`;
+            }
+
+            // Movimiento horizontal sutil en galería al cruzar la sección
+            const salaEl = document.getElementById('salaCarousel');
+            if (salaSection && salaEl && window.innerWidth >= 768) {
+                const rect = salaSection.getBoundingClientRect();
+                const vh = window.innerHeight;
+                if (rect.top < vh && rect.bottom > 0) {
+                    const shift = ((vh - rect.top) / (vh + rect.height) - 0.5) * -36;
+                    salaEl.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+                }
+            }
+
+            // Parallax sutil en tarjetas Bento visibles
+            document.querySelectorAll('.bento-card.in-view').forEach((card, idx) => {
+                const rect = card.getBoundingClientRect();
+                const centerOffset = (rect.top + rect.height * 0.5 - window.innerHeight * 0.5) * (idx % 2 === 0 ? -0.025 : 0.025);
+                card.style.translate = `0 ${Math.max(-14, Math.min(14, centerOffset)).toFixed(1)}px`;
+            });
+        }
+
+        window.addEventListener('scroll', () => {
+            if (scrollRaf) cancelAnimationFrame(scrollRaf);
+            scrollRaf = requestAnimationFrame(updateScrollMotion);
+        }, { passive: true });
+        updateScrollMotion();
+
+        // Botones magnéticos en desktop
+        if (window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+            document.querySelectorAll('.magnetic-btn').forEach(btn => {
+                btn.addEventListener('mousemove', (e) => {
+                    const r = btn.getBoundingClientRect();
+                    const dx = (e.clientX - (r.left + r.width / 2)) * 0.22;
+                    const dy = (e.clientY - (r.top + r.height / 2)) * 0.22;
+                    btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+                });
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = 'translate3d(0, 0, 0)';
+                });
+            });
+        }
+
+        let statsDone = false;
+        const statsObs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !statsDone) {
+                    statsDone = true;
+                    document.querySelectorAll('.stat-num').forEach(el => {
+                        const target = +el.dataset.val;
+                        const start = performance.now();
+                        const dur = 1500;
+                        function tick(now) {
+                            const p = Math.min((now - start) / dur, 1);
+                            const ease = 1 - Math.pow(1 - p, 3);
+                            el.textContent = Math.floor(ease * target);
+                            if (p < 1) requestAnimationFrame(tick);
+                            else el.textContent = target;
+                        }
+                        requestAnimationFrame(tick);
+                    });
+                }
+            });
+        }, { threshold: 0.3 });
+        const firstStat = document.querySelector('.stat-num');
+        if (firstStat) statsObs.observe(firstStat);
+
+        /* ---------------------------------------------------------------------
+           3. CREDENCIALES VERIFICADAS (TABS COMPACTAS)
+        ---------------------------------------------------------------------- */
+        const credentials = [
+            {
+                year: '2019',
+                title: 'Comportamiento Humano y Desarrollo Social',
+                org: 'SENA · Colombia',
+                note: 'Fundamento sistémico en conducta humana, dinámicas grupales y desarrollo organizacional.'
+            },
+            {
+                year: '2017',
+                title: 'Neurocoaching y Business Coaching',
+                org: 'Laboratorios Proworks Consulting Training',
+                note: 'Integración de neurociencia aplicada al liderazgo ejecutivo y toma de decisiones empresariales.'
+            },
+            {
+                year: '2017',
+                title: 'Ejecución de Sesiones de Coaching',
+                org: 'Universidad Tecnológica Fidel Velásquez',
+                note: 'Metodología estructurada de acompañamiento 1:1 y procesos de transformación medibles.'
+            },
+            {
+                year: '2017',
+                title: 'ThetaHealing Basic DNA',
+                org: 'ThetaHealing Institute of Knowledge',
+                note: 'Desbloqueo de creencias limitantes y patrones inconscientes que frenan al líder.'
+            }
+        ];
+
+        window.selectCred = function (idx) {
+            document.querySelectorAll('.cred-pill').forEach((btn, i) => {
+                if (i === idx) {
+                    btn.className = 'cred-pill active px-3 py-1 rounded-full text-xs font-display font-bold bg-obsidian text-white cursor-pointer';
+                } else {
+                    btn.className = 'cred-pill px-3 py-1 rounded-full text-xs font-display font-bold bg-paper text-obsidian cursor-pointer';
+                }
+            });
+            const c = credentials[idx];
+            document.getElementById('credDisplay').innerHTML = `
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-display font-bold text-xs uppercase tracking-wider text-vermilion">${c.org}</span>
+          <span class="font-display font-bold text-xs text-obsidian/50">${c.year}</span>
+        </div>
+        <h4 class="font-display font-bold text-lg sm:text-xl text-obsidian">${c.title}</h4>
+        <p class="text-xs sm:text-sm text-obsidian/70 mt-1.5">${c.note}</p>
+      `;
+        };
+        selectCred(0);
+
+        /* ---------------------------------------------------------------------
+           4. EL MÉTODO FELICOACH — STEPPER HORIZONTAL INTERACTIVO + 4 PILARES
+        ---------------------------------------------------------------------- */
+        const phases = [
+            {
+                num: '01',
+                name: 'Diagnóstico',
+                en: 'Assessment',
+                headline: 'Radiografía honesta sin puntos ciegos.',
+                desc: 'Evaluamos dónde está tu negocio, tu equipo y tu liderazgo hoy para detectar las fugas reales de tiempo y dinero.',
+                output: 'Mapa de Cuellos de Botella'
+            },
+            {
+                num: '02',
+                name: 'Claridad',
+                en: 'Clarity',
+                headline: 'Orden en números, roles y prioridades.',
+                desc: 'Eliminamos el ruido mental definiendo quién hace qué, cuáles son tus márgenes reales y qué decisiones importan.',
+                output: 'Estructura y Tablero Financiero'
+            },
+            {
+                num: '03',
+                name: 'Estrategia',
+                en: 'Strategy',
+                headline: 'Plan ejecutable a 90 días, 6 meses y 1 año.',
+                desc: 'Diseñamos la hoja de ruta exacta para crecer con rentabilidad sin improvisar cada semana.',
+                output: 'Roadmap Estratégico 90 Días'
+            },
+            {
+                num: '04',
+                name: 'Entrenamiento',
+                en: 'Training',
+                headline: 'Capacitación práctica para ti y tu equipo.',
+                desc: 'Desarrollamos habilidades reales en liderazgo, ventas consultivas y adopción de sistemas.',
+                output: 'Equipo Alineado y Entrenado'
+            },
+            {
+                num: '05',
+                name: 'Ejecución',
+                en: 'Execution',
+                headline: 'De acuerdos a hábitos medibles.',
+                desc: 'Acompañamiento semanal o quincenal con rendición de cuentas para asegurar que el plan suceda.',
+                output: 'Ritmo Operativo Sostenido'
+            },
+            {
+                num: '06',
+                name: 'Escala',
+                en: 'Scale',
+                headline: 'Automatización con IA y delegación real.',
+                desc: 'Expandimos tu empresa con flujos inteligentes y líderes autónomos sin depender 100% de ti.',
+                output: 'Empresa Escalable y Libre'
+            }
+        ];
+
+        let currentStep = 0;
+
+        function renderStepper() {
+            document.getElementById('stepperCounter').textContent = `${phases[currentStep].num} / 06`;
+
+            document.getElementById('stepperNodes').innerHTML = phases.map((p, i) => `
+        <button onclick="goToStep(${i})" class="interactive-target p-3 rounded-2xl text-left border transition-all cursor-pointer ${i === currentStep
+                    ? 'bg-vermilion border-vermilion text-white shadow-lg'
+                    : 'bg-charcoal/80 border-white/10 text-white/60 hover:border-white/30 hover:text-white'
+                }">
+          <div class="font-display text-[11px] font-bold opacity-80">${p.num}</div>
+          <div class="font-display font-bold text-xs sm:text-sm truncate">${p.name}</div>
+        </button>
+      `).join('');
+
+            const active = phases[currentStep];
+            document.getElementById('stepperStage').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8">
+            <div class="inline-flex items-center gap-2 text-xs font-display font-bold uppercase tracking-[0.2em] text-champagne mb-3">
+              <span>Fase ${active.num} · ${active.en}</span>
+            </div>
+            <h3 class="font-serif italic text-3xl sm:text-5xl text-white leading-tight">
+              ${active.headline}
+            </h3>
+            <p class="mt-4 text-white/75 text-base sm:text-lg max-w-2xl leading-relaxed">
+              ${active.desc}
+            </p>
+          </div>
+          <div class="lg:col-span-4 bg-obsidian/70 border border-white/10 rounded-2xl p-6 flex flex-col justify-between">
+            <span class="text-[11px] font-display uppercase tracking-widest text-white/50">Resultado Clave</span>
+            <div class="font-display font-bold text-xl text-champagne mt-2 mb-5">${active.output}</div>
+            <a href="https://wa.me/14695596166?text=${encodeURIComponent('Hola Carlos, quiero aplicar la Fase ' + active.num + ' (' + active.name + ') del Método FeliCoach en mi negocio.')}" target="_blank" rel="noopener noreferrer" class="interactive-target inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white text-obsidian hover:bg-champagne font-display font-bold text-xs transition-colors">
+              <span>Implementar esta fase</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+      `;
+            lucide.createIcons();
+            refreshCursorTargets();
+        }
+
+        window.goToStep = function (idx) {
+            currentStep = idx;
+            renderStepper();
+        };
+
+        window.stepMethod = function (dir) {
+            currentStep = (currentStep + dir + phases.length) % phases.length;
+            renderStepper();
+        };
+        renderStepper();
+
+        // 4 Pilares en Cápsulas Interactivas
+        const pillars = [
+            { title: '1. Liderazgo con Propósito', text: 'Alinear vida y negocio bajo una visión con sentido.' },
+            { title: '2. Disciplina', text: 'Hábitos y estructuras que sostienen resultados en el tiempo.' },
+            { title: '3. Honestidad y Transparencia', text: 'Espacios seguros para abordar retos, miedos y oportunidades sin filtros.' },
+            { title: '4. Ética e Integridad', text: 'Decisiones con respeto, rigor y responsabilidad hacia personas y empresas.' }
+        ];
+
+        let openPillar = 0;
+        function renderPillars() {
+            document.getElementById('pillarsContainer').innerHTML = pillars.map((pl, idx) => `
+        <button onclick="togglePillar(${idx})" class="interactive-target text-left p-4 rounded-2xl border transition-all cursor-pointer ${openPillar === idx
+                    ? 'bg-white text-obsidian border-white'
+                    : 'bg-charcoal/70 text-white border-white/10 hover:border-white/25'
+                }">
+          <div class="font-display font-bold text-sm flex items-center justify-between">
+            <span>${pl.title}</span>
+            <span class="text-xs opacity-60">${openPillar === idx ? '−' : '+'}</span>
+          </div>
+          ${openPillar === idx ? `<p class="text-xs text-obsidian/75 mt-2 leading-relaxed">${pl.text}</p>` : ''}
+        </button>
+      `).join('');
+            refreshCursorTargets();
+        }
+        window.togglePillar = function (idx) {
+            openPillar = idx;
+            renderPillars();
+        };
+        renderPillars();
+
+        /* ---------------------------------------------------------------------
+           5. LOS 4 ECOSISTEMAS + DRAWER LATERAL SLIDE-OVER (DATOS COMPLETOS)
+        ---------------------------------------------------------------------- */
+        const ecosystems = {
+            negocios: [
+                {
+                    tag: 'Online / Presencial · 60–90 min',
+                    title: 'Mentoría para Emprendedores y Dueños de Negocio',
+                    hook: 'De la operación caótica a una empresa formal, rentable y escalable en EE. UU.',
+                    modality: 'Online o Presencial (Dallas–Fort Worth) · Sesiones de 60–90 min semanales o quincenales · Español o Inglés',
+                    audience: 'Quienes lanzan un negocio, dueños saturados o estancados, empresas listas para escalar o emprendedores latinos adaptándose al mercado de EE. UU.',
+                    items: [
+                        'Estructura empresarial: definición clara de roles y procesos.',
+                        'Claridad financiera: ingeniería de precios, flujo de caja e inversión.',
+                        'Liderazgo ejecutivo, estrategia y planes de acción ejecutables a 90 días.'
+                    ],
+                    cta: 'Agenda tu llamada de diagnóstico y traza tu plan de 90 días'
+                },
+                {
+                    tag: 'Consultoría · Diseño · Implementación',
+                    title: 'Automatizaciones con IA para Negocios',
+                    hook: 'Menos tareas manuales, cero fugas de prospectos y más espacio mental para liderar.',
+                    modality: 'Consultoría · Diseño · Implementación · Stack: Zapier, Make, n8n, CRMs, bases de datos y modelos de IA',
+                    audience: 'Negocios que buscan escalar ventas y operación sin multiplicar su nómina administrativa.',
+                    items: [
+                        'Captura y seguimiento automático de leads 24/7.',
+                        'Actualización de CRM y comunicación automatizada (emails, recordatorios, flujos de WhatsApp, citas).',
+                        'Reportes y tableros internos en tiempo real.',
+                        'Asistentes de IA (chat o voz) entrenados con la información de tu negocio.',
+                        'Proceso en 4 fases: Diagnóstico → Diseño → Implementación → Entrenamiento al equipo.'
+                    ],
+                    cta: 'Solicitar Automatización con IA'
+                },
+                {
+                    tag: 'Evaluación · Hoja de Ruta 30–90 días',
+                    title: 'Auditoría Tecnológica y Optimización',
+                    hook: 'Elimina herramientas duplicadas y fricción operativa para que tu tecnología trabaje para ti.',
+                    modality: 'Auditoría Técnica · Entrega de Hoja de Ruta Estratégica a 30–90 días',
+                    audience: 'Empresas con plataformas desconectadas entre marketing, ventas, operaciones y finanzas.',
+                    items: [
+                        'Auditoría de plataformas y apps, flujo de información, datos, reportes y riesgos críticos.',
+                        'Entregable: Mapa actual de sistemas.',
+                        'Entregable: Lista de qué conservar, consolidar o eliminar.',
+                        'Entregable: Automatizaciones sugeridas y plan priorizado a 30–90 días.'
+                    ],
+                    cta: 'Solicitar Auditoría Tecnológica'
+                },
+                {
+                    tag: 'Talleres Prácticos · Role Play · Casos Reales',
+                    title: 'Entrenamiento en Técnicas de Ventas',
+                    hook: 'Equipos comerciales seguros que conectan con humanidad y cierran con ética.',
+                    modality: 'Talleres Prácticos · Role Play · Análisis de Casos Reales',
+                    audience: 'Fundadores y equipos comerciales que desean aumentar cierres sin presión agresiva.',
+                    items: [
+                        'Psicología del cliente y construcción de confianza rápida.',
+                        'Estructura de conversación persuasiva y manejo de objeciones con empatía.',
+                        'Técnicas de cierre y seguimiento que recupera oportunidades perdidas.'
+                    ],
+                    cta: 'Entrenar a mi Equipo Comercial'
+                }
+            ],
+            liderazgo: [
+                {
+                    tag: 'Experiencia Insignia · 24–36 horas (2–3 días)',
+                    title: 'Entrenamiento en Liderazgo Transformacional',
+                    hook: 'Un reinicio profundo (no una charla motivacional) basado en el modelo original de Carlos Molano.',
+                    modality: 'Presencial Intensivo · 24–36 horas en 2 o 3 días · Mínimo 8 participantes · Español o Inglés',
+                    audience: 'Líderes, empresarios y organizaciones listos para un salto cuántico de compromiso.',
+                    items: [
+                        'Eje 1: Autoliderazgo (responsabilidad radical).',
+                        'Eje 2: Cambio de mentalidad y ruptura de creencias limitantes.',
+                        'Eje 3: Responsabilidad emocional bajo presión.',
+                        'Eje 4: Alineación de equipo.',
+                        'Eje 5: Contribución e impacto.',
+                        'Resultado: Salida con un Plan de Acción Personal y de Equipo a 90 días.'
+                    ],
+                    cta: 'Cotizar Entrenamiento Transformacional'
+                },
+                {
+                    tag: 'Presencial o Virtual · 4, 6 o 12 horas',
+                    title: 'Talleres de Liderazgo Corporativo',
+                    hook: 'Esenciales de liderazgo, comunicación sin fricción y decisiones bajo presión.',
+                    modality: 'Presencial o Virtual · 4, 6 o 12 horas · 6 a 80 participantes',
+                    audience: 'Empresas y mandos medios/directivos en expansión.',
+                    items: [
+                        'Esenciales de liderazgo y comunicación sin fricción.',
+                        'Toma de decisiones bajo presión y liderazgo estratégico.',
+                        'Equipos de alto desempeño con plan de acción a 60–90 días.'
+                    ],
+                    cta: 'Solicitar Taller Corporativo'
+                },
+                {
+                    tag: 'Presencial Práctico · 8–16 horas (1–2 días)',
+                    title: 'Desarrollo de Equipos de Alto Impacto',
+                    hook: 'Pasa de la mentalidad individual y los silos internos al sistema de equipo.',
+                    modality: 'Presencial Práctico · 8–16 horas / 1–2 días · 6–30 participantes',
+                    audience: 'Equipos con fricción interna, desalineación o retos acelerados de crecimiento.',
+                    items: [
+                        'Resolución de fricción interna y desalineación operativa.',
+                        'Transición de esfuerzo aislado a un sistema coordinado de equipo.'
+                    ],
+                    cta: 'Alinear a mi Equipo'
+                },
+                {
+                    tag: '1:1 Privado · 60–90 min · Semanal o Quincenal',
+                    title: 'Sesiones Ejecutivas de Inteligencia Emocional',
+                    hook: 'La inteligencia emocional determina el 80% del éxito del liderazgo.',
+                    modality: '1:1 Privado · 60–90 min · Semanal o Quincenal',
+                    audience: 'Dueños de negocio, CEOs y ejecutivos bajo alta exigencia.',
+                    items: [
+                        'Regulación emocional y manejo estratégico de estrés.',
+                        'Desbloqueo personal y comunicación efectiva bajo presión.'
+                    ],
+                    cta: 'Agendar Sesión Ejecutiva 1:1'
+                }
+            ],
+            familia: [
+                {
+                    tag: '1:1 o Grupal · Dallas, TX / Online',
+                    title: 'Sesiones de Constelaciones Familiares',
+                    hook: 'Revela lealtades inconscientes y patrones transgeneracionales que sabotean tus finanzas o paz.',
+                    modality: '1:1 o Grupal · 60–120 min · Online o Presencial en Dallas, TX',
+                    audience: 'Personas y líderes que buscan liberar bloqueos sistémicos en familia, pareja o prosperidad.',
+                    items: [
+                        'Mapeo sistémico de lealtades inconscientes.',
+                        'Representación e integración de patrones transgeneracionales.'
+                    ],
+                    cta: 'Reservar Constelación Familiar'
+                },
+                {
+                    tag: 'Privada · 60–90 min · Dallas, TX / Online',
+                    title: 'Sesiones de Terapia de Pareja',
+                    hook: 'Honestidad emocional, escucha con responsabilidad y visión compartida sin buscar culpables.',
+                    modality: 'Privada · 60–90 min · Online o Presencial en Dallas, TX',
+                    audience: 'Parejas que desean construir acuerdos claros y fortalecer su proyecto común.',
+                    items: [
+                        'Honestidad emocional y escucha con responsabilidad.',
+                        'Identificación de patrones relacionales, acuerdos claros y visión compartida.',
+                        'Nota ética: Espacio de desarrollo emocional que no sustituye tratamiento psiquiátrico o clínico cuando es requerido.'
+                    ],
+                    cta: 'Agendar Sesión de Pareja'
+                },
+                {
+                    tag: '90 min a Jornada Completa · 15–60 Participantes',
+                    title: 'Talleres de Liderazgo Familiar y Crianza Consciente',
+                    hook: 'Liderar en casa con ejemplo en lugar de controlar: límites con amor y salud digital.',
+                    modality: '90 min a jornada completa · 15–60 participantes · Escuelas, iglesias y empresas',
+                    audience: 'Padres, madres, educadores y comunidades.',
+                    items: [
+                        'Tema 1: Liderar en Casa (ejemplo vs. control).',
+                        'Tema 2: Límites con Amor y acuerdos familiares.',
+                        'Tema 3: Tecnología, Pantallas y Salud Emocional.',
+                        'Tema 4: Padres y Maestros como un Solo Equipo.'
+                    ],
+                    cta: 'Solicitar Taller Familiar'
+                }
+            ],
+            patrimonio: [
+                {
+                    tag: 'Español · Inglés · Audiolibro · Amazon',
+                    title: 'Libro 1 · Emerge Hacia Tu Grandeza',
+                    hook: '“Las conversaciones más importantes que tienes con tus padres no son las que compartieron en voz alta, sino las que aún resuenan en tu interior.”',
+                    modality: 'Físico, Digital y Audiolibro (Español e Inglés: Emerge Toward Your Greatness) · Amazon.com y AutoresEditores.com',
+                    audience: 'Un Manual para Transformar tu Realidad · 12 Capítulos + Introducción.',
+                    items: [
+                        'Intro: Un llamado a despertar · 1. La Trampa del Confort · 2. Sobrevivir no es Vivir.',
+                        '3. Paradigmas, Creencias y las Historias que te Cuentas · 4. Papá, Mamá y el Legado del Milagro.',
+                        '5. Soltando el Pasado · 6. Rompe el Miedo al Cambio · 7. El Poder del Presente.',
+                        '8. ¿Qué Pretendes No Saber? · 9. El Latido de Tu Transformación · 10. Tu Legado Comienza Hoy.',
+                        '11. El Poder del Movimiento Constante · 12. Expandiendo tu Impacto.'
+                    ],
+                    cta: 'Consultar Libro / Conferencia'
+                },
+                {
+                    tag: 'Físico · Digital · Audiolibro · Amazon',
+                    title: 'Libro 2 · Cuando Soltar Lo Cambia Todo',
+                    hook: 'Libera el peso, encuentra tu poder, transforma tu vida.',
+                    modality: 'Físico, Digital y Audiolibro · Amazon.com y AutoresEditores.com',
+                    audience: '12 Capítulos + Introducción + Bonus para soltar el control y fluir con poder.',
+                    items: [
+                        'Intro: Cuando el Ruido se Calla · 1. No Necesitar Nada, Lo Atrae Todo · 2. La Paciencia Infinita Trae Resultados Inmediatos.',
+                        '3. Cuando Aprendes a Estar Solo, Más Personas Quieren Estar Contigo · 4. Mientras Más Das, Más Recibes.',
+                        '5. Si Dejas de Preocuparte por las Opiniones, Más Respeto Recibes · 6. Cuando Dejas de Llamar la Atención, Más Atención Recibes.',
+                        '7. Cuando Dejas de Luchar por Cambiar las Cosas, Todo Cambia · 8. Apagar la Corriente de Pensamientos.',
+                        '9–12 + Bonus: Sincronizando las Frecuencias del Cerebro · Potenciar la Frecuencia de Tus Pensamientos · Liberar el Peso del Ruido Externo · Fluir con la Vida Sin Resistencias.'
+                    ],
+                    cta: 'Consultar sobre este Libro'
+                },
+                {
+                    tag: 'Online por 12 Módulos · wolf.auction',
+                    title: 'WolfAuction · Subastas en EE. UU.',
+                    hook: 'Fórmula: Empresa + Crédito = Capital. Domina 5 nichos rentables con IA y estructura.',
+                    modality: 'Programa Online por Módulos · Plataforma Oficial: https://wolf.auction/',
+                    audience: 'Emprendedores que desean construir un negocio formal de subastas en Estados Unidos.',
+                    items: [
+                        'Mód. 1–3: Fundamentos del WolfAuctioneer · Estableciendo tu Base de Operaciones (empresa, registro, cuenta bancaria) · Dominando el Mercado de Subastas (plataformas, reglas, oferta máxima).',
+                        'Mód. 4–6: Nicho 1: Vehículos · Nicho 2: Liquidación y Almacenes (pallets, eBay, Marketplace) · Nicho 3: Artículos de Colección y Especialidades.',
+                        'Mód. 7–8: Nicho 4: El Mercado Industrial (maquinaria pesada) · Nicho 5: Equipos Biomédicos de Alto Valor.',
+                        'Mód. 9–12: Capital y Finanzas (crédito empresarial e impuestos) · Automatización y Tecnología (IA e inventario) · El Plan de Éxito 90 días · Liderazgo como Emprendedor.'
+                    ],
+                    cta: 'Entrar a WolfAuction',
+                    external: 'https://wolf.auction/'
+                }
+            ]
+        };
+
+        let currentEco = 'negocios';
+
+        window.setEcoFilter = function (key) {
+            currentEco = key;
+            document.querySelectorAll('.eco-dock-btn').forEach(btn => {
+                btn.className = 'eco-dock-btn interactive-target px-5 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm text-obsidian/75 hover:text-obsidian transition-all cursor-pointer';
+            });
+            const active = document.getElementById(`eco-btn-${key}`);
+            if (active) {
+                active.className = 'eco-dock-btn active interactive-target px-5 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm bg-obsidian text-alabaster transition-all cursor-pointer';
+            }
+            renderEcoCards();
+        };
+
+        function renderEcoCards() {
+            const list = ecosystems[currentEco] || [];
+            const container = document.getElementById('ecoCardsContainer');
+            container.innerHTML = list.map((item, idx) => `
+        <article onclick="openEcoDrawer('${currentEco}', ${idx})" class="reveal-up interactive-target bento-card bg-white rounded-[2rem] p-7 sm:p-9 border border-obsidian/10 hover:border-vermilion/40 flex flex-col justify-between cursor-pointer group">
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-5">
+              <span class="font-display text-[11px] font-bold uppercase tracking-wider text-vermilion">${item.tag}</span>
+              <span class="w-9 h-9 rounded-full bg-paper group-hover:bg-obsidian group-hover:text-white flex items-center justify-center transition-colors">
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-obsidian group-hover:text-vermilion transition-colors">
+              ${item.title}
+            </h3>
+            <p class="mt-2.5 text-sm text-obsidian/70 leading-relaxed">
+              ${item.hook}
+            </p>
+          </div>
+
+          <div class="mt-7 pt-4 border-t border-obsidian/10 flex items-center justify-between text-xs font-display font-bold text-obsidian">
+            <span>Abrir ficha completa</span>
+            <span class="text-obsidian/45 group-hover:text-obsidian transition-colors">0${idx + 1}</span>
+          </div>
+        </article>
+      `).join('');
+            lucide.createIcons();
+            refreshCursorTargets();
+            observeReveals(container);
+        }
+        renderEcoCards();
+
+        // Drawer Lateral Slide-Over
+        const drawerBackdrop = document.getElementById('ecoDrawerBackdrop');
+        const drawerBody = document.getElementById('drawerBody');
+        const drawerFooter = document.getElementById('drawerFooter');
+        const drawerCategoryTag = document.getElementById('drawerCategoryTag');
+
+        window.openEcoDrawer = function (ecoKey, idx) {
+            const item = ecosystems[ecoKey][idx];
+            const names = {
+                negocios: 'Ecosistema I · Negocios, Estrategia e IA',
+                liderazgo: 'Ecosistema II · Liderazgo Corporativo',
+                familia: 'Ecosistema III · Familia, Pareja y Comunidad',
+                patrimonio: 'Ecosistema IV · Libros y Patrimonio'
+            };
+            drawerCategoryTag.textContent = names[ecoKey];
+
+            drawerBody.innerHTML = `
+        <span class="inline-block px-3 py-1 rounded-full bg-paper text-obsidian font-display text-xs font-semibold mb-3">
+          ${item.tag}
+        </span>
+        <h3 class="font-display font-bold text-2xl sm:text-3xl text-obsidian leading-tight">
+          ${item.title}
+        </h3>
+        <p class="mt-3 font-serif italic text-xl text-obsidian/80">
+          ${item.hook}
         </p>
-        <!-- .home-social -->
 
-        <!-- .home-footer -->
-        <p class="home-footer">&copy; 2025 FeliCoach · Carlos Molano</p>
-        <!-- .home-footer -->
-
-        <!-- FULL SCREEN TOGGLE -->
-        <div class="full-screen-wrap">
-            <div class="top-left"></div>
-            <div class="top-left-horiz"></div>
-            <div class="top-right"></div>
-            <div class="top-right-horiz"></div>
-            <div class="bottom-left"></div>
-            <div class="bottom-left-horiz"></div>
-            <div class="bottom-right"></div>
-            <div class="bottom-right-horiz"></div>
-        </div>
-        <!-- FULL SCREEN TOGGLE -->
-
-        <!-- BG AUDIO CONFIRM -->
-        <div class="bg-music-confirm">
-            <p>Autoplay Music?</p>
-            <p><a class="bg-music-yes">Yeah!</a> <a class="bg-music-no">Nope</a> </p>
+        <div class="mt-6 p-4 rounded-2xl bg-paper border border-obsidian/10 space-y-2 text-xs sm:text-sm">
+          <div><strong class="font-display text-obsidian">Modalidad:</strong> <span class="text-obsidian/75">${item.modality}</span></div>
+          <div><strong class="font-display text-obsidian">Enfoque:</strong> <span class="text-obsidian/75">${item.audience}</span></div>
         </div>
 
-        <!-- HOME BG MUSIC -->
-        <div id="play-music" class="play-music">
-            <div id="music-animation" class="music-animation">
-                <span class="music-bar bar1"></span>
-                <span class="music-bar bar2"></span>
-                <span class="music-bar bar3"></span>
-                <span class="music-bar bar4"></span>
-                <span class="music-bar bar5"></span>
-            </div>
-            <div class="music-toggle" id="music-toggle">
-                <a id="toggle" data-on-text="Music on" data-off-text="Music off">Music off</a>
-            </div>
+        <div class="mt-6">
+          <div class="font-display text-xs font-bold uppercase tracking-widest text-obsidian/50 mb-3">Contenido, Módulos y Entregables</div>
+          <ul class="space-y-2.5">
+            ${item.items.map(bullet => `
+              <li class="flex items-start gap-2.5 text-sm text-obsidian/85">
+                <span class="w-1.5 h-1.5 rounded-full bg-vermilion mt-2 shrink-0"></span>
+                <span>${bullet}</span>
+              </li>
+            `).join('')}
+          </ul>
         </div>
+      `;
 
-        <audio id="bg-music" loop src="audio/music2.mp3"></audio>
-        <!-- HOME BG MUSIC -->
-
-    </div>
-    <!-- .home-wrap -->
-
-    <!-- .one-page-content-->
-    <div class="one-page-content">
-
-        <a href="#" class="close-page">
-            <span class="close-text"></span>
+            const waText = encodeURIComponent(`Hola Carlos, vengo de tu web FeliCoach y me interesa: *${item.title}*.`);
+            drawerFooter.innerHTML = `
+        <a href="https://wa.me/14695596166?text=${waText}" target="_blank" rel="noopener noreferrer" class="interactive-target flex-1 py-3.5 px-5 rounded-full bg-obsidian hover:bg-vermilion text-white font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>${item.cta}</span>
         </a>
+        ${item.external ? `
+          <a href="${item.external}" target="_blank" rel="noopener noreferrer" class="interactive-target py-3.5 px-5 rounded-full border border-obsidian/20 hover:bg-paper font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+            <span>Visitar Web</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+        ` : ''}
+      `;
 
-        <div class="content-wrap"></div>
+            drawerBackdrop.classList.add('open');
+            lucide.createIcons();
+            refreshCursorTargets();
+        };
 
-    </div>
-    <!-- .one-page-content-->
+        window.closeEcoDrawer = function () {
+            drawerBackdrop.classList.remove('open');
+        };
 
-    <!-- page transition overlays -->
-    <div class="overlay overlay-1"></div>
-    <div class="overlay overlay-2"></div>
-    <!-- page transition overlays -->
+        drawerBackdrop.addEventListener('click', (e) => {
+            if (e.target === drawerBackdrop) closeEcoDrawer();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeEcoDrawer();
+        });
 
-    <!-- PORTFOLIO SINGLE AJAX CONTENT CONTAINER -->
-    <div class="p-overlay"></div>
+        /* ---------------------------------------------------------------------
+           6. GALERÍA "EN LA SALA" — 9 MOMENTOS REALES CON FALLBACK ARQUITECTÓNICO
+        ---------------------------------------------------------------------- */
+        const salaMoments = [
+            { file: 'images/gallery/Entrenamientos/felicoach_01.jpg', title: 'Liderazgo Transformacional — Trabajo Profundo', tag: '01 · Inmersión', tone: 'bg-obsidian text-alabaster' },
+            { file: 'images/gallery/Entrenamientos/felicoach_02.jpg', title: 'Sala de Negocios y Liderazgo', tag: '02 · Estrategia', tone: 'bg-white text-obsidian' },
+            { file: 'images/gallery/Entrenamientos/felicoach_03.jpg', title: 'Dinámicas Grupales y Responsabilidad', tag: '03 · Equipo', tone: 'bg-obsidian text-alabaster' },
+            { file: 'images/gallery/Entrenamientos/felicoach_04.jpg', title: 'Ejercicios Transformacionales', tag: '04 · Mentalidad', tone: 'bg-white text-obsidian' },
+            { file: 'images/gallery/Entrenamientos/felicoach_06.jpg', title: 'Taller Intensivo de Liderazgo', tag: '05 · Maestría', tone: 'bg-obsidian text-alabaster' },
+            { file: 'images/gallery/Entrenamientos/felicoach_07.jpg', title: 'Construcción de Equipos y Confianza', tag: '06 · Confianza', tone: 'bg-white text-obsidian' },
+            { file: 'images/gallery/Entrenamientos/felicoach_08.jpg', title: 'Emprendimiento en la Práctica', tag: '07 · Ejecución', tone: 'bg-obsidian text-alabaster' },
+            { file: 'images/gallery/Entrenamientos/felicoach8.jpg', title: 'Círculos de Integración y Compromiso', tag: '08 · Propósito', tone: 'bg-white text-obsidian' },
+            { file: 'images/gallery/Entrenamientos/renacer_dallas_usa.jpg', title: 'Renacer — Dallas, USA', tag: '09 · Dallas, TX', tone: 'bg-vermilion text-white' }
+        ];
 
-    <!-- SCRIPTS -->
-    <script src="js/tween-max.js"></script>
-    <script src="js/jquery-address.js"></script>
-    <script src="js/nprogress/nprogress.js"></script>
-    <script src="js/jquery-isotope.js"></script>
-    <script src="js/imagesloaded.js"></script>
-    <script src="js/jquery-fitvids.js"></script>
-    <script src="js/jquery.magnific-popup/jquery-magnific-popup.js"></script>
-    <script src="js/jquery-easing.js"></script>
-    <script src="js/jquery-validate.js"></script>
-    <script src="js/resize-sensor.js"></script>
-    <script src="js/jquery-sticky-sidebar.js"></script>
-    <script src="js/main.js"></script>
+        const carousel = document.getElementById('salaCarousel');
+        carousel.innerHTML = salaMoments.map(m => `
+      <div class="shrink-0 w-[290px] sm:w-[340px] rounded-[2rem] overflow-hidden border border-obsidian/10 ${m.tone} flex flex-col justify-between shadow-sm">
+        <div class="relative h-52 bg-charcoal overflow-hidden">
+          <img
+            src="${m.file}"
+            alt="${m.title}"
+            class="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-500"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+          />
+          <!-- Fallback arquitectónico elegante si no existe el archivo local -->
+          <div class="hidden w-full h-full arch-grid-dark bg-gradient-to-br from-obsidian via-charcoal to-obsidian p-6 flex flex-col justify-between">
+            <span class="font-display text-[10px] uppercase tracking-[0.22em] text-champagne">Archivo FeliCoach · En Vivo</span>
+            <div class="font-serif italic text-3xl text-white/90 leading-tight">${m.title}</div>
+          </div>
+          <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-obsidian/80 backdrop-blur-md text-champagne font-display text-[10px] font-bold uppercase tracking-wider">
+            ${m.tag}
+          </span>
+        </div>
+        <div class="p-6">
+          <h3 class="font-display font-bold text-base sm:text-lg leading-snug">${m.title}</h3>
+          <p class="text-[11px] opacity-60 mt-1 font-mono">${m.file}</p>
+        </div>
+      </div>
+    `).join('');
 
+        window.scrollGallery = function (offset) {
+            carousel.scrollBy({ left: offset, behavior: 'smooth' });
+        };
+
+        // Drag-to-scroll en desktop
+        let isDown = false, startX, scrollLeft;
+        carousel.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - carousel.offsetLeft;
+            scrollLeft = carousel.scrollLeft;
+        });
+        carousel.addEventListener('mouseleave', () => { isDown = false; });
+        carousel.addEventListener('mouseup', () => { isDown = false; });
+        carousel.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - carousel.offsetLeft;
+            const walk = (x - startX) * 1.5;
+            carousel.scrollLeft = scrollLeft - walk;
+        });
+
+        /* ---------------------------------------------------------------------
+           7. SELECTOR DE CUELLO DE BOTELLA EN 1 CLIC -> WHATSAPP PERSONALIZADO
+        ---------------------------------------------------------------------- */
+        const bottlenecks = [
+            'Operación caótica / Todo depende de mí',
+            'Quiero automatizar ventas y seguimiento con IA',
+            'Falta claridad financiera y márgenes reales',
+            'Mi equipo tiene fricción o baja ejecución',
+            'Busco equilibrio entre liderazgo, pareja y familia',
+            'Quiero invertir o emprender con WolfAuction'
+        ];
+
+        let selectedBottleneck = bottlenecks[0];
+
+        function renderBottlenecks() {
+            document.getElementById('bottleneckSelector').innerHTML = bottlenecks.map((b, idx) => {
+                const isSel = b === selectedBottleneck;
+                return `
+          <button type="button" onclick="pickBottleneck(${idx})" class="interactive-target p-4 rounded-2xl text-left font-display text-xs sm:text-sm font-semibold border transition-all cursor-pointer flex items-center justify-between gap-3 ${isSel
+                        ? 'bg-white text-obsidian border-white shadow-lg'
+                        : 'bg-charcoal/80 text-white/80 border-white/10 hover:border-white/30'
+                    }">
+            <span>${b}</span>
+            <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${isSel ? 'border-vermilion bg-vermilion text-white' : 'border-white/30'
+                    }">
+              ${isSel ? '✓' : ''}
+            </span>
+          </button>
+        `;
+            }).join('');
+
+            document.getElementById('selectedBottleneckLabel').textContent = selectedBottleneck;
+            const msg = `Hola Carlos, mi cuello de botella hoy es: *${selectedBottleneck}*. Quiero agendar mi Diagnóstico Estratégico de 20 minutos.`;
+            document.getElementById('finalWhatsAppCta').href = `https://wa.me/14695596166?text=${encodeURIComponent(msg)}`;
+            refreshCursorTargets();
+        }
+
+        window.pickBottleneck = function (idx) {
+            selectedBottleneck = bottlenecks[idx];
+            renderBottlenecks();
+        };
+        renderBottlenecks();
+    </script>
 </body>
 
 </html>
