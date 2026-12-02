@@ -1,0 +1,17 @@
+{
+  "name": "FeliCoach · Carlos Molano",
+  "short_name": "FeliCoach",
+  "description": "Mentoría de negocios, automatización con IA y liderazgo transformacional para emprendedores latinos en EE. UU.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D0E12",
+  "theme_color": "#0D0E12",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "images/ico/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
