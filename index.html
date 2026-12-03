@@ -7,6 +7,7 @@
     <title>FeliCoach · Carlos Molano | Mentor de Negocios e IA</title>
     <link rel="canonical" href="https://felicoach.com/" />
     <link rel="alternate" hreflang="es" href="https://felicoach.com/" />
+    <link rel="alternate" hreflang="en" href="https://felicoach.com/en/" />
     <link rel="alternate" hreflang="x-default" href="https://felicoach.com/" />
     <link rel="icon" href="images/ico/favicon.ico" />
     <link rel="apple-touch-icon" href="images/ico/apple-touch-icon.png" />
@@ -178,39 +179,8 @@
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
         rel="stylesheet" />
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        alabaster: '#F5F3EE',
-                        paper: '#ECE9E1',
-                        obsidian: '#0D0E12',
-                        charcoal: '#171920',
-                        vermilion: {
-                            DEFAULT: '#E63926',
-                            dark: '#C52817'
-                        },
-                        champagne: {
-                            DEFAULT: '#C59B27',
-                            light: '#DFBA52'
-                        }
-                    },
-                    fontFamily: {
-                        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
-                        display: ['Space Grotesk', 'sans-serif'],
-                        sans: ['Inter', 'sans-serif']
-                    }
-                }
-            }
-        };
-    </script>
+    <!-- Tailwind CSS Compilado (Cero CDN en Producción) -->
+    <link rel="stylesheet" href="styles.css" />
 
     <style>
         :root {
@@ -445,9 +415,14 @@
                 <a href="#sala" class="hover:text-vermilion transition-colors interactive-target">En la Sala</a>
             </nav>
 
-            <!-- CTA Directo -->
+            <!-- CTA Directo + Selector Idioma -->
             <div class="flex items-center gap-2">
+                <a href="en/" aria-label="Switch to English"
+                    class="interactive-target px-3 py-1.5 rounded-full border border-obsidian/15 hover:border-obsidian text-[11px] font-display font-bold tracking-wider text-obsidian/80 hover:text-obsidian transition-colors">
+                    EN
+                </a>
                 <a href="#diagnostico"
+                    onclick="trackFeliEvent('cta_click', { location: 'navbar' })"
                     class="magnetic-btn interactive-target px-4 sm:px-5 py-2 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-semibold text-xs tracking-wide flex items-center gap-2">
                     <span>Diagnóstico 20m</span>
                     <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
@@ -470,6 +445,7 @@
                 Ecosistemas &amp; Libros</a>
             <a href="#sala" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">04 · En la
                 Sala</a>
+            <a href="en/" class="block py-1.5 font-display text-sm text-champagne mobile-nav-link">Switch to English (EN) →</a>
             <a href="https://wa.me/14695596166" target="_blank" rel="noopener noreferrer"
                 class="mt-3 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-vermilion text-white font-display font-semibold text-xs">
                 <span>WhatsApp (469) 559-6166</span>
@@ -556,13 +532,18 @@
                             class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-vermilion/20 blur-2xl pointer-events-none">
                         </div>
 
-                        <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="flex items-center gap-3">
+                                <img src="images/site/carlos_molano.jpg" alt="Carlos Molano · Mentor de Negocios en FeliCoach" width="52" height="52" fetchpriority="high" class="w-[52px] h-[52px] rounded-2xl object-cover object-top border border-champagne/40 shrink-0" />
+                                <div>
+                                    <span class="block text-[11px] font-display uppercase tracking-[0.18em] text-champagne font-semibold">
+                                        Carlos Molano
+                                    </span>
+                                    <span class="block text-xs text-white/65">Mentor de Negocios &amp; IA · DFW, TX</span>
+                                </div>
+                            </div>
                             <span
-                                class="text-[11px] font-display uppercase tracking-[0.2em] text-champagne font-semibold">
-                                Carlos Molano · FeliCoach
-                            </span>
-                            <span
-                                class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-champagne">
+                                class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-champagne shrink-0">
                                 <i data-lucide="sparkles" class="w-4 h-4"></i>
                             </span>
                         </div>
@@ -744,10 +725,34 @@
 
                 <div id="credDisplay"
                     class="p-6 rounded-2xl bg-alabaster border border-obsidian/10 min-h-[128px] flex flex-col justify-center">
-                    <!-- Inyectado por JS -->
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-display font-bold text-xs uppercase tracking-wider text-vermilion">SENA · Colombia</span>
+                        <span class="font-display font-bold text-xs text-obsidian/50">2019</span>
+                    </div>
+                    <h4 class="font-display font-bold text-lg sm:text-xl text-obsidian">Comportamiento Humano y Desarrollo Social</h4>
+                    <p class="text-xs sm:text-sm text-obsidian/70 mt-1.5">Fundamento sistémico en conducta humana, dinámicas grupales y desarrollo organizacional.</p>
                 </div>
             </div>
 
+        </div>
+
+        <!-- Casos de Impacto Real Verificados -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 reveal-up">
+            <article class="bg-white rounded-[1.75rem] p-6 border border-obsidian/10 bento-card">
+                <span class="font-display text-[10px] font-bold uppercase tracking-widest text-vermilion">Caso Real · Expansión en Salud</span>
+                <h3 class="font-display font-bold text-lg text-obsidian mt-1.5">+12 Sucursales en Tecnología Médica</h3>
+                <p class="text-xs sm:text-sm text-obsidian/70 mt-2 leading-relaxed">Dirección de Tecnología y Procesos en cardiología: estandarización operativa, infraestructura digital y cohesión de talento para escalar regionalmente.</p>
+            </article>
+            <article class="bg-white rounded-[1.75rem] p-6 border border-obsidian/10 bento-card">
+                <span class="font-display text-[10px] font-bold uppercase tracking-widest text-vermilion">Caso Real · Equipos Ejecutivos</span>
+                <h3 class="font-display font-bold text-lg text-obsidian mt-1.5">+500 Líderes en Colombia, México y EE. UU.</h3>
+                <p class="text-xs sm:text-sm text-obsidian/70 mt-2 leading-relaxed">Intervenciones intensivas de 24 a 36 horas para erradicar silos internos, elevar la rendición de cuentas y alinear equipos comerciales.</p>
+            </article>
+            <article class="bg-white rounded-[1.75rem] p-6 border border-obsidian/10 bento-card">
+                <span class="font-display text-[10px] font-bold uppercase tracking-widest text-vermilion">Caso Real · Comunidad Latina EE. UU.</span>
+                <h3 class="font-display font-bold text-lg text-obsidian mt-1.5">Estructura LLC, Crédito e IA en DFW</h3>
+                <p class="text-xs sm:text-sm text-obsidian/70 mt-2 leading-relaxed">Mentoría práctica para dueños hispanos en Texas: formalización bancaria, automatización de seguimiento con IA y diversificación con WolfAuction.</p>
+            </article>
         </div>
     </section>
 
@@ -841,9 +846,34 @@
             </button>
         </div>
 
-        <!-- Grid Limpio de Tarjetas Compactas -->
+        <!-- Grid Limpio de Tarjetas Compactas (Pre-renderizado SEO inicial) -->
         <div id="ecoCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5 reveal-up">
-            <!-- Inyectado por JS -->
+            <article class="bg-white rounded-[2rem] p-7 sm:p-9 border border-obsidian/10">
+                <h3 class="font-display font-bold text-xl text-obsidian">Mentoría para Emprendedores y Dueños de Negocio</h3>
+                <p class="mt-2 text-sm text-obsidian/70">De la operación caótica a una empresa formal, rentable y escalable en EE. UU.</p>
+            </article>
+            <article class="bg-white rounded-[2rem] p-7 sm:p-9 border border-obsidian/10">
+                <h3 class="font-display font-bold text-xl text-obsidian">Automatizaciones con IA para Negocios</h3>
+                <p class="mt-2 text-sm text-obsidian/70">Menos tareas manuales, cero fugas de prospectos y más espacio mental para liderar.</p>
+            </article>
+        </div>
+
+        <!-- Catálogo Semántico Completo Indexable para Buscadores e IA -->
+        <div class="sr-only" aria-hidden="false">
+            <h3>Catálogo Completo de Programas, Libros y Mentorías de Carlos Molano (FeliCoach)</h3>
+            <ul>
+                <li>Mentoría para Emprendedores y Dueños de Negocio en Dallas–Fort Worth y Online (Español e Inglés)</li>
+                <li>Automatizaciones con Inteligencia Artificial para Negocios (Zapier, Make, n8n, CRM, WhatsApp IA)</li>
+                <li>Auditoría Tecnológica y Optimización de Procesos Empresariales a 30–90 días</li>
+                <li>Entrenamiento en Técnicas de Ventas Consultivas y Cierre Ético</li>
+                <li>Entrenamiento Intensivo en Liderazgo Transformacional (24–36 horas presenciales)</li>
+                <li>Talleres de Liderazgo Corporativo y Desarrollo de Equipos de Alto Impacto</li>
+                <li>Sesiones Ejecutivas 1:1 de Inteligencia Emocional</li>
+                <li>Sesiones de Constelaciones Familiares, Terapia de Pareja y Talleres de Liderazgo Familiar y Crianza Consciente</li>
+                <li>Libro Emerge Hacia Tu Grandeza (Emerge Toward Your Greatness) en Amazon y Audiolibro</li>
+                <li>Libro Cuando Soltar Lo Cambia Todo en Amazon y Audiolibro</li>
+                <li>WolfAuction: Programa Estratégico Online de 12 Módulos para Invertir en Subastas en EE. UU. (Empresa + Crédito = Capital)</li>
+            </ul>
         </div>
     </section>
 
@@ -975,21 +1005,35 @@
                     <!-- Renderizado por JS -->
                 </div>
 
+                <!-- Captura Ejecutiva Opcional (Nombre / Empresa / Contacto -> CRM + WhatsApp) -->
+                <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <input id="leadName" type="text" autocomplete="name" placeholder="Tu nombre (opcional)" aria-label="Tu nombre"
+                        class="px-4 py-3 rounded-xl bg-charcoal/90 border border-white/15 text-white placeholder-white/45 text-xs sm:text-sm focus:outline-none focus:border-champagne" />
+                    <input id="leadCity" type="text" autocomplete="organization" placeholder="Empresa o ciudad (ej. Dallas, TX)" aria-label="Empresa o ciudad"
+                        class="px-4 py-3 rounded-xl bg-charcoal/90 border border-white/15 text-white placeholder-white/45 text-xs sm:text-sm focus:outline-none focus:border-champagne" />
+                    <input id="leadContact" type="text" autocomplete="email" placeholder="Tu WhatsApp o Email" aria-label="Tu WhatsApp o Email"
+                        class="px-4 py-3 rounded-xl bg-charcoal/90 border border-white/15 text-white placeholder-white/45 text-xs sm:text-sm focus:outline-none focus:border-champagne" />
+                </div>
+
                 <!-- Barra de Acción Generada Dinámicamente -->
                 <div
-                    class="mt-8 pt-7 border-t border-white/15 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                    class="mt-6 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
                     <div class="text-xs sm:text-sm text-white/70">
                         Selección actual: <strong id="selectedBottleneckLabel"
                             class="text-champagne font-display">Operación caótica / Todo depende de mí</strong>
+                        <span id="leadSavedNotice" class="hidden ml-2 text-emerald-400 font-display font-semibold">· Solicitud lista ✓</span>
                     </div>
 
-                    <a id="finalWhatsAppCta"
-                        href="https://wa.me/14695596166?text=Hola%20Carlos%2C%20mi%20cuello%20de%20botella%20hoy%20es%3A%20Operaci%C3%B3n%20ca%C3%B3tica%20%2F%20Todo%20depende%20de%20m%C3%AD.%20Quiero%20mi%20Diagn%C3%B3stico%20de%2020%20minutos."
-                        target="_blank" rel="noopener noreferrer"
-                        class="magnetic-btn interactive-target px-7 py-4 rounded-full bg-vermilion hover:bg-vermilion-dark text-white font-display font-bold text-sm flex items-center justify-center gap-3 shadow-xl">
-                        <i data-lucide="message-circle" class="w-5 h-5"></i>
-                        <span>Enviar a WhatsApp · (469) 559-6166</span>
-                    </a>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <a id="finalWhatsAppCta"
+                            onclick="handleLeadConversion(event)"
+                            href="https://wa.me/14695596166?text=Hola%20Carlos%2C%20mi%20cuello%20de%20botella%20hoy%20es%3A%20Operaci%C3%B3n%20ca%C3%B3tica%20%2F%20Todo%20depende%20de%20m%C3%AD.%20Quiero%20mi%20Diagn%C3%B3stico%20de%2020%20minutos."
+                            target="_blank" rel="noopener noreferrer"
+                            class="magnetic-btn interactive-target px-7 py-4 rounded-full bg-vermilion hover:bg-vermilion-dark text-white font-display font-bold text-sm flex items-center justify-center gap-3 shadow-xl">
+                            <i data-lucide="message-circle" class="w-5 h-5"></i>
+                            <span>Agendar en WhatsApp · (469) 559-6166</span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1022,11 +1066,31 @@
                     class="text-vermilion hover:underline interactive-target">WolfAuction ↗</a>
             </div>
 
-            <div class="text-xs text-obsidian/50">
-                © <span id="yearFooter"></span> FeliCoach
+            <div class="flex items-center gap-4 text-xs text-obsidian/60">
+                <button type="button" onclick="document.getElementById('legalDialog').showModal()" class="hover:text-vermilion underline cursor-pointer">Privacidad y Términos</button>
+                <a href="en/" class="hover:text-vermilion font-display font-bold">English</a>
+                <span>© <span id="yearFooter">2026</span> FeliCoach</span>
             </div>
         </div>
     </footer>
+
+    <!-- Modal Nativo de Política de Privacidad y Términos (Cumplimiento EE. UU. / Ads) -->
+    <dialog id="legalDialog" class="rounded-3xl max-w-2xl w-[92vw] p-0 bg-alabaster text-obsidian border border-obsidian/15 shadow-2xl backdrop:bg-obsidian/70">
+        <div class="p-6 sm:p-8">
+            <div class="flex items-center justify-between pb-4 border-b border-obsidian/10">
+                <h2 class="font-display font-bold text-xl">Política de Privacidad y Términos de Uso</h2>
+                <form method="dialog">
+                    <button type="submit" class="px-3 py-1.5 rounded-full bg-paper hover:bg-obsidian hover:text-white text-xs font-display font-bold cursor-pointer">Cerrar ✕</button>
+                </form>
+            </div>
+            <div class="mt-4 space-y-3 text-xs sm:text-sm text-obsidian/80 leading-relaxed max-h-[65vh] overflow-y-auto pr-1">
+                <p><strong>1. Responsable:</strong> FeliCoach · Carlos Molano (Dallas–Fort Worth, Texas, EE. UU. · Tel: +1 469-559-6166).</p>
+                <p><strong>2. Uso de datos:</strong> Los datos proporcionados voluntariamente (nombre, empresa/ciudad, teléfono o correo) se utilizan exclusivamente para coordinar diagnósticos estratégicos, mentorías, talleres o información solicitada por el usuario. No vendemos ni cedemos datos a terceros.</p>
+                <p><strong>3. Alcance profesional y descargo ético:</strong> Los programas de mentoría empresarial, liderazgo transformacional, constelaciones familiares y sesiones de pareja tienen carácter educativo, estratégico y de desarrollo personal/emocional. No constituyen asesoría legal, fiscal certificada ni sustituyen tratamiento médico, psicológico clínico o psiquiátrico cuando sea requerido.</p>
+                <p><strong>4. Derechos del usuario:</strong> Puedes solicitar la actualización o eliminación de tus datos de contacto en cualquier momento escribiendo directamente a nuestro canal oficial en WhatsApp (+1 469-559-6166).</p>
+            </div>
+        </div>
+    </dialog>
 
     <!-- =====================================================================
        DRAWER LATERAL (SLIDE-OVER) PARA DETALLE DE ECOSISTEMAS, LIBROS & MÓDULOS
@@ -1060,6 +1124,50 @@
        JAVASCRIPT: INTERACTIVIDAD, DATOS COMPLETOS Y ANIMACIONES
   ====================================================================== -->
     <script>
+        /* Motor ligero de íconos SVG inline (cero dependencias CDN externas) */
+        const SVG_ICONS = {
+            'arrow-up-right': '<path d="M7 17L17 7"/><path d="M7 7h10v10"/>',
+            'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+            'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+            'menu': '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
+            'message-circle': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+            'sparkles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>',
+            'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+            'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+            'map-pin': '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+            'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+            'external-link': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
+        };
+        const lucide = {
+            createIcons() {
+                document.querySelectorAll('i[data-lucide]').forEach(el => {
+                    const name = el.getAttribute('data-lucide');
+                    const paths = SVG_ICONS[name];
+                    if (!paths) return;
+                    const cls = el.getAttribute('class') || 'w-4 h-4';
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('viewBox', '0 0 24 24');
+                    svg.setAttribute('fill', 'none');
+                    svg.setAttribute('stroke', 'currentColor');
+                    svg.setAttribute('stroke-width', '2');
+                    svg.setAttribute('stroke-linecap', 'round');
+                    svg.setAttribute('stroke-linejoin', 'round');
+                    svg.setAttribute('aria-hidden', 'true');
+                    svg.setAttribute('class', cls);
+                    svg.innerHTML = paths;
+                    el.replaceWith(svg);
+                });
+            }
+        };
+
+        /* Telemetría de Conversión (Compatible con GA4 gtag, GTM dataLayer y Meta Pixel fbq) */
+        window.dataLayer = window.dataLayer || [];
+        window.trackFeliEvent = function (eventName, params = {}) {
+            window.dataLayer.push({ event: eventName, ...params });
+            if (typeof window.gtag === 'function') window.gtag('event', eventName, params);
+            if (typeof window.fbq === 'function') window.fbq('trackCustom', eventName, params);
+        };
+
         lucide.createIcons();
         document.getElementById('yearFooter').textContent = new Date().getFullYear();
 
@@ -1547,6 +1655,7 @@
                 {
                     tag: 'Español · Inglés · Audiolibro · Amazon',
                     title: 'Libro 1 · Emerge Hacia Tu Grandeza',
+                    cover: 'images/portfolio/offer/Emerge_Hacia_tu_Grandeza_Carlos_Molano.jpg',
                     hook: '“Las conversaciones más importantes que tienes con tus padres no son las que compartieron en voz alta, sino las que aún resuenan en tu interior.”',
                     modality: 'Físico, Digital y Audiolibro (Español e Inglés: Emerge Toward Your Greatness) · Amazon.com y AutoresEditores.com',
                     audience: 'Un Manual para Transformar tu Realidad · 12 Capítulos + Introducción.',
@@ -1562,6 +1671,7 @@
                 {
                     tag: 'Físico · Digital · Audiolibro · Amazon',
                     title: 'Libro 2 · Cuando Soltar Lo Cambia Todo',
+                    cover: 'images/portfolio/offer/Cuando_Soltar_Lo_Cambia_Todo_Carlos_Molano.jpg',
                     hook: 'Libera el peso, encuentra tu poder, transforma tu vida.',
                     modality: 'Físico, Digital y Audiolibro · Amazon.com y AutoresEditores.com',
                     audience: '12 Capítulos + Introducción + Bonus para soltar el control y fluir con poder.',
@@ -1577,6 +1687,7 @@
                 {
                     tag: 'Online por 12 Módulos · wolf.auction',
                     title: 'WolfAuction · Subastas en EE. UU.',
+                    cover: 'images/portfolio/offer/Logo-WolfAuction.png',
                     hook: 'Fórmula: Empresa + Crédito = Capital. Domina 5 nichos rentables con IA y estructura.',
                     modality: 'Programa Online por Módulos · Plataforma Oficial: https://wolf.auction/',
                     audience: 'Emprendedores que desean construir un negocio formal de subastas en Estados Unidos.',
@@ -1618,12 +1729,17 @@
                 <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
               </span>
             </div>
-            <h3 class="font-display font-bold text-xl sm:text-2xl text-obsidian group-hover:text-vermilion transition-colors">
-              ${item.title}
-            </h3>
-            <p class="mt-2.5 text-sm text-obsidian/70 leading-relaxed">
-              ${item.hook}
-            </p>
+                <div class="flex items-start gap-4">
+                  ${item.cover ? `<img src="${item.cover}" alt="${item.title}" loading="lazy" decoding="async" class="w-16 h-[88px] sm:w-20 sm:h-24 rounded-xl object-contain bg-paper p-1.5 border border-obsidian/10 shrink-0" />` : ''}
+                  <div>
+                    <h3 class="font-display font-bold text-xl sm:text-2xl text-obsidian group-hover:text-vermilion transition-colors">
+                      ${item.title}
+                    </h3>
+                    <p class="mt-2.5 text-sm text-obsidian/70 leading-relaxed">
+                      ${item.hook}
+                    </p>
+                  </div>
+                </div>
           </div>
 
           <div class="mt-7 pt-4 border-t border-obsidian/10 flex items-center justify-between text-xs font-display font-bold text-obsidian">
@@ -1654,10 +1770,12 @@
             };
             drawerCategoryTag.textContent = names[ecoKey];
 
+            trackFeliEvent('open_ecosystem_drawer', { category: ecoKey, title: item.title });
             drawerBody.innerHTML = `
         <span class="inline-block px-3 py-1 rounded-full bg-paper text-obsidian font-display text-xs font-semibold mb-3">
           ${item.tag}
         </span>
+        ${item.cover ? `<div class="mb-4"><img src="${item.cover}" alt="${item.title}" class="h-36 rounded-2xl object-contain bg-white p-2 border border-obsidian/10 shadow-sm" /></div>` : ''}
         <h3 class="font-display font-bold text-2xl sm:text-3xl text-obsidian leading-tight">
           ${item.title}
         </h3>
@@ -1791,6 +1909,18 @@
 
         let selectedBottleneck = bottlenecks[0];
 
+        function updateWhatsAppHref() {
+            const name = (document.getElementById('leadName')?.value || '').trim();
+            const city = (document.getElementById('leadCity')?.value || '').trim();
+            const contact = (document.getElementById('leadContact')?.value || '').trim();
+            const parts = [`Hola Carlos, mi cuello de botella hoy es: *${selectedBottleneck}*.`];
+            if (name) parts.push(`Soy ${name}${city ? ' (' + city + ')' : ''}.`);
+            else if (city) parts.push(`Ubicación/Empresa: ${city}.`);
+            if (contact) parts.push(`Mi contacto directo: ${contact}.`);
+            parts.push('Quiero agendar mi Diagnóstico Estratégico de 20 minutos.');
+            document.getElementById('finalWhatsAppCta').href = `https://wa.me/14695596166?text=${encodeURIComponent(parts.join(' '))}`;
+        }
+
         function renderBottlenecks() {
             document.getElementById('bottleneckSelector').innerHTML = bottlenecks.map((b, idx) => {
                 const isSel = b === selectedBottleneck;
@@ -1809,13 +1939,33 @@
             }).join('');
 
             document.getElementById('selectedBottleneckLabel').textContent = selectedBottleneck;
-            const msg = `Hola Carlos, mi cuello de botella hoy es: *${selectedBottleneck}*. Quiero agendar mi Diagnóstico Estratégico de 20 minutos.`;
-            document.getElementById('finalWhatsAppCta').href = `https://wa.me/14695596166?text=${encodeURIComponent(msg)}`;
+            updateWhatsAppHref();
             refreshCursorTargets();
         }
 
+        ['leadName', 'leadCity', 'leadContact'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', updateWhatsAppHref);
+        });
+
+        window.handleLeadConversion = function () {
+            const payload = {
+                bottleneck: selectedBottleneck,
+                name: (document.getElementById('leadName')?.value || '').trim(),
+                city: (document.getElementById('leadCity')?.value || '').trim(),
+                contact: (document.getElementById('leadContact')?.value || '').trim(),
+                lang: 'es',
+                timestamp: new Date().toISOString()
+            };
+            trackFeliEvent('lead_whatsapp_conversion', payload);
+            document.getElementById('leadSavedNotice')?.classList.remove('hidden');
+            if (window.FELICOACH_WEBHOOK_URL) {
+                navigator.sendBeacon?.(window.FELICOACH_WEBHOOK_URL, JSON.stringify(payload));
+            }
+        };
+
         window.pickBottleneck = function (idx) {
             selectedBottleneck = bottlenecks[idx];
+            trackFeliEvent('select_bottleneck', { bottleneck: selectedBottleneck });
             renderBottlenecks();
         };
         renderBottlenecks();
