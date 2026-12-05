@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Propuestas · FeliCoach | Carlos Molano</title>
+    <meta name="description" content="Portafolio de propuestas ejecutivas y programas corporativos de FeliCoach · Carlos Molano." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="../images/ico/favicon.ico" />
+    <link rel="apple-touch-icon" href="../images/ico/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alabaster: '#F6F5F0',
+                        obsidian: '#0D0E12',
+                        vermilion: '#E13B21',
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-alabaster text-obsidian font-sans antialiased min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="border-b border-obsidian/10 py-5 px-4 sm:px-6 lg:px-10">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <a href="../" class="flex items-center gap-3 group">
+                <span class="w-9 h-9 rounded-full bg-obsidian text-alabaster flex items-center justify-center font-display font-bold text-xs group-hover:bg-vermilion transition-colors">FC</span>
+                <span class="font-display font-bold text-sm text-obsidian">Carlos Molano · FeliCoach</span>
+            </a>
+            <a href="../" class="text-xs font-display font-semibold text-obsidian/70 hover:text-vermilion transition-colors">
+                ← Volver al inicio
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
+        <div class="max-w-2xl mb-12">
+            <span class="inline-block text-xs font-display font-bold uppercase tracking-widest text-vermilion mb-3">
+                Propuestas Ejecutivas
+            </span>
+            <h1 class="font-display font-bold text-3xl sm:text-5xl tracking-tight text-obsidian mb-4">
+                Propuestas
+            </h1>
+            <p class="text-base sm:text-lg text-obsidian/70 leading-relaxed">
+                Presentaciones ejecutivas y programas diseñados a la medida para organizaciones y equipos directivos.
+            </p>
+        </div>
+
+        <!-- Propuestas Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Star Médica -->
+            <article class="bg-white rounded-2xl border border-obsidian/10 p-6 sm:p-8 flex flex-col justify-between shadow-sm hover:shadow-md hover:border-vermilion/40 transition-all">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-display font-semibold bg-vermilion/10 text-vermilion">
+                            Propuesta Ejecutiva
+                        </span>
+                        <span class="text-xs text-obsidian/50 font-display">2026</span>
+                    </div>
+                    <h2 class="font-display font-bold text-xl text-obsidian mb-2">
+                        FeliCoach × Starmedica
+                    </h2>
+                    <p class="text-sm text-obsidian/70 leading-relaxed mb-6">
+                        Propuesta ejecutiva para Vilma Ocampo · Administradora Starmedica. Comunica, Conecta e Impacta.
+                    </p>
+                </div>
+
+                <a href="../proyectos/starmedica/propuesta/"
+                    class="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-obsidian text-alabaster font-display font-semibold text-sm hover:bg-vermilion transition-colors">
+                    Ver propuesta online
+                    <span aria-hidden="true">↗</span>
+                </a>
+            </article>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-obsidian/10 py-8 px-4 sm:px-6 lg:px-10">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-obsidian/60">
+            <span>© 2026 FeliCoach · Carlos Molano</span>
+            <div class="flex items-center gap-5 font-display font-semibold">
+                <a href="../" class="hover:text-vermilion transition-colors">Inicio</a>
+                <a href="./" class="text-vermilion">Propuestas</a>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>
