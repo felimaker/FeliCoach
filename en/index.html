@@ -9,9 +9,9 @@
     <link rel="alternate" hreflang="es" href="https://felicoach.com/" />
     <link rel="alternate" hreflang="en" href="https://felicoach.com/en/" />
     <link rel="alternate" hreflang="x-default" href="https://felicoach.com/" />
-    <link rel="icon" href="../images/ico/favicon.ico" />
-    <link rel="apple-touch-icon" href="../images/ico/apple-touch-icon.png" />
-    <link rel="manifest" href="../site.webmanifest" />
+    <link rel="icon" href="/images/ico/favicon.ico" />
+    <link rel="apple-touch-icon" href="/images/ico/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <meta name="description"
         content="Business mentor for entrepreneurs in the U.S., AI business automations, and transformational leadership coaching in Dallas–Fort Worth, TX. Book your diagnostic." />
@@ -172,20 +172,20 @@
     }
     </script>
 
-    <!-- Tipografías de Alto Contraste Editorial: Cormorant Garamond + Space Grotesk + Inter -->
+    <!-- Unified shadcn/ui Typography: Plus Jakarta Sans + Inter + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
         rel="stylesheet" />
 
     <!-- Tailwind CSS Compilado (Cero CDN en Producción) -->
-    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
 
     <style>
         :root {
-            --alabaster: #F5F3EE;
-            --obsidian: #0D0E12;
+            --alabaster: #FAFAFA;
+            --obsidian: #09090B;
             --vermilion: #E63926;
             --champagne: #C59B27;
         }
@@ -412,6 +412,7 @@
                 <a href="#vision" class="hover:text-vermilion transition-colors interactive-target">Vision</a>
                 <a href="#metodo" class="hover:text-vermilion transition-colors interactive-target">Method</a>
                 <a href="#ecosistemas" class="hover:text-vermilion transition-colors interactive-target">Programs</a>
+                <a href="#cursos" class="hover:text-vermilion transition-colors interactive-target">Courses</a>
                 <a href="#sala" class="hover:text-vermilion transition-colors interactive-target">Live Rooms</a>
             </nav>
 
@@ -420,6 +421,10 @@
                 <a href="../" aria-label="Cambiar a Español"
                     class="interactive-target px-3 py-1.5 rounded-full border border-obsidian/15 hover:border-obsidian text-[11px] font-display font-bold tracking-wider text-obsidian/80 hover:text-obsidian transition-colors">
                     ES
+                </a>
+                <a href="../portal.html" data-open-auth="signin"
+                    class="interactive-target hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-paper hover:bg-obsidian hover:text-alabaster border border-obsidian/15 font-display font-bold text-xs text-obsidian transition-colors">
+                    <span data-nav-portal-label>Academy / Sign In</span>
                 </a>
                 <a href="#diagnostico"
                     onclick="trackFeliEvent('cta_click', { location: 'navbar' })"
@@ -440,7 +445,11 @@
             <a href="#vision" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">01 · Vision &amp; Authority</a>
             <a href="#metodo" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">02 · The FeliCoach Method</a>
             <a href="#ecosistemas" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">03 · 4 Ecosystems &amp; Books</a>
-            <a href="#sala" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">04 · Live Training Rooms</a>
+            <a href="#cursos" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">04 · Online Courses &amp; Certificates</a>
+            <a href="#sala" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">05 · Live Training Rooms</a>
+            <a href="../portal.html" data-open-auth="signin" class="block py-2 px-4 rounded-2xl bg-white/10 font-display font-bold text-sm text-champagne mobile-nav-link">
+                <span data-nav-portal-label>Academy / Sign In</span> →
+            </a>
             <a href="../" class="block py-1.5 font-display text-sm text-champagne mobile-nav-link">Cambiar a Español (ES) →</a>
             <a href="https://wa.me/14695596166" target="_blank" rel="noopener noreferrer"
                 class="mt-3 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-vermilion text-white font-display font-semibold text-xs">
@@ -453,104 +462,118 @@
        2. HERO CINÉTICO EDITORIAL (ALABASTRO + TIPOGRAFÍA MONUMENTAL)
   ====================================================================== -->
     <section id="top"
-        class="relative min-h-screen arch-grid pt-28 pb-16 sm:pt-36 sm:pb-20 flex flex-col justify-between overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 w-full my-auto">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-end">
+        class="relative min-h-[92vh] bg-obsidian text-white pt-28 pb-16 sm:pt-36 sm:pb-24 flex flex-col justify-between overflow-hidden border-b border-white/10">
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 w-full my-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
 
-                <!-- Columna Principal: Tipografía Monumental Animada por Palabras -->
-                <div class="lg:col-span-8">
-                    <!-- Píldora de Estado en Vivo -->
+                <!-- Main Column: shadcn/ui Typography + Anime.js + Lottie -->
+                <div class="lg:col-span-7 space-y-6">
                     <div
-                        class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-paper border border-obsidian/10 mb-8">
-                        <span class="relative flex h-2 w-2">
-                            <span
-                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-vermilion opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-vermilion"></span>
-                        </span>
+                        class="hero-anim inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15">
+                        <span data-lottie-beacon class="w-5 h-5 inline-block shrink-0"></span>
                         <span
-                            class="font-display text-[11px] font-semibold uppercase tracking-[0.18em] text-obsidian/80">
+                            class="font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-champagne-light">
                             Dallas–Fort Worth, TX · Available Q1 · English / Spanish
                         </span>
                     </div>
 
-                    <!-- Titular Cinético -->
                     <h1
-                        class="font-display font-bold text-4xl sm:text-6xl lg:text-[4.6rem] leading-[1.02] tracking-tight text-obsidian">
-                        <span class="word-mask"><span class="word-inner"
-                                style="animation-delay: 0.05s;">Structure</span></span>
-                        <span class="word-mask"><span class="word-inner"
-                                style="animation-delay: 0.12s;">your</span></span>
-                        <span class="word-mask"><span class="word-inner"
-                                style="animation-delay: 0.18s;">company.</span></span>
-                        <br />
-                        <span class="word-mask">
-                            <span
-                                class="word-inner font-serif italic font-bold text-vermilion text-5xl sm:text-7xl lg:text-[5.5rem] pr-2"
-                                style="animation-delay: 0.28s;">
-                                Free
-                            </span>
+                        class="hero-anim font-display font-extrabold text-4xl sm:text-6xl lg:text-[4.25rem] leading-[1.04] tracking-tight text-white">
+                        Structure your company.
+                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-vermilion via-champagne-light to-white mt-1">
+                            Free the leader.
                         </span>
-                        <span class="word-mask"><span class="word-inner"
-                                style="animation-delay: 0.35s;">the</span></span>
-                        <span class="word-mask"><span class="word-inner"
-                                style="animation-delay: 0.42s;">leader.</span></span>
                     </h1>
 
-                    <!-- Copy Quirúrgico (2 líneas) -->
-                    <p class="mt-7 text-base sm:text-xl text-obsidian/75 max-w-xl leading-relaxed">
-                        Business mentoring, <strong class="text-obsidian font-semibold">Artificial Intelligence</strong> automations, and transformational leadership for founders and business owners in the U.S.
+                    <p class="hero-anim text-base sm:text-lg text-white/75 max-w-xl leading-relaxed">
+                        Business mentoring, <strong class="text-white font-semibold">Artificial Intelligence</strong> automations, and transformational leadership for founders and business owners in the U.S.
                     </p>
 
-                    <!-- Botones de Acción -->
-                    <div class="mt-9 flex flex-wrap items-center gap-4">
+                    <div class="hero-anim flex flex-wrap items-center gap-3.5 pt-1">
                         <a href="#diagnostico"
-                            class="magnetic-btn interactive-target px-7 py-4 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-sm flex items-center gap-3 shadow-lg">
+                            class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full px-6 py-3.5 shadow-lg shadow-vermilion/25">
                             <span>Book Your Strategic Diagnostic</span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </a>
 
                         <a href="https://wa.me/14695596166?text=Hi%20Carlos%2C%20I%20visited%20FeliCoach%20and%20would%20like%20to%20discuss%20my%20business."
                             target="_blank" rel="noopener noreferrer"
-                            class="interactive-target px-6 py-4 rounded-full bg-paper hover:bg-obsidian hover:text-alabaster border border-obsidian/15 font-display font-semibold text-sm flex items-center gap-2.5 transition-colors">
-                            <i data-lucide="message-circle" class="w-4 h-4 text-vermilion"></i>
+                            class="shadcn-btn bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-full px-5 py-3.5 backdrop-blur-md">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-champagne-light"></i>
                             <span>(469) 559-6166</span>
                         </a>
+
+                        <a href="/portal.html"
+                            class="shadcn-btn bg-white text-obsidian hover:bg-champagne-light rounded-full px-5 py-3.5">
+                            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                            <span data-nav-portal-label>Academy / Sign In</span>
+                        </a>
+                    </div>
+
+                    <div class="hero-anim grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 max-w-2xl">
+                        <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3.5 backdrop-blur-md">
+                            <div class="font-display font-extrabold text-2xl text-white" data-anime-count="15" data-anime-prefix="+">+15</div>
+                            <div class="text-[11px] text-white/60 mt-0.5">Years mentoring</div>
+                        </div>
+                        <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3.5 backdrop-blur-md">
+                            <div class="font-display font-extrabold text-2xl text-champagne-light" data-anime-count="500" data-anime-prefix="+">+500</div>
+                            <div class="text-[11px] text-white/60 mt-0.5">Leaders trained</div>
+                        </div>
+                        <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3.5 backdrop-blur-md">
+                            <div class="font-display font-extrabold text-2xl text-white" data-anime-count="12" data-anime-prefix="+">+12</div>
+                            <div class="text-[11px] text-white/60 mt-0.5">Scaled branches</div>
+                        </div>
+                        <div class="rounded-2xl bg-white/[0.06] border border-white/10 p-3.5 backdrop-blur-md">
+                            <div class="font-display font-extrabold text-2xl text-vermilion" data-anime-count="10000" data-anime-prefix="+">+10,000</div>
+                            <div class="text-[11px] text-white/60 mt-0.5">Families mission</div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Columna Derecha: Tarjeta Flotante de Diagnóstico Rápido con Parallax -->
-                <div class="lg:col-span-4" id="heroParallaxCard">
+                <!-- Right Column: Glassmorphic shadcn/ui Card -->
+                <div class="lg:col-span-5 hero-anim" id="heroParallaxCard">
                     <div
-                        class="bg-obsidian text-alabaster rounded-[2rem] p-7 sm:p-8 shadow-2xl border border-white/10 relative overflow-hidden">
+                        class="bg-white/[0.06] backdrop-blur-xl text-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/15 relative overflow-hidden">
                         <div
-                            class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-vermilion/20 blur-2xl pointer-events-none">
+                            class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-vermilion/25 blur-3xl pointer-events-none">
                         </div>
 
                         <div class="flex items-center justify-between mb-5">
-                            <div class="flex items-center gap-3">
-                                <img src="../images/site/carlos_molano.jpg" alt="Carlos Molano · Business Mentor at FeliCoach" width="52" height="52" fetchpriority="high" class="w-[52px] h-[52px] rounded-2xl object-cover object-top border border-champagne/40 shrink-0" />
+                            <div class="flex items-center gap-3.5">
+                                <img src="/images/site/carlos_molano.jpg" alt="Carlos Molano · Business Mentor at FeliCoach" width="56" height="56" fetchpriority="high" class="w-14 h-14 rounded-2xl object-cover object-top border border-champagne/50 shrink-0" />
                                 <div>
-                                    <span class="block text-[11px] font-display uppercase tracking-[0.18em] text-champagne font-semibold">
+                                    <span class="block text-[11px] font-display uppercase tracking-[0.16em] text-champagne-light font-bold">
                                         Carlos Molano
                                     </span>
-                                    <span class="block text-xs text-white/65">Business &amp; AI Mentor · DFW, TX</span>
+                                    <span class="block text-xs text-white/70">Business &amp; AI Mentor · DFW, TX</span>
                                 </div>
                             </div>
                             <span
-                                class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-champagne shrink-0">
+                                class="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-champagne-light shrink-0">
                                 <i data-lucide="sparkles" class="w-4 h-4"></i>
                             </span>
                         </div>
 
-                        <p class="font-serif italic text-2xl sm:text-3xl leading-snug text-white mb-6">
+                        <p class="font-display font-semibold text-xl sm:text-2xl leading-snug text-white mb-6">
                             “Real business growth begins when the owner stops surviving and starts structuring.”
                         </p>
 
+                        <div class="grid grid-cols-2 gap-2.5 mb-5 text-xs">
+                            <a href="#cursos" class="p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition-colors">
+                                <span class="block font-bold text-white">Courses &amp; Workshops</span>
+                                <span class="text-white/65">Official certificate →</span>
+                            </a>
+                            <a href="/verificar.html" class="p-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 transition-colors">
+                                <span class="block font-bold text-white">Verify Diploma</span>
+                                <span class="text-white/65">Unique ID →</span>
+                            </a>
+                        </div>
+
                         <div
-                            class="pt-5 border-t border-white/10 flex items-center justify-between text-xs text-white/70">
-                            <span>Mission: 10,000+ families</span>
+                            class="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/75">
+                            <span>Business Scale &amp; AI</span>
                             <a href="#ecosistemas"
-                                class="text-champagne hover:underline font-display font-semibold flex items-center gap-1 interactive-target">
+                                class="text-champagne-light hover:underline font-display font-bold inline-flex items-center gap-1 whitespace-nowrap">
                                 <span>Explore Programs</span>
                                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                             </a>
@@ -887,6 +910,66 @@
         <div id="salaCarousel"
             class="flex gap-5 overflow-x-auto no-scrollbar px-4 sm:px-6 lg:px-10 pb-4 cursor-grab active:cursor-grabbing select-none">
             <!-- Renderizado por JS -->
+        </div>
+    </section>
+
+    <!-- =====================================================================
+       7. FELICOACH ACADEMY — ONLINE COURSE PORTAL, SUBSCRIPTIONS & CERTIFICATES
+  ====================================================================== -->
+    <section id="cursos" class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 reveal-up">
+            <div>
+                <span class="font-display text-xs font-bold uppercase tracking-[0.2em] text-vermilion">05 · FeliCoach Academy · Online Campus</span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight text-obsidian mt-1">
+                    Modular courses &amp; <span class="font-serif italic font-normal text-vermilion">online certificates</span>.
+                </h2>
+                <p class="mt-3 text-sm sm:text-base text-obsidian/70 max-w-2xl leading-relaxed">
+                    Create your account with Google or email to access your student dashboard, track modules at your own pace, and issue your official verifiable certificate.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="button" data-open-auth="signup"
+                    class="magnetic-btn interactive-target px-6 py-3.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer shadow-md">
+                    Create Free Account
+                </button>
+                <a href="../portal.html"
+                    class="interactive-target px-5 py-3.5 rounded-full bg-paper hover:bg-obsidian hover:text-white border border-obsidian/15 font-display font-bold text-xs sm:text-sm transition-colors">
+                    Open Course Portal →
+                </a>
+            </div>
+        </div>
+
+        <div id="homeCoursesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 reveal-up"></div>
+
+        <div class="mt-10 bg-obsidian text-alabaster rounded-[2rem] p-6 sm:p-10 border border-white/10 shadow-xl reveal-up">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-5">
+                    <span class="font-display text-[11px] font-bold uppercase tracking-widest text-champagne">Free VIP Subscription</span>
+                    <h3 class="font-serif italic text-2xl sm:text-3xl text-white mt-1">Receive AI, structure &amp; leadership insights</h3>
+                    <p class="text-xs sm:text-sm text-white/70 mt-1.5">Join Carlos Molano’s private list for practical guides, AI templates, and new course modules.</p>
+                </div>
+
+                <form id="homeSubForm" class="lg:col-span-7 flex flex-col sm:flex-row gap-3">
+                    <label for="homeSubEmail" class="sr-only">Your email address</label>
+                    <input id="homeSubEmail" type="email" autocomplete="email" spellcheck="false" required placeholder="Your best email address"
+                        class="flex-1 px-4 py-3.5 rounded-2xl bg-charcoal border border-white/15 text-sm text-white placeholder-white/45 focus:outline-none focus:border-champagne" />
+
+                    <label for="homeSubTopic" class="sr-only">Primary topic</label>
+                    <select id="homeSubTopic" class="px-4 py-3.5 rounded-2xl bg-charcoal border border-white/15 text-xs sm:text-sm font-display font-semibold text-white focus:outline-none focus:border-champagne">
+                        <option value="negocios">Business &amp; Scale</option>
+                        <option value="ia">AI Automation</option>
+                        <option value="liderazgo">Executive Leadership</option>
+                        <option value="patrimonio">WolfAuction &amp; Wealth</option>
+                        <option value="familia">Family &amp; Growth</option>
+                    </select>
+
+                    <button type="submit" class="px-6 py-3.5 rounded-2xl bg-vermilion hover:bg-white hover:text-obsidian text-white font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer shrink-0">
+                        Subscribe
+                    </button>
+                </form>
+            </div>
+            <p id="homeSubFeedback" role="status" aria-live="polite" class="hidden mt-4 text-xs sm:text-sm font-display font-semibold text-champagne"></p>
         </div>
     </section>
 
@@ -1634,7 +1717,7 @@
                 {
                     tag: 'Español · Inglés · Audiolibro · Amazon',
                     title: 'Book 1 · Emerge Toward Your Greatness',
-                    cover: '../images/portfolio/offer/Emerge_Hacia_tu_Grandeza_Carlos_Molano.jpg',
+                    cover: '/images/portfolio/offer/Emerge_Hacia_tu_Grandeza_Carlos_Molano.jpg',
                     hook: '“Las conversaciones más importantes que tienes con tus padres no son las que compartieron en voz alta, sino las que aún resuenan en tu interior.”',
                     modality: 'Físico, Digital y Audiolibro (Español e Inglés: Emerge Toward Your Greatness) · Amazon.com y AutoresEditores.com',
                     audience: 'Un Manual para Transformar tu Realidad · 12 Capítulos + Introducción.',
@@ -1650,7 +1733,7 @@
                 {
                     tag: 'Físico · Digital · Audiolibro · Amazon',
                     title: 'Book 2 · Cuando Soltar Lo Cambia Todo',
-                    cover: '../images/portfolio/offer/Cuando_Soltar_Lo_Cambia_Todo_Carlos_Molano.jpg',
+                    cover: '/images/portfolio/offer/Cuando_Soltar_Lo_Cambia_Todo_Carlos_Molano.jpg',
                     hook: 'Libera el peso, encuentra tu poder, transforma tu vida.',
                     modality: 'Físico, Digital y Audiolibro · Amazon.com y AutoresEditores.com',
                     audience: '12 Capítulos + Introducción + Bonus para soltar el control y fluir con poder.',
@@ -1666,7 +1749,7 @@
                 {
                     tag: 'Online por 12 Módulos · wolf.auction',
                     title: 'WolfAuction · U.S. Online Auctions Program',
-                    cover: '../images/portfolio/offer/Logo-WolfAuction.png',
+                    cover: '/images/portfolio/offer/Logo-WolfAuction.png',
                     hook: 'Fórmula: Empresa + Crédito = Capital. Domina 5 nichos rentables con IA y estructura.',
                     modality: 'Programa Online por Módulos · Plataforma Oficial: https://wolf.auction/',
                     audience: 'Emprendedores que desean construir un negocio formal de subastas en Estados Unidos.',
@@ -1814,15 +1897,15 @@
            6. GALERÍA "EN LA SALA" — 9 MOMENTOS REALES CON FALLBACK ARQUITECTÓNICO
         ---------------------------------------------------------------------- */
         const salaMoments = [
-            { file: '../images/gallery/Entrenamientos/felicoach_01.jpg', title: 'Liderazgo Transformacional — Trabajo Profundo', tag: '01 · Inmersión', tone: 'bg-obsidian text-alabaster' },
-            { file: '../images/gallery/Entrenamientos/felicoach_02.jpg', title: 'Sala de Negocios y Liderazgo', tag: '02 · Estrategia', tone: 'bg-white text-obsidian' },
-            { file: '../images/gallery/Entrenamientos/felicoach_03.jpg', title: 'Dinámicas Grupales y Responsabilidad', tag: '03 · Equipo', tone: 'bg-obsidian text-alabaster' },
-            { file: '../images/gallery/Entrenamientos/felicoach_04.jpg', title: 'Ejercicios Transformacionales', tag: '04 · Mentalidad', tone: 'bg-white text-obsidian' },
-            { file: '../images/gallery/Entrenamientos/felicoach_06.jpg', title: 'Taller Intensivo de Liderazgo', tag: '05 · Maestría', tone: 'bg-obsidian text-alabaster' },
-            { file: '../images/gallery/Entrenamientos/felicoach_07.jpg', title: 'Construcción de Equipos y Confianza', tag: '06 · Confianza', tone: 'bg-white text-obsidian' },
-            { file: '../images/gallery/Entrenamientos/felicoach_08.jpg', title: 'Emprendimiento en la Práctica', tag: '07 · Ejecución', tone: 'bg-obsidian text-alabaster' },
-            { file: '../images/gallery/Entrenamientos/felicoach8.jpg', title: 'Círculos de Integración y Compromiso', tag: '08 · Propósito', tone: 'bg-white text-obsidian' },
-            { file: '../images/gallery/Entrenamientos/renacer_dallas_usa.jpg', title: 'Renacer — Dallas, USA', tag: '09 · Dallas, TX', tone: 'bg-vermilion text-white' }
+            { file: '/images/gallery/Entrenamientos/felicoach_01.jpg', title: 'Liderazgo Transformacional — Trabajo Profundo', tag: '01 · Inmersión', tone: 'bg-obsidian text-alabaster' },
+            { file: '/images/gallery/Entrenamientos/felicoach_02.jpg', title: 'Sala de Negocios y Liderazgo', tag: '02 · Estrategia', tone: 'bg-white text-obsidian' },
+            { file: '/images/gallery/Entrenamientos/felicoach_03.jpg', title: 'Dinámicas Grupales y Responsabilidad', tag: '03 · Equipo', tone: 'bg-obsidian text-alabaster' },
+            { file: '/images/gallery/Entrenamientos/felicoach_04.jpg', title: 'Ejercicios Transformacionales', tag: '04 · Mentalidad', tone: 'bg-white text-obsidian' },
+            { file: '/images/gallery/Entrenamientos/felicoach_06.jpg', title: 'Taller Intensivo de Liderazgo', tag: '05 · Maestría', tone: 'bg-obsidian text-alabaster' },
+            { file: '/images/gallery/Entrenamientos/felicoach_07.jpg', title: 'Construcción de Equipos y Confianza', tag: '06 · Confianza', tone: 'bg-white text-obsidian' },
+            { file: '/images/gallery/Entrenamientos/felicoach_08.jpg', title: 'Emprendimiento en la Práctica', tag: '07 · Ejecución', tone: 'bg-obsidian text-alabaster' },
+            { file: '/images/gallery/Entrenamientos/felicoach8.jpg', title: 'Círculos de Integración y Compromiso', tag: '08 · Propósito', tone: 'bg-white text-obsidian' },
+            { file: '/images/gallery/Entrenamientos/renacer_dallas_usa.jpg', title: 'Renacer — Dallas, USA', tag: '09 · Dallas, TX', tone: 'bg-vermilion text-white' }
         ];
 
         const carousel = document.getElementById('salaCarousel');
@@ -1949,6 +2032,137 @@
         };
         renderBottlenecks();
     </script>
+
+    <dialog id="authDialog" class="rounded-[2rem] max-w-lg w-[94vw] p-0 bg-white text-obsidian border border-obsidian/15 shadow-2xl backdrop:bg-obsidian/70">
+        <div class="p-6 sm:p-8 max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-obsidian/10 mb-5">
+                <div>
+                    <span class="font-display text-[10px] font-bold uppercase tracking-widest text-vermilion block">FeliCoach Academy</span>
+                    <h2 class="font-display font-bold text-xl text-obsidian">Courses &amp; Certificates Access</h2>
+                </div>
+                <form method="dialog">
+                    <button type="submit" aria-label="Close dialog" class="px-3 py-1.5 rounded-full bg-paper hover:bg-obsidian hover:text-white text-xs font-display font-bold cursor-pointer">
+                        Close ✕
+                    </button>
+                </form>
+            </div>
+
+            <div id="homeModalTabs" class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-paper mb-4">
+                <button type="button" data-home-auth-tab="signin" class="py-2 px-3 rounded-xl font-display font-bold text-xs bg-obsidian text-alabaster transition-all cursor-pointer">
+                    Sign In
+                </button>
+                <button type="button" data-home-auth-tab="signup" class="py-2 px-3 rounded-xl font-display font-bold text-xs text-obsidian/70 hover:text-obsidian transition-all cursor-pointer">
+                    Create Account
+                </button>
+            </div>
+
+            <button type="button" id="homeBtnGoogle" class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-paper border border-obsidian/20 font-display font-bold text-xs sm:text-sm text-obsidian flex items-center justify-center gap-3 shadow-sm transition-all cursor-pointer mb-4">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/>
+                    <path fill="#34A853" d="M3.2 7.3l3.2 2.4C7.3 7.6 9.5 6 12 6c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.9 3 14.7 2 12 2 8.1 2 4.8 4.2 3.2 7.3z"/>
+                    <path fill="#FBBC05" d="M12 22c2.6 0 4.9-.9 6.5-2.4l-3-2.5c-.8.6-1.9 1-3.5 1-2.9 0-5.3-1.9-6.2-4.6l-3.2 2.5C4.3 19.6 7.9 22 12 22z"/>
+                    <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.2-.2-1.7H12v3.9h5.5c-.3 1.3-1.1 2.4-2 3.1l3 2.5c1.8-1.6 3.1-4.2 3.1-7.8z"/>
+                </svg>
+                <span>Continue with Google</span>
+            </button>
+
+            <div class="relative my-4 flex items-center justify-center">
+                <div class="border-t border-obsidian/10 w-full"></div>
+                <span class="bg-white px-3 text-[10px] font-display uppercase tracking-widest text-obsidian/45 shrink-0">or with email</span>
+                <div class="border-t border-obsidian/10 w-full"></div>
+            </div>
+
+            <div id="homeAuthAlert" role="alert" class="hidden"></div>
+
+            <form id="homeFormSignIn" class="space-y-3.5">
+                <div>
+                    <label for="h-signin-email" class="block font-display font-semibold text-xs text-obsidian mb-1">Email address</label>
+                    <input id="h-signin-email" type="email" autocomplete="username" spellcheck="false" required placeholder="you@company.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-obsidian/15 text-sm text-obsidian focus:outline-none focus:border-obsidian" />
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="h-signin-pw" class="font-display font-semibold text-xs text-obsidian">Password</label>
+                        <button type="button" id="homeBtnForgot" class="text-xs font-display font-semibold text-vermilion hover:underline cursor-pointer">
+                            Forgot password?
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <input id="h-signin-pw" type="password" autocomplete="current-password" required placeholder="••••••••"
+                            class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-alabaster border border-obsidian/15 text-sm text-obsidian focus:outline-none focus:border-obsidian" />
+                        <button type="button" data-home-toggle-pw="h-signin-pw" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-display font-bold text-obsidian/60 cursor-pointer">
+                            Show
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 px-5 rounded-full bg-obsidian hover:bg-vermilion text-white font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+                    Sign In to Dashboard
+                </button>
+            </form>
+
+            <form id="homeFormSignUp" class="hidden space-y-3">
+                <div>
+                    <label for="h-signup-name" class="block font-display font-semibold text-xs text-obsidian mb-1">Full name (printed on certificate)</label>
+                    <input id="h-signup-name" type="text" autocomplete="name" required placeholder="e.g. Andrew Gomez"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-obsidian/15 text-sm text-obsidian focus:outline-none focus:border-obsidian" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="h-signup-email" class="block font-display font-semibold text-xs text-obsidian mb-1">Email</label>
+                        <input id="h-signup-email" type="email" autocomplete="username" spellcheck="false" required placeholder="you@company.com"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-obsidian/15 text-sm text-obsidian focus:outline-none focus:border-obsidian" />
+                    </div>
+                    <div>
+                        <label for="h-signup-phone" class="block font-display font-semibold text-xs text-obsidian mb-1">Phone / WhatsApp</label>
+                        <input id="h-signup-phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+1 (469) 000-0000"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-obsidian/15 text-sm text-obsidian focus:outline-none focus:border-obsidian" />
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="h-signup-city" class="block font-display font-semibold text-xs text-obsidian mb-1">City where you live</label>
+                        <input id="h-signup-city" type="text" autocomplete="address-level2" required placeholder="Dallas, TX"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-obsidian/15 text-sm text-obsidian focus:outline-none focus:border-obsidian" />
+                    </div>
+                    <div>
+                        <label for="h-signup-prof" class="block font-display font-semibold text-xs text-obsidian mb-1">Profession</label>
+                        <input id="h-signup-prof" type="text" autocomplete="organization-title" required placeholder="Business Owner / Consultant"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-obsidian/15 text-sm text-obsidian focus:outline-none focus:border-obsidian" />
+                    </div>
+                </div>
+                <div>
+                    <label for="h-signup-pw" class="block font-display font-semibold text-xs text-obsidian mb-1">Password (min. 8 characters)</label>
+                    <div class="relative">
+                        <input id="h-signup-pw" type="password" autocomplete="new-password" required minlength="8" placeholder="Minimum 8 characters"
+                            class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-alabaster border border-obsidian/15 text-sm text-obsidian focus:outline-none focus:border-obsidian" />
+                        <button type="button" data-home-toggle-pw="h-signup-pw" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-display font-bold text-obsidian/60 cursor-pointer">
+                            Show
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 px-5 rounded-full bg-vermilion hover:bg-obsidian text-white font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+                    Create Account &amp; Enter
+                </button>
+            </form>
+
+            <form id="homeFormForgot" class="hidden space-y-3.5">
+                <p class="text-xs text-obsidian/70">Enter your email address to receive a secure password reset link.</p>
+                <div>
+                    <label for="h-forgot-email" class="block font-display font-semibold text-xs text-obsidian mb-1">Registered email</label>
+                    <input id="h-forgot-email" type="email" autocomplete="username" spellcheck="false" required placeholder="you@company.com"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-obsidian/15 text-sm text-obsidian focus:outline-none focus:border-obsidian" />
+                </div>
+                <button type="submit" class="w-full py-3 px-5 rounded-full bg-obsidian hover:bg-vermilion text-white font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+                    Send Recovery Link
+                </button>
+                <button type="button" id="homeBtnBackSignIn" class="w-full py-1.5 text-xs font-display font-bold text-obsidian/70 hover:text-obsidian cursor-pointer">
+                    ← Back to Sign In
+                </button>
+            </form>
+        </div>
+    </dialog>
+
+    <script type="module" src="/js/portal/homeBridge.js"></script>
 </body>
 
 </html>

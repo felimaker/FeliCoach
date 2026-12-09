@@ -1,0 +1,16 @@
+{
+  "slug": "taller-starmedica-09-diciembre",
+  "kind": "workshop",
+  "client_name": "Starmedica",
+  "client_slug": "starmedica",
+  "version_folder": "09-DICIEMBRE",
+  "content_path": "/talleres/starmedica/09-DICIEMBRE/index.html",
+  "presentation_path": "/talleres/starmedica/09-DICIEMBRE/presentacion.html",
+  "title": "Comunica. Conecta. Impacta. — Presentación Ejecutiva de Informes",
+  "subtitle": "Entrenamiento Ejecutivo en Presentación de Informes, Lenguaje Corporal e IA para Equipo Líder Starmedica",
+  "duration_hours": 8,
+  "has_certificate": true,
+  "cert_grace_days": 7,
+  "start_date": "2026-12-08T00:00:00-05:00",
+  "end_date": "2026-12-16T23:59:59-05:00"
+}

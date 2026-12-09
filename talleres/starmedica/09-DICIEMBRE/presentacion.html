@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starmedica × FeliCoach (09-DICIEMBRE) — Presentación Ejecutiva</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --accent: #2dd4bf;
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: radial-gradient(circle at 20% 20%, #0f172a 0%, #070b14 60%, #03060c 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .ambient-orb {
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb-1 { background: var(--primary); top: -120px; left: -100px; }
+    .orb-2 { background: var(--accent); bottom: -140px; right: -100px; }
+    .hud-top {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 20;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+    }
+    .hud-brand {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hud-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+    .hud-link:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+    .slide-counter {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 30;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+    .stage {
+      position: relative;
+      z-index: 10;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 84px 24px 90px;
+    }
+    .slide {
+      max-width: 1020px;
+      width: 100%;
+      display: none;
+    }
+    .slide.active { display: block; }
+    .kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    h1.hero-title {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    h2.slide-title {
+      margin: 0 0 10px;
+      font-size: clamp(1.55rem, 3.5vw, 2.7rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .lead {
+      margin: 0 0 28px;
+      font-size: clamp(0.98rem, 1.8vw, 1.25rem);
+      color: var(--muted);
+      max-width: 720px;
+      line-height: 1.6;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+    .card-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .gold-badge {
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.3);
+    }
+    .hud-bottom {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 20;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--primary);
+    }
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .nav-btn.primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #03060c;
+      border: none;
+      font-weight: 700;
+    }
+    .dots { display: flex; gap: 8px; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dot.active { width: 24px; background: var(--primary); }
+    .gate-box {
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 30px 24px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+    }
+    @media (max-width: 640px) {
+      .stage {
+        padding: 74px 16px 80px;
+        overflow-y: auto;
+        align-items: flex-start;
+      }
+      .hud-top, .hud-bottom { padding: 12px 14px; }
+      .dots { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+  <div class="ambient-orb orb-1" id="orb-1"></div>
+  <div class="ambient-orb orb-2" id="orb-2"></div>
+
+  <header class="hud-top">
+    <div class="hud-brand">FC × Starmedica · 09-DIC</div>
+    <div class="hud-actions">
+      <a class="hud-link" href="/portal.html">Mi Panel</a>
+      <a class="hud-link" href="./index.html">← Workbook</a>
+      <span class="slide-counter" id="slide-counter">1 / 8</span>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <section class="slide active">
+      <span class="kicker anim-item">Programa Ejecutivo · 2 Días · 09-DICIEMBRE</span>
+      <h1 class="hero-title anim-item">Comunica. Conecta. Impacta.</h1>
+      <p class="lead anim-item">Entrenamiento en Presentación Ejecutiva de Informes, Lenguaje Corporal e Inteligencia Artificial Aplicada.</p>
+      <div class="pill-row">
+        <span class="pill anim-item">Carlos Molano · FeliCoach</span>
+        <span class="pill anim-item">Equipo Líder Starmedica</span>
+        <span class="pill anim-item">08:15 a. m. – 10:15 a. m.</span>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="kicker anim-item">El Desafío Real</span>
+      <h2 class="slide-title anim-item">No se pierde por falta de datos</h2>
+      <p class="lead anim-item">En una sala con Junta Directiva y médicos, tienes los datos correctos pero pierdes la atención cuando saturas la lámina o das rodeos.</p>
+      <div class="grid-2">
+        <div class="card anim-item">
+          <div class="card-num">1</div>
+          <h3>Junta Directiva</h3>
+          <p>Busca claridad estratégica, impacto financiero/operativo y decisiones firmes en los primeros 30 segundos.</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-num">2</div>
+          <h3>Cuerpo Médico</h3>
+          <p>Exige rigor técnico, coherencia clínica, evidencia concreta y respeto absoluto por su tiempo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="kicker anim-item">Método Central</span>
+      <h2 class="slide-title anim-item">Foco – Prueba – Decisión</h2>
+      <p class="lead anim-item">La estructura ejecutiva de 3 pasos para que tu mensaje entre limpio y convincente en máximo 5 minutos.</p>
+      <div class="grid-3">
+        <div class="card anim-item">
+          <div class="card-num">01</div>
+          <h3>Foco (30–45 seg)</h3>
+          <p>Di de entrada cuál es el tema central y qué decisión o alineación buscas. Cero disculpas iniciales.</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-num">02</div>
+          <h3>Prueba (Cuerpo)</h3>
+          <p>Muestra únicamente la evidencia o indicadores clave que sostienen tu punto (máx. 3 pilares), sin leer tablas saturadas.</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-num">03</div>
+          <h3>Decisión (Cierre)</h3>
+          <p>Resume en una frase qué cambia o qué paso sigue y abre a preguntas con serenidad y firmeza.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="kicker anim-item">Presencia Escénica</span>
+      <h2 class="slide-title anim-item">Tu cuerpo habla antes que tus láminas</h2>
+      <p class="lead anim-item">La confianza se transmite en los primeros 30 segundos por cómo te paras, miras y haces pausas.</p>
+      <div class="grid-2">
+        <div class="card anim-item">
+          <div class="card-num">A</div>
+          <h3>Anclaje y Postura Abierta</h3>
+          <p>Pies firmes al ancho de los hombros, pecho hacia la sala y manos visibles acompañando las ideas.</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-num">B</div>
+          <h3>Mirada, Ritmo y Pausas</h3>
+          <p>Alterna contacto visual entre directivos y médicos; usa frases cortas y 2 segundos de silencio tras un dato clave.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="kicker anim-item">Caja de Herramientas Digital</span>
+      <h2 class="slide-title anim-item">IA para Diapositivas y Animaciones</h2>
+      <p class="lead anim-item">Usa la inteligencia artificial para depurar textos, sintetizar tablas en gráficos de 5 segundos y diseñar láminas limpias.</p>
+      <div class="grid-3">
+        <div class="card anim-item">
+          <div class="card-num">IA</div>
+          <h3>Gamma &amp; Beautiful.ai</h3>
+          <p>Generan presentaciones ejecutivas desde tu guion con jerarquía visual limpia y alineación automática.</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-num">IA</div>
+          <h3>Napkin AI &amp; Canva</h3>
+          <p>Convierten texto en diagramas, infografías y animaciones sutiles que no distraen a la Junta.</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-num">IA</div>
+          <h3>Gemini / ChatGPT</h3>
+          <p>Depuran titulares (máx. 10 palabras), resumen viñetas y sugieren el gráfico ideal por lámina.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="kicker anim-item">Evaluación en Sala</span>
+      <h2 class="slide-title anim-item">Rúbrica de Impacto (1–5)</h2>
+      <p class="lead anim-item">Cuatro criterios concretos para contrastar tu auto-puntaje con el feedback del equipo.</p>
+      <div class="grid-2">
+        <div class="card anim-item">
+          <div class="card-num">1</div>
+          <h3>Claridad del mensaje central</h3>
+          <p>¿Se entendió en los primeros 30 segundos qué propones o decides?</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-num">2</div>
+          <h3>Síntesis de datos</h3>
+          <p>¿Evitaste el exceso de tecnicismo y las tablas saturadas?</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-num">3</div>
+          <h3>Presencia escénica y voz</h3>
+          <p>¿Sostuviste postura firme, contacto visual y pausas limpias?</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-num">4</div>
+          <h3>Seguridad ante preguntas</h3>
+          <p>¿Respondiste con serenidad, hecho concreto y acción?</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="kicker anim-item">Blindaje Final</span>
+      <h2 class="slide-title anim-item">Tres Reglas de Oro</h2>
+      <p class="lead anim-item">Ajustes finos para el día real frente a Junta Directiva y Cuerpo Médico.</p>
+      <div class="grid-3">
+        <div class="card anim-item">
+          <div class="card-num">1</div>
+          <h3>Abre con certeza</h3>
+          <p>Jamás inicies con disculpas («perdón por el tiempo»). Empieza firme con tu titular central.</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-num">2</div>
+          <h3>Respeta el silencio visual</h3>
+          <p>Al proyectar un gráfico o indicador, haz 2 segundos de pausa para que la sala lo lea antes de hablar.</p>
+        </div>
+        <div class="card anim-item">
+          <div class="card-num">3</div>
+          <h3>Escucha sin defensiva</h3>
+          <p>Ante una pregunta exigente, mantén el pecho abierto, deja terminar y responde con hecho + acción.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="kicker anim-item">Cierre Proactivo</span>
+      <h1 class="hero-title anim-item">¡Mucho éxito en esa sala!</h1>
+      <p class="lead anim-item">Los resultados clínicos y administrativos sostienen la operación; la claridad y firmeza con la que los comunicas hacen que las decisiones sucedan.</p>
+      <div class="pill-row">
+        <span class="pill gold-badge anim-item">FeliCoach · Carlos Molano</span>
+        <span class="pill anim-item">Starmedica · 09-DICIEMBRE</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-bottom" id="hud-bottom">
+    <button class="nav-btn" id="prev-btn" type="button">← Anterior</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn primary" id="next-btn" type="button">Siguiente →</button>
+  </footer>
+
+  <script type="module">
+    import { animate, stagger } from 'motion';
+    import { getCurrentSession, getUserProfile, isAdminUser } from '/js/portal/authService.js';
+    import { checkProgramAccess } from '/js/shared/lmsService.js';
+
+    const PROGRAM_SLUG = 'taller-starmedica-09-diciembre';
+
+    async function initPresentation() {
+      const session = await getCurrentSession().catch(() => null);
+      let allowed = false;
+      if (session?.user) {
+        const profile = await getUserProfile(session.user);
+        const admin = isAdminUser(profile, session.user);
+        const res = await checkProgramAccess(session.user.id, PROGRAM_SLUG, admin);
+        allowed = res.allowed;
+      }
+
+      if (!allowed) {
+        document.getElementById('hud-bottom').style.display = 'none';
+        document.getElementById('stage').innerHTML = `
+          <div class="gate-box">
+            <span class="kicker">Taller Protegido · Starmedica</span>
+            <h2 style="margin:6px 0 12px;">Acceso exclusivo para participantes aprobados</h2>
+            <p style="color:var(--muted);margin:0 0 20px;font-size:0.95rem;">
+              Solicita unirte al taller Starmedica · 09-DICIEMBRE desde tu Panel de Usuario para ver la presentación ejecutiva.
+            </p>
+            <a class="nav-btn primary" href="/portal.html?program=${encodeURIComponent(PROGRAM_SLUG)}" style="text-decoration:none;display:inline-block;">
+              Ir a Mi Panel →
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('slide-counter');
+      const progressFill = document.getElementById('progress-fill');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const dotsWrap = document.getElementById('dots');
+
+      let current = 0;
+
+      animate('#orb-1', { x: [0, 40, -20, 0], y: [0, 30, -15, 0] }, { duration: 14, repeat: Infinity, ease: 'easeInOut' });
+      animate('#orb-2', { x: [0, -35, 25, 0], y: [0, -25, 20, 0] }, { duration: 16, repeat: Infinity, ease: 'easeInOut' });
+
+      slides.forEach((_, i) => {
+        const d = document.createElement('div');
+        d.className = 'dot';
+        d.addEventListener('click', () => goTo(i));
+        dotsWrap.appendChild(d);
+      });
+
+      function goTo(index) {
+        if (index < 0 || index >= slides.length) return;
+        slides[current].classList.remove('active');
+        current = index;
+        const activeSlide = slides[current];
+        activeSlide.classList.add('active');
+
+        const items = activeSlide.querySelectorAll('.anim-item');
+        animate(
+          items,
+          { opacity: [0, 1], y: [22, 0], scale: [0.97, 1] },
+          { duration: 0.48, delay: stagger(0.07), ease: [0.22, 1, 0.36, 1] }
+        );
+
+        const pct = ((current + 1) / slides.length) * 100;
+        animate(progressFill, { width: `${pct}%` }, { duration: 0.32, ease: 'easeOut' });
+
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        prevBtn.disabled = current === 0;
+        nextBtn.disabled = current === slides.length - 1;
+
+        Array.from(dotsWrap.children).forEach((dot, i) => {
+          dot.classList.toggle('active', i === current);
+        });
+      }
+
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goTo(current - 1);
+        }
+      });
+
+      let touchStartX = 0;
+      document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (diff < -50) goTo(current + 1);
+        if (diff > 50) goTo(current - 1);
+      }, { passive: true });
+
+      goTo(0);
+    }
+
+    initPresentation();
+  </script>
+</body>
+</html>

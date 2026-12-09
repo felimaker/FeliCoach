@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Panel · FeliCoach Academy — Cursos, Talleres y Certificados</title>
+  <meta name="description" content="Panel de participante FeliCoach Academy: ingresa a tus cursos y talleres activos por periodo, actualiza tu perfil y descarga tus certificados firmados." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-alabaster text-obsidian font-sans min-h-screen antialiased selection:bg-champagne selection:text-obsidian pb-20 md:pb-8">
+  <!-- Barra Superior y Navegación Móvil/Desktop con Material UI (MUI) -->
+  <div id="muiPortalNavMount"></div>
+
+  <!-- VISTA 1: AUTENTICACIÓN COMPLETA (Login, Registro, Google OAuth, Recuperación y Cambio de Clave) -->
+  <main id="authSection" class="relative max-w-md mx-auto px-4 py-10 sm:py-14" hidden>
+    <div id="portalThreeBackdrop" class="pointer-events-none fixed inset-0 -z-10 opacity-40"></div>
+    <div class="shadcn-card p-6 sm:p-8 shadow-xl">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper border border-border text-obsidian font-display font-bold text-[11px] uppercase tracking-wider">
+          <span data-lottie-beacon class="w-5 h-5 inline-block shrink-0"></span>
+          <span>Acceso Oficial · Cursos y Talleres</span>
+        </div>
+        <h1 id="authHeading" class="font-display font-bold text-2xl text-obsidian mt-2">Ingresa a tu Panel</h1>
+        <p id="authSubheading" class="text-xs sm:text-sm text-obsidian/65 mt-1">
+          Gestiona tus talleres activos, tu perfil ejecutivo y la descarga de certificados firmados.
+        </p>
+      </div>
+
+      <!-- Botón Google OAuth -->
+      <div id="oauthWrap" class="mb-5">
+        <button id="googleAuthBtn" type="button" class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-2xl border border-obsidian/15 bg-alabaster/60 hover:bg-alabaster font-semibold text-sm text-obsidian transition-colors cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.2-.2-1.7H12z"/>
+          </svg>
+          <span>Continuar con Google</span>
+        </button>
+
+        <div class="relative my-5 text-center">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-obsidian/10"></div></div>
+          <span class="relative bg-white px-3 text-[11px] uppercase tracking-wider text-obsidian/45 font-semibold">o con tu correo</span>
+        </div>
+      </div>
+
+      <!-- Selector de Modo Auth -->
+      <div id="authTabs" class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-alabaster mb-5 text-xs font-semibold">
+        <button type="button" data-auth-tab="signin" class="py-2 rounded-xl bg-white text-obsidian shadow-sm cursor-pointer">Ingresar</button>
+        <button type="button" data-auth-tab="signup" class="py-2 rounded-xl text-obsidian/65 cursor-pointer">Crear Cuenta</button>
+        <button type="button" data-auth-tab="reset" class="py-2 rounded-xl text-obsidian/65 cursor-pointer">Recuperar</button>
+      </div>
+
+      <div id="authFeedback" hidden class="mb-4 px-4 py-3 rounded-2xl text-xs font-medium"></div>
+
+      <!-- Formulario Iniciar Sesión -->
+      <form id="signInForm" class="space-y-3.5">
+        <div>
+          <label for="si-email" class="block text-xs font-semibold text-obsidian/75 mb-1">Correo electrónico</label>
+          <input id="si-email" name="email" type="email" autocomplete="username" required placeholder="tu@empresa.com" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+        </div>
+        <div>
+          <label for="si-password" class="block text-xs font-semibold text-obsidian/75 mb-1">Contraseña</label>
+          <input id="si-password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-sm transition-colors cursor-pointer">
+          Iniciar Sesión →
+        </button>
+      </form>
+
+      <!-- Formulario Crear Cuenta Completa -->
+      <form id="signUpForm" hidden class="space-y-3">
+        <div>
+          <label for="su-name" class="block text-xs font-semibold text-obsidian/75 mb-1">Nombre completo (como saldrá en tu certificado)</label>
+          <input id="su-name" name="full_name" type="text" autocomplete="name" required placeholder="Ej. Dra. Laura Gómez" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="su-doc" class="block text-xs font-semibold text-obsidian/75 mb-1">Documento / Cédula</label>
+            <input id="su-doc" name="document_id" type="text" required placeholder="ID o Cédula" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+          </div>
+          <div>
+            <label for="su-phone" class="block text-xs font-semibold text-obsidian/75 mb-1">Teléfono / WhatsApp</label>
+            <input id="su-phone" name="phone" type="tel" autocomplete="tel" required placeholder="+57 / +52 / +1" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="su-city" class="block text-xs font-semibold text-obsidian/75 mb-1">Ciudad</label>
+            <input id="su-city" name="city" type="text" autocomplete="address-level2" required placeholder="Ciudad" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+          </div>
+          <div>
+            <label for="su-prof" class="block text-xs font-semibold text-obsidian/75 mb-1">Profesión o Cargo</label>
+            <input id="su-prof" name="profession" type="text" autocomplete="organization-title" required placeholder="Cargo / Área" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+          </div>
+        </div>
+        <div>
+          <label for="su-company" class="block text-xs font-semibold text-obsidian/75 mb-1">Empresa / Institución (opcional)</label>
+          <input id="su-company" name="company" type="text" autocomplete="organization" placeholder="Ej. Starmedica" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+        </div>
+        <div>
+          <label for="su-email" class="block text-xs font-semibold text-obsidian/75 mb-1">Correo electrónico</label>
+          <input id="su-email" name="email" type="email" autocomplete="email" required placeholder="tu@empresa.com" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+        </div>
+        <div>
+          <label for="su-password" class="block text-xs font-semibold text-obsidian/75 mb-1">Crear contraseña (mín. 6 caracteres)</label>
+          <input id="su-password" name="password" type="password" autocomplete="new-password" minlength="6" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-sm transition-colors cursor-pointer">
+          Crear Mi Cuenta →
+        </button>
+      </form>
+
+      <!-- Formulario Recuperar Contraseña -->
+      <form id="resetForm" hidden class="space-y-3.5">
+        <div>
+          <label for="rs-email" class="block text-xs font-semibold text-obsidian/75 mb-1">Correo registrado</label>
+          <input id="rs-email" name="email" type="email" autocomplete="email" required placeholder="tu@empresa.com" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-sm transition-colors cursor-pointer">
+          Enviar Enlace de Recuperación
+        </button>
+      </form>
+
+      <!-- Formulario Definir Nueva Contraseña (PASSWORD_RECOVERY) -->
+      <form id="newPasswordForm" hidden class="space-y-3.5">
+        <div>
+          <label for="np-password" class="block text-xs font-semibold text-obsidian/75 mb-1">Nueva contraseña segura</label>
+          <input id="np-password" name="password" type="password" autocomplete="new-password" minlength="6" required placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm focus:outline-none focus:border-obsidian" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-vermilion text-white font-display font-bold text-sm transition-opacity hover:opacity-95 cursor-pointer">
+          Actualizar Contraseña e Ingresar →
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- VISTA 2: DASHBOARD LIMPIO DEL PARTICIPANTE (MUI Sidebar + shadcn/ui + Animaciones) -->
+  <main id="dashboardSection" hidden class="fc-workspace-portal">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <!-- Cabecera Moderna Gradiente + Lottie + Estado Perfil -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white p-6 sm:p-7 border border-white/10 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-champagne/20 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10">
+        <div class="flex flex-wrap items-center gap-2">
+          <span data-lottie-beacon class="w-4 h-4 inline-block shrink-0"></span>
+          <span class="px-2.5 py-0.5 rounded-full bg-champagne/25 text-champagne-light text-[11px] font-bold uppercase tracking-wider" id="userRoleBadge">Participante</span>
+          <span class="text-xs text-white/65" id="userEmailLabel"></span>
+        </div>
+        <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1.5" id="userWelcomeTitle">Bienvenido</h1>
+        <p class="text-xs sm:text-sm text-white/70 mt-1">Accede a tus cursos y talleres aprobados, inscríbete en programas vigentes y descarga tus certificados firmados.</p>
+      </div>
+      <div id="profileAlertWrap" class="relative z-10"></div>
+    </section>
+
+    <!-- Contenido Dinámico de la Pestaña Activa -->
+    <div id="dashViewHost" class="space-y-6"></div>
+    </div>
+  </main>
+
+  <!-- MODAL NATIVO: Solicitar Unirse a Curso / Taller Activo -->
+  <dialog id="joinProgramDialog" closedby="any" aria-labelledby="joinDialogTitle" class="rounded-3xl border border-obsidian/15 bg-white text-obsidian p-6 sm:p-7 max-w-lg w-[calc(100%-1.5rem)] shadow-2xl">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Solicitud de Acceso a Lista</span>
+        <h1 id="joinDialogTitle" class="font-display font-bold text-xl mt-0.5">Unirme al Programa</h1>
+      </div>
+      <form method="dialog">
+        <button value="cancel" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-alabaster text-obsidian font-bold text-sm cursor-pointer">✕</button>
+      </form>
+    </div>
+    <form id="joinProgramForm" class="space-y-4">
+      <div id="joinProgramSummary" class="p-4 rounded-2xl bg-alabaster text-xs space-y-1"></div>
+      <div>
+        <label for="joinNote" class="block text-xs font-semibold text-obsidian/75 mb-1">Área / Comentario para el Administrador (opcional)</label>
+        <textarea id="joinNote" rows="2" placeholder="Ej. Participante equipo Starmedica / Dirección Médica..." class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 text-sm focus:outline-none focus:border-obsidian"></textarea>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button" data-close-dialog="joinProgramDialog" class="px-4 py-2.5 rounded-full border border-obsidian/15 text-xs font-bold cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-5 py-2.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
+          Confirmar Solicitud de Acceso →
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL NATIVO: Solicitar Certificado (Validado dentro de 7 días) -->
+  <dialog id="requestCertDialog" closedby="any" aria-labelledby="reqCertDialogTitle" class="rounded-3xl border border-obsidian/15 bg-white text-obsidian p-6 sm:p-7 max-w-lg w-[calc(100%-1.5rem)] shadow-2xl">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Solicitud Oficial de Certificado</span>
+        <h1 id="reqCertDialogTitle" class="font-display font-bold text-xl mt-0.5">Verificar Datos para Firma</h1>
+      </div>
+      <form method="dialog">
+        <button value="cancel" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-alabaster text-obsidian font-bold text-sm cursor-pointer">✕</button>
+      </form>
+    </div>
+    <form id="requestCertForm" class="space-y-4">
+      <div id="reqCertSummary" class="p-4 rounded-2xl bg-alabaster text-xs space-y-1.5"></div>
+      <div>
+        <label for="reqCertNote" class="block text-xs font-semibold text-obsidian/75 mb-1">Observación opcional</label>
+        <input id="reqCertNote" type="text" placeholder="Ej. Incluir título profesional Dra. / Ing." class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 text-sm focus:outline-none focus:border-obsidian" />
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button" data-close-dialog="requestCertDialog" class="px-4 py-2.5 rounded-full border border-obsidian/15 text-xs font-bold cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-5 py-2.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
+          Enviar a Aprobación y Firma →
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL NATIVO: Solicitar Cambio / Corrección / Prórroga -->
+  <dialog id="changeReqDialog" closedby="any" aria-labelledby="changeReqTitle" class="rounded-3xl border border-obsidian/15 bg-white text-obsidian p-6 sm:p-7 max-w-lg w-[calc(100%-1.5rem)] shadow-2xl">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Mesa de Ayuda al Participante</span>
+        <h1 id="changeReqTitle" class="font-display font-bold text-xl mt-0.5">Solicitar Cambio o Prórroga</h1>
+      </div>
+      <form method="dialog">
+        <button value="cancel" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-alabaster text-obsidian font-bold text-sm cursor-pointer">✕</button>
+      </form>
+    </div>
+    <form id="changeReqForm" class="space-y-3.5">
+      <div>
+        <label for="chgType" class="block text-xs font-semibold text-obsidian/75 mb-1">Tipo de solicitud</label>
+        <select id="chgType" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm">
+          <option value="profile_correction">Corrección de datos o nombre en certificado</option>
+          <option value="certificate_extension">Prórroga de certificado (plazo mayor a 7 días)</option>
+          <option value="certificate_reissue">Reemisión de certificado</option>
+          <option value="other">Otra consulta de acceso</option>
+        </select>
+      </div>
+      <div>
+        <label for="chgSubject" class="block text-xs font-semibold text-obsidian/75 mb-1">Asunto breve</label>
+        <input id="chgSubject" type="text" required placeholder="Ej. Ajuste de segundo apellido en certificado Starmedica" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 text-sm" />
+      </div>
+      <div>
+        <label for="chgDetails" class="block text-xs font-semibold text-obsidian/75 mb-1">Detalle del cambio requerido</label>
+        <textarea id="chgDetails" rows="3" required placeholder="Describe con claridad el ajuste solicitado..." class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 text-sm"></textarea>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button" data-close-dialog="changeReqDialog" class="px-4 py-2.5 rounded-full border border-obsidian/15 text-xs font-bold cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-5 py-2.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
+          Enviar Solicitud →
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL NATIVO: Visor y Descarga de Certificado Firmado HD -->
+  <dialog id="certPreviewDialog" closedby="any" aria-labelledby="certPreviewTitle" class="rounded-3xl border border-obsidian/15 bg-white text-obsidian p-5 sm:p-7 max-w-4xl w-[calc(100%-1.25rem)] shadow-2xl">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">Certificado Firmado Oficialmente</span>
+        <h1 id="certPreviewTitle" class="font-display font-bold text-lg sm:text-xl">Credencial Ejecutiva FeliCoach</h1>
+      </div>
+      <form method="dialog">
+        <button value="cancel" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-alabaster text-obsidian font-bold text-sm cursor-pointer">✕</button>
+      </form>
+    </div>
+    <div class="rounded-2xl overflow-hidden border border-obsidian/15 bg-obsidian/5">
+      <canvas id="userCertCanvas" class="w-full h-auto block"></canvas>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <a id="publicVerifyLink" href="/verificar.html" target="_blank" rel="noopener" class="text-xs font-bold text-vermilion hover:underline">
+        Abrir enlace público de verificación →
+      </a>
+      <div class="flex flex-wrap gap-2">
+        <button id="downloadPngBtn" type="button" class="px-4 py-2.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
+          Descargar PNG HD
+        </button>
+        <button id="downloadPdfBtn" type="button" class="px-4 py-2.5 rounded-full border border-obsidian/20 hover:border-obsidian text-obsidian font-display font-bold text-xs transition-colors cursor-pointer">
+          Imprimir / Guardar PDF
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/mui/PortalMuiShell.jsx"></script>
+  <script type="module" src="/js/portal/portalApp.js"></script>
+</body>
+</html>

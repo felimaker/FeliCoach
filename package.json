@@ -1,0 +1,32 @@
+{
+  "name": "felicoach-web-portal",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "FeliCoach & FeliCoach Academy — Portal de Cursos Online, Auth con Supabase, Certificados y Marca Personal de Carlos Molano",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 8000"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^9.6.0",
+    "@supabase/supabase-js": "^2.49.1",
+    "animejs": "^5.0.1",
+    "lottie-web": "^5.13.0",
+    "lucide-react": "^1.89.0",
+    "motion": "^12.4.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.2.0"
+  }
+}

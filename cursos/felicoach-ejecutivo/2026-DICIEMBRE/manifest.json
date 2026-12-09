@@ -1,0 +1,12 @@
+{
+  "slug": "curso-arquitectura-empresarial-2026",
+  "kind": "course",
+  "client_name": "FeliCoach Executive",
+  "client_slug": "felicoach-ejecutivo",
+  "version_folder": "2026-DICIEMBRE",
+  "content_path": "/cursos/felicoach-ejecutivo/2026-DICIEMBRE/index.html",
+  "title": "Arquitectura Empresarial y Escala en EE. UU.",
+  "duration_hours": 16,
+  "has_certificate": true,
+  "cert_grace_days": 7
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arquitectura Empresarial y Escala en EE. UU. (2026-DICIEMBRE) | FeliCoach</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-alabaster text-obsidian min-h-screen antialiased">
+  <div id="course-room-root"></div>
+  <script type="module">
+    import { mountCourseRoom } from '/cursos/courseRoom.js';
+    mountCourseRoom('curso-arquitectura-empresarial-2026', {
+      client_name: 'FeliCoach Executive',
+      client_slug: 'felicoach-ejecutivo',
+      version_folder: '2026-DICIEMBRE',
+      title: 'Arquitectura Empresarial y Escala en EE. UU.',
+      description: 'De dueño-operador saturado a director de una empresa formal, rentable y estructurada.',
+      syllabus: [
+        { id: 'm1', title: '1. Diagnóstico de Cuellos de Botella', duration: '2.5h', summary: 'Auditoría real de fugas operativas, tiempo del fundador y márgenes netos.' },
+        { id: 'm2', title: '2. Claridad Financiera y Precios', duration: '3h', summary: 'Ingeniería de costos, flujo de caja semanal y separación de finanzas.' },
+        { id: 'm3', title: '3. Estructura de Roles y Procesos', duration: '2.5h', summary: 'Organigrama funcional, manuales ligeros y delegación con métricas.' },
+        { id: 'm4', title: '4. Hoja de Ruta Estratégica a 90 Días', duration: '3h', summary: 'OKRs trimestrales y tablero de mando ejecutivo.' },
+        { id: 'm5', title: '5. Ventas Consultivas y Retención', duration: '2.5h', summary: 'Conversaciones de cierre ético y seguimiento sistemático.' },
+        { id: 'm6', title: '6. Gobierno y Escala Sostenible', duration: '2.5h', summary: 'Ritmo semanal de rendición de cuentas y autonomía.' }
+      ]
+    });
+  </script>
+</body>
+</html>

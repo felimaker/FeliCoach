@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrador Master | FeliCoach Enterprise LMS &amp; Talleres</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-alabaster text-obsidian font-sans min-h-screen antialiased pb-12">
+  <!-- Barra Superior, Tabs y Drawer Móvil con Material UI (MUI) -->
+  <div id="muiAdminNavMount"></div>
+
+  <!-- Gate de Acceso Admin Master (si no ha iniciado sesión o no es admin) -->
+  <main id="adminGateSection" hidden class="relative max-w-md mx-auto px-4 py-12">
+    <div id="adminThreeBackdrop" class="pointer-events-none fixed inset-0 -z-10 opacity-35"></div>
+    <div class="shadcn-card p-7 space-y-4 shadow-xl">
+      <div class="text-center">
+        <span class="inline-block px-3 py-1 rounded-full bg-vermilion/10 text-vermilion font-display font-bold text-[10px] uppercase tracking-widest">
+          Seguridad Master · RLS
+        </span>
+        <h1 id="adminGateTitle" class="font-display font-bold text-2xl text-obsidian mt-2">Ingreso Administrador</h1>
+        <p id="adminGateDesc" class="text-xs text-obsidian/65 mt-1">
+          Inicia sesión con tu cuenta autorizada Master (<code>felicoach@gmail.com</code>, <code>carlos@felicoach.com</code> o rol <code>admin</code>).
+        </p>
+      </div>
+
+      <button id="adminGoogleBtn" type="button" class="w-full flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl border border-obsidian/15 bg-alabaster/60 hover:bg-alabaster font-semibold text-sm cursor-pointer">
+        <span>Continuar con Google Master</span>
+      </button>
+
+      <div id="adminGateFeedback" hidden class="px-4 py-3 rounded-2xl text-xs font-medium"></div>
+
+      <form id="adminLoginForm" class="space-y-3">
+        <div>
+          <label for="adm-email" class="block text-xs font-semibold text-obsidian/75 mb-1">Correo Master</label>
+          <input id="adm-email" name="email" type="email" autocomplete="username" required placeholder="felicoach@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm" />
+        </div>
+        <div>
+          <label for="adm-pass" class="block text-xs font-semibold text-obsidian/75 mb-1">Contraseña</label>
+          <input id="adm-pass" name="password" type="password" autocomplete="current-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-sm transition-colors cursor-pointer">
+          Acceder al Panel Master →
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Consola Principal Admin Master (con Sidebar 264px en Desktop) -->
+  <div id="adminConsoleWrap" hidden class="fc-workspace-admin">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Banner Ejecutivo Admin con Lottie + Gradiente Moderno -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white p-5 sm:p-7 border border-white/10 shadow-xl">
+      <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-vermilion/20 blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-wider text-champagne-light mb-2">
+            <span data-lottie-beacon class="w-4 h-4 inline-block shrink-0"></span>
+            <span>Centro de Comando Master · En Vivo</span>
+          </div>
+          <h1 class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Panel Ejecutivo de Cursos, Talleres y Certificados</h1>
+          <p class="text-xs sm:text-sm text-white/70 mt-1">Controla periodos públicos, aprueba listas de acceso, firma certificados digitales y administra conexiones SMTP/IA.</p>
+        </div>
+        <a href="/talleres/starmedica/09-DICIEMBRE/index.html?tab=flow" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full px-5 py-2.5 text-xs shrink-0 shadow-lg shadow-vermilion/25">
+          <span>Abrir Taller Starmedica (09-DIC) →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- KPIs Ejecutivos en Vivo -->
+    <section id="adminKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></section>
+
+    <!-- Layout Principal MUI + shadcn/ui -->
+    <main id="adminModuleHost" class="min-w-0 space-y-6"></main>
+    </div>
+  </div>
+
+  <!-- ======================================================================== -->
+  <!-- MODALES INTUITIVOS DE CONFIGURACIÓN Y APROBACIÓN (<dialog closedby="any">) -->
+  <!-- ======================================================================== -->
+
+  <!-- MODAL 1: Configurar Curso o Taller por Periodo -->
+  <dialog id="programDialog" closedby="any" aria-labelledby="programDialogTitle" class="rounded-3xl border border-obsidian/15 bg-white text-obsidian p-6 sm:p-7 max-w-2xl w-[calc(100%-1.25rem)] shadow-2xl">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Módulo Cursos y Talleres</span>
+        <h1 id="programDialogTitle" class="font-display font-bold text-xl mt-0.5">Configurar Programa</h1>
+      </div>
+      <form method="dialog"><button value="cancel" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-alabaster font-bold text-sm cursor-pointer">✕</button></form>
+    </div>
+    <form id="programForm" class="space-y-4 text-xs sm:text-sm">
+      <input type="hidden" name="id" />
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Tipo</label>
+          <select name="kind" id="progKind" class="w-full px-3 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40">
+            <option value="workshop">Taller Personalizado (/talleres)</option>
+            <option value="course">Curso Personalizado (/cursos)</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Carpeta física detectada (o selecciona personalizada)</label>
+          <select id="progFolderPreset" class="w-full px-3 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40"></select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Empresa o Persona *</label>
+          <input name="client_name" type="text" required placeholder="Ej. Starmedica" class="w-full px-3 py-2.5 rounded-xl border border-obsidian/15" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Carpeta Mes-Día / Versión *</label>
+          <input name="version_folder" type="text" required placeholder="Ej. 09-DICIEMBRE" class="w-full px-3 py-2.5 rounded-xl border border-obsidian/15" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Código Privado</label>
+          <input name="access_code" type="text" placeholder="STARMEDICA-09DIC" class="w-full px-3 py-2.5 rounded-xl border border-obsidian/15 uppercase" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-obsidian/75 mb-1">Título del Curso o Taller *</label>
+        <input name="title" type="text" required placeholder="Título oficial que saldrá en el panel y certificado" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-obsidian/75 mb-1">Descripción *</label>
+        <textarea name="description" rows="2" required placeholder="Descripción clara del alcance y objetivo del curso/taller..." class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Ruta Aula / Workbook (`content_path`)</label>
+          <input name="content_path" type="text" required placeholder="/talleres/starmedica/09-DICIEMBRE/index.html" class="w-full px-3 py-2 rounded-xl border border-obsidian/15 font-mono text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Ruta Presentación (opcional)</label>
+          <input name="presentation_path" type="text" placeholder="/talleres/starmedica/09-DICIEMBRE/presentacion.html" class="w-full px-3 py-2 rounded-xl border border-obsidian/15 font-mono text-xs" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Fecha Inicial *</label>
+          <input name="start_date" type="date" required class="w-full px-3 py-2 rounded-xl border border-obsidian/15" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Fecha Final *</label>
+          <input name="end_date" type="date" required class="w-full px-3 py-2 rounded-xl border border-obsidian/15" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Horas</label>
+          <input name="duration_hours" type="number" min="1" value="8" class="w-full px-3 py-2 rounded-xl border border-obsidian/15" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Estado</label>
+          <select name="status" class="w-full px-3 py-2 rounded-xl border border-obsidian/15 bg-alabaster/40">
+            <option value="active">Activo</option>
+            <option value="draft">Borrador</option>
+            <option value="completed">Finalizado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-alabaster/70">
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="is_public" checked class="accent-obsidian w-4 h-4 mt-0.5" />
+          <span class="text-xs"><strong>Público durante el periodo</strong><br /><span class="text-obsidian/65">Los usuarios registrados lo verán disponible en esas fechas.</span></span>
+        </label>
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" name="has_certificate" checked class="accent-obsidian w-4 h-4 mt-0.5" />
+          <span class="text-xs"><strong>Otorga Certificado Oficial</strong><br /><span class="text-obsidian/65">Solicitable hasta 7 días después de finalizar.</span></span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-obsidian/75 mb-1">Diseño / Plantilla de Certificado</label>
+          <select name="template_id" id="progTemplateSelect" class="w-full px-3 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-xs"></select>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold text-obsidian/75 mb-1">Aliados que saldrán con logo</span>
+          <div id="progAlliesChecks" class="flex flex-wrap gap-2 p-2.5 rounded-xl border border-obsidian/15 bg-alabaster/30"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button" data-close-admin-dialog="programDialog" class="px-4 py-2.5 rounded-full border border-obsidian/15 text-xs font-bold cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-6 py-2.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
+          Guardar Configuración →
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 2: Aprobación Intuitiva de Solicitud de Acceso a Curso/Taller -->
+  <dialog id="reviewAccessDialog" closedby="any" aria-labelledby="reviewAccessTitle" class="rounded-3xl border border-obsidian/15 bg-white text-obsidian p-6 sm:p-7 max-w-lg w-[calc(100%-1.25rem)] shadow-2xl">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Control de Lista de Acceso</span>
+        <h1 id="reviewAccessTitle" class="font-display font-bold text-xl mt-0.5">Revisar Participante</h1>
+      </div>
+      <form method="dialog"><button value="cancel" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-alabaster font-bold text-sm cursor-pointer">✕</button></form>
+    </div>
+    <div id="reviewAccessApplicantCard" class="p-4 rounded-2xl bg-alabaster text-xs space-y-1.5 mb-4"></div>
+    <div class="space-y-3 text-xs">
+      <div>
+        <label for="revAccessMode" class="block font-semibold text-obsidian/75 mb-1">Nivel de acceso dentro del aula</label>
+        <select id="revAccessMode" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40">
+          <option value="participant">Participante (Presentación Ejecutiva + Workbook)</option>
+          <option value="facilitator">Facilitador / Co-Orador (Incluye Flow Diario y Guion)</option>
+        </select>
+      </div>
+      <div>
+        <label for="revAccessNote" class="block font-semibold text-obsidian/75 mb-1">Nota administrativa (opcional)</label>
+        <input id="revAccessNote" type="text" placeholder="Ej. Participante confirmado lista Starmedica" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15" />
+      </div>
+      <div class="flex flex-wrap justify-between gap-2 pt-3 border-t border-obsidian/10">
+        <button id="btnRejectAccess" type="button" class="px-4 py-2.5 rounded-full bg-red-50 text-red-800 hover:bg-red-100 font-bold cursor-pointer">
+          Rechazar / Revocar
+        </button>
+        <button id="btnApproveAccess" type="button" class="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-display font-bold cursor-pointer">
+          ✓ Aprobar Acceso al Programa
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 2B: Pre-Autorizar / Agregar Participante Directo a Lista -->
+  <dialog id="grantAccessDialog" closedby="any" aria-labelledby="grantAccessTitle" class="rounded-3xl border border-obsidian/15 bg-white text-obsidian p-6 sm:p-7 max-w-md w-[calc(100%-1.25rem)] shadow-2xl">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Lista de Acceso Directo</span>
+        <h1 id="grantAccessTitle" class="font-display font-bold text-xl mt-0.5">Dar Acceso a Participante</h1>
+      </div>
+      <form method="dialog"><button value="cancel" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-alabaster font-bold text-sm cursor-pointer">✕</button></form>
+    </div>
+    <form id="grantAccessForm" class="space-y-3 text-xs">
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">Curso o Taller *</label>
+        <select id="grantProgSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40"></select>
+      </div>
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">Correo del participante *</label>
+        <input id="grantEmail" type="email" required placeholder="participante@starmedica.com" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15" />
+      </div>
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">Nombre completo</label>
+        <input id="grantName" type="text" placeholder="Nombre del participante" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15" />
+      </div>
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">Modo de vista</label>
+        <select id="grantMode" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40">
+          <option value="participant">Participante (Workbook + Presentación)</option>
+          <option value="facilitator">Facilitador (Incluye Flow Diario)</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-admin-dialog="grantAccessDialog" class="px-4 py-2.5 rounded-full border border-obsidian/15 font-bold cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-5 py-2.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold cursor-pointer">
+          Agregar con Acceso Aprobado →
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 3: Aprobación y Firma Digital de Certificado (con Vista Previa HD + Selección SMTP) -->
+  <dialog id="signCertDialog" closedby="any" aria-labelledby="signCertTitle" class="rounded-3xl border border-obsidian/15 bg-white text-obsidian p-5 sm:p-7 max-w-5xl w-[calc(100%-1rem)] shadow-2xl">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Aprobación y Firma Oficial</span>
+        <h1 id="signCertTitle" class="font-display font-bold text-xl mt-0.5">Revisar, Firmar y Emitir Certificado</h1>
+      </div>
+      <form method="dialog"><button value="cancel" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-alabaster font-bold text-sm cursor-pointer">✕</button></form>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-7 space-y-2">
+        <div class="rounded-2xl overflow-hidden border border-obsidian/15 bg-obsidian/5">
+          <canvas id="adminSignPreviewCanvas" class="w-full h-auto block"></canvas>
+        </div>
+        <div class="flex flex-wrap gap-2 justify-end">
+          <button id="adminCertPngBtn" type="button" class="px-3.5 py-1.5 rounded-full border border-obsidian/15 text-xs font-bold cursor-pointer">Descargar Copia PNG</button>
+          <button id="adminCertPdfBtn" type="button" class="px-3.5 py-1.5 rounded-full border border-obsidian/15 text-xs font-bold cursor-pointer">Imprimir PDF</button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-obsidian/75 mb-1">Nombre impreso en el certificado</label>
+          <input id="signRecipientName" type="text" class="w-full px-3 py-2 rounded-xl border border-obsidian/15 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-obsidian/75 mb-1">Documento / ID</label>
+            <input id="signRecipientDoc" type="text" class="w-full px-3 py-2 rounded-xl border border-obsidian/15" />
+          </div>
+          <div>
+            <label class="block font-semibold text-obsidian/75 mb-1">Horas acreditadas</label>
+            <input id="signHours" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-obsidian/15" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-obsidian/75 mb-1">Diseño del Certificado</label>
+          <select id="signDesignSelect" class="w-full px-3 py-2 rounded-xl border border-obsidian/15 bg-alabaster/40"></select>
+        </div>
+        <div>
+          <span class="block font-semibold text-obsidian/75 mb-1">Aliados con Logo a incluir</span>
+          <div id="signAlliesChecks" class="flex flex-wrap gap-1.5 p-2 rounded-xl border border-obsidian/15 bg-alabaster/30"></div>
+        </div>
+        <div>
+          <span class="block font-semibold text-obsidian/75 mb-1">Firmas Digitales Autorizadas</span>
+          <div id="signSignersChecks" class="flex flex-wrap gap-1.5 p-2 rounded-xl border border-obsidian/15 bg-alabaster/30"></div>
+        </div>
+        <div class="p-3 rounded-2xl bg-alabaster space-y-2">
+          <label class="flex items-center gap-2 font-bold cursor-pointer">
+            <input id="signSendMailCheck" type="checkbox" checked class="accent-obsidian w-4 h-4" />
+            <span>Notificar por correo al firmar</span>
+          </label>
+          <div>
+            <label class="block text-[11px] text-obsidian/65 mb-1">Conexión de Correo (Módulo Conexiones)</label>
+            <select id="signMailConnSelect" class="w-full px-2.5 py-2 rounded-xl border border-obsidian/15 bg-white"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-obsidian/75 mb-1">Observación (si se devuelve al usuario)</label>
+          <input id="signAdminNote" type="text" placeholder="Nota opcional..." class="w-full px-3 py-2 rounded-xl border border-obsidian/15" />
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 pt-2">
+          <button id="btnRejectCert" type="button" class="px-4 py-2.5 rounded-full bg-red-50 text-red-800 font-bold cursor-pointer">
+            Devolver Solicitud
+          </button>
+          <button id="btnApproveSignCert" type="button" class="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-display font-bold cursor-pointer">
+            ✓ Firmar y Publicar Certificado
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 4: Crear / Editar Aliado con Logo -->
+  <dialog id="allyDialog" closedby="any" aria-labelledby="allyDialogTitle" class="rounded-3xl border border-obsidian/15 bg-white text-obsidian p-6 max-w-md w-[calc(100%-1.25rem)] shadow-2xl">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Convenios y Aliados</span>
+        <h1 id="allyDialogTitle" class="font-display font-bold text-xl mt-0.5">Aliado para Certificados</h1>
+      </div>
+      <form method="dialog"><button value="cancel" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-alabaster font-bold text-sm cursor-pointer">✕</button></form>
+    </div>
+    <form id="allyForm" class="space-y-3 text-xs">
+      <input type="hidden" name="id" />
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">Nombre de la Empresa / Convenio *</label>
+        <input name="name" type="text" required placeholder="Ej. Starmedica" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15" />
+      </div>
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">Subtítulo institucional</label>
+        <input name="subtitle" type="text" placeholder="Convenio Corporativo" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15" />
+      </div>
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">Subir archivo de Logo (PNG / SVG / WEBP)</label>
+        <input id="allyLogoFile" type="file" accept="image/*" class="w-full text-xs" />
+      </div>
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">O URL / Ruta del Logo</label>
+        <input name="logo_url" type="text" placeholder="/images/allies/starmedica-badge.svg" class="w-full px-3.5 py-2 rounded-xl border border-obsidian/15 font-mono" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-admin-dialog="allyDialog" class="px-4 py-2.5 rounded-full border border-obsidian/15 font-bold cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-5 py-2.5 rounded-full bg-obsidian text-alabaster font-display font-bold cursor-pointer">Guardar Aliado →</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 5: Crear / Editar Firmante + Pad de Firma Digital -->
+  <dialog id="signerDialog" closedby="any" aria-labelledby="signerDialogTitle" class="rounded-3xl border border-obsidian/15 bg-white text-obsidian p-6 max-w-lg w-[calc(100%-1.25rem)] shadow-2xl">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Firmas Digitales</span>
+        <h1 id="signerDialogTitle" class="font-display font-bold text-xl mt-0.5">Configurar Persona que Firma</h1>
+      </div>
+      <form method="dialog"><button value="cancel" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-alabaster font-bold text-sm cursor-pointer">✕</button></form>
+    </div>
+    <form id="signerForm" class="space-y-3 text-xs">
+      <input type="hidden" name="id" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-obsidian/75 mb-1">Nombre completo *</label>
+          <input name="full_name" type="text" required placeholder="Ej. Carlos Molano" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15" />
+        </div>
+        <div>
+          <label class="block font-semibold text-obsidian/75 mb-1">Cargo / Título *</label>
+          <input name="role_title" type="text" required placeholder="Master Coach & Director" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15" />
+        </div>
+      </div>
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">Institución</label>
+        <input name="institution" type="text" placeholder="FeliCoach Executive Academy" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15" />
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-alabaster space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-obsidian">Dibuja la Firma Digital aquí (Mouse o Dedo):</span>
+          <button id="clearSigPadBtn" type="button" class="text-[11px] font-bold text-vermilion cursor-pointer">Limpiar trazo</button>
+        </div>
+        <canvas id="signaturePadCanvas" class="w-full h-32 bg-white rounded-xl border border-obsidian/20 touch-none cursor-crosshair"></canvas>
+      </div>
+
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">O sube imagen PNG/SVG transparente de la firma</label>
+        <input id="signerFile" type="file" accept="image/*" class="w-full text-xs" />
+        <input name="signature_url" type="text" placeholder="/images/signatures/carlos-molano-sign.svg" class="mt-1.5 w-full px-3 py-2 rounded-xl border border-obsidian/15 font-mono" />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-admin-dialog="signerDialog" class="px-4 py-2.5 rounded-full border border-obsidian/15 font-bold cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-5 py-2.5 rounded-full bg-obsidian text-alabaster font-display font-bold cursor-pointer">Guardar Firmante →</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 6: Configurar Conexión Admin (SMTP Mail, IA, Webhooks) -->
+  <dialog id="connectionDialog" closedby="any" aria-labelledby="connDialogTitle" class="rounded-3xl border border-obsidian/15 bg-white text-obsidian p-6 max-w-lg w-[calc(100%-1.25rem)] shadow-2xl">
+    <div class="flex items-start justify-between gap-3 mb-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Módulo Conexiones Admin</span>
+        <h1 id="connDialogTitle" class="font-display font-bold text-xl mt-0.5">Configurar Servicio</h1>
+      </div>
+      <form method="dialog"><button value="cancel" aria-label="Cerrar" class="w-8 h-8 rounded-full bg-alabaster font-bold text-sm cursor-pointer">✕</button></form>
+    </div>
+    <form id="connectionForm" class="space-y-3 text-xs">
+      <input type="hidden" name="id" />
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block font-semibold text-obsidian/75 mb-1">Categoría *</label>
+          <select name="category" id="connCategory" class="w-full px-3 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40">
+            <option value="smtp">Correo / SMTP / Email API</option>
+            <option value="ai">Inteligencia Artificial (IA)</option>
+            <option value="webhook">Webhook (n8n / Make / Zapier)</option>
+            <option value="whatsapp">WhatsApp Corporativo</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-obsidian/75 mb-1">Proveedor</label>
+          <input name="provider" type="text" required placeholder="smtp | resend | gemini | openai | n8n" class="w-full px-3 py-2.5 rounded-xl border border-obsidian/15" />
+        </div>
+      </div>
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">Nombre identificable (aparece en Estudio de Certificados) *</label>
+        <input name="name" type="text" required placeholder="Ej. Correo Oficial Certificados FeliCoach" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15" />
+      </div>
+
+      <div id="connDynamicFields" class="space-y-2.5 p-3.5 rounded-2xl bg-alabaster/80"></div>
+
+      <div>
+        <label class="block font-semibold text-obsidian/75 mb-1">API Key / Contraseña SMTP (protegida por RLS Solo-Admin)</label>
+        <input name="apiKey" type="password" autocomplete="off" placeholder="Dejar vacío para conservar actual" class="w-full px-3.5 py-2 rounded-xl border border-obsidian/15 font-mono" />
+      </div>
+
+      <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
+        <input type="checkbox" name="is_active" checked class="accent-obsidian w-4 h-4" />
+        <span>Conexión activa y aprobada</span>
+      </label>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-admin-dialog="connectionDialog" class="px-4 py-2.5 rounded-full border border-obsidian/15 font-bold cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-5 py-2.5 rounded-full bg-obsidian text-alabaster font-display font-bold cursor-pointer">Guardar Conexión →</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/src/mui/AdminMuiShell.jsx"></script>
+  <script type="module" src="/js/admin/adminApp.js"></script>
+</body>
+</html>

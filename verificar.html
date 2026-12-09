@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verificador Oficial de Certificados | FeliCoach Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-alabaster text-obsidian font-sans min-h-screen antialiased">
+  <header class="border-b border-obsidian/10 bg-white/80 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-obsidian text-champagne font-display font-extrabold text-sm flex items-center justify-center">FC</span>
+        <span class="font-display font-bold text-sm sm:text-base">Verificación Oficial FeliCoach</span>
+      </a>
+      <a href="/portal.html" class="px-4 py-2 rounded-full bg-obsidian text-alabaster font-display font-bold text-xs">Mi Panel →</a>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-10 space-y-6">
+    <section class="bg-white rounded-3xl border border-obsidian/10 p-6 sm:p-8 shadow-sm">
+      <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Registro Académico Verificable</span>
+      <h1 class="font-display font-bold text-2xl text-obsidian mt-1">Consultar Autenticidad de Certificado</h1>
+      <p class="text-xs sm:text-sm text-obsidian/65 mt-1">Ingresa el código único impreso en la esquina inferior derecha del certificado (ej. <code>FC-2026-XXXXXX</code>).</p>
+
+      <form id="verifyForm" class="mt-5 flex flex-col sm:flex-row gap-3">
+        <input id="codeInput" type="text" required placeholder="FC-2026-XXXXXX" class="flex-1 px-4 py-3 rounded-2xl border border-obsidian/15 bg-alabaster/40 text-sm uppercase font-mono" />
+        <button type="submit" class="px-6 py-3 rounded-2xl bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
+          Verificar Código →
+        </button>
+      </form>
+    </section>
+
+    <section id="verifyResult"></section>
+  </main>
+
+  <script type="module">
+    import { verifyCertificateByCode, buildCertificateRenderPayload } from '/js/shared/lmsService.js';
+    import { renderMultiDesignCertificate } from '/js/shared/certificateEngine.js';
+    import { esc, formatDateShort } from '/js/shared/dialogUtils.js';
+
+    const form = document.getElementById('verifyForm');
+    const input = document.getElementById('codeInput');
+    const result = document.getElementById('verifyResult');
+
+    async function runCheck(code) {
+      const clean = (code || '').trim().toUpperCase();
+      if (!clean) return;
+      input.value = clean;
+      const cert = await verifyCertificateByCode(clean);
+      if (!cert) {
+        result.innerHTML = `
+          <div class="bg-red-50 border border-red-200 text-red-900 rounded-3xl p-6 text-sm">
+            <strong>Código no encontrado o pendiente de firma:</strong> No existe un certificado firmado con el código <code>${esc(clean)}</code>.
+          </div>
+        `;
+        return;
+      }
+
+      result.innerHTML = `
+        <div class="bg-white border border-emerald-500/35 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold">✓ Certificado Auténtico y Firmado Digitalmente</span>
+            <span class="font-mono text-xs font-bold text-obsidian/65">${esc(cert.certificate_code)}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-alabaster p-4 rounded-2xl">
+            <div><span class="text-obsidian/55 block">Titular Acreditado</span><strong class="text-sm">${esc(cert.recipient_name)}</strong></div>
+            <div><span class="text-obsidian/55 block">Programa / Taller</span><strong class="text-sm">${esc(cert.program_title)}</strong></div>
+            <div><span class="text-obsidian/55 block">Intensidad y Firma</span><strong class="text-sm">${cert.hours}h · ${formatDateShort(cert.signed_at)}</strong></div>
+          </div>
+          <div class="rounded-2xl overflow-hidden border border-obsidian/10">
+            <canvas id="verifyCanvas" class="w-full h-auto block"></canvas>
+          </div>
+        </div>
+      `;
+
+      const payload = cert.snapshot_data?.recipient_name
+        ? cert.snapshot_data
+        : await buildCertificateRenderPayload(cert);
+      await renderMultiDesignCertificate(document.getElementById('verifyCanvas'), payload);
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runCheck(input.value);
+    });
+
+    const initial = new URLSearchParams(window.location.search).get('code');
+    if (initial) runCheck(initial);
+  </script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   FELICOACH UNIFIED DESIGN SYSTEM (shadcn/ui Tokens + MUI + Modern Web)
+   ============================================================================ */
+:root {
+  --background: #FAFAFA;
+  --foreground: #09090B;
+  --card: #FFFFFF;
+  --card-foreground: #09090B;
+  --primary: #09090B;
+  --primary-foreground: #FAFAFA;
+  --secondary: #F4F4F5;
+  --secondary-foreground: #18181B;
+  --muted: #F4F4F5;
+  --muted-foreground: #71717A;
+  --accent: #E63926;
+  --accent-foreground: #FFFFFF;
+  --border: #E4E4E7;
+  --ring: #09090B;
+  --radius: 0.75rem;
+}
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+/* ============================================================================
+   shadcn/ui Unified Button Alignment (fixes wrapped/offset button text)
+   ============================================================================ */
+.shadcn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: var(--radius);
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  min-height: 2.5rem;
+  padding: 0.625rem 1.125rem;
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+              color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+              transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.shadcn-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.shadcn-btn:active {
+  transform: scale(0.98);
+}
+
+.shadcn-btn-primary {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.08);
+}
+
+.shadcn-btn-primary:hover {
+  background-color: #E63926;
+  color: #FFFFFF;
+}
+
+.shadcn-btn-outline {
+  background-color: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+}
+
+.shadcn-btn-outline:hover {
+  background-color: var(--muted);
+  border-color: #D4D4D8;
+}
+
+.shadcn-card {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 3px rgba(9, 9, 11, 0.04), 0 8px 24px -12px rgba(9, 9, 11, 0.08);
+}
+
+.shadcn-input {
+  width: 100%;
+  min-height: 2.625rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--foreground);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.shadcn-input:focus {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.08);
+}
+
+/* Force consistent button text centering on legacy utility buttons */
+button, a[class*="rounded-full"], a[class*="rounded-xl"], a[class*="rounded-2xl"] {
+  line-height: 1.2;
+}
+
+/* ============================================================================
+   Responsive Animated Sidebar Workspace Transitions (Desktop + Mobile)
+   ============================================================================ */
+.fc-workspace-portal,
+.fc-workspace-admin {
+  padding-left: 0;
+  transition: padding-left 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1024px) {
+  body.fc-portal-sidebar-open .fc-workspace-portal {
+    padding-left: 260px;
+  }
+  body.fc-admin-sidebar-open .fc-workspace-admin {
+    padding-left: 264px;
+  }
+}
+
+/* ============================================================================
+   Modern Web Guidance: Native <dialog> Scroll Containment
+   ============================================================================ */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(9, 9, 11, 0.65);
+  backdrop-filter: blur(6px);
+}
+
+/* ============================================================================
+   Modern Web Guidance: Scroll-Driven Entry Effects (Progressive Enhancement)
+   ============================================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes fc-scroll-enter {
+      from {
+        opacity: 0.15;
+        transform: translateY(18px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    [data-scroll-view] {
+      animation: fc-scroll-enter auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 32%;
+    }
+  }
+}
+
+/* ============================================================================
+   Modern Web Guidance: Responsive Container-Query Data Tables
+   ============================================================================ */
+.fc-table-region {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+}
+
+.fc-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.fc-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.fc-table th {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-weight: 700;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background-color: #F4F4F5;
+}
+
+.fc-table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #F4F4F5;
+  vertical-align: middle;
+}
+
+@container (width < 680px) {
+  .fc-table,
+  .fc-table thead,
+  .fc-table tbody,
+  .fc-table tr,
+  .fc-table th,
+  .fc-table td {
+    display: block;
+  }
+
+  .fc-table thead {
+    display: none;
+  }
+
+  .fc-table tbody tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: #FFFFFF;
+    padding: 0.35rem;
+    box-shadow: 0 1px 3px rgba(9, 9, 11, 0.04);
+  }
+
+  .fc-table tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px dashed #E4E4E7;
+  }
+
+  .fc-table tbody td:last-child {
+    border-bottom: none;
+  }
+
+  .fc-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #71717A;
+  }
+}

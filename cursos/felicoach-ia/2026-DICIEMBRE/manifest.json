@@ -1,0 +1,12 @@
+{
+  "slug": "curso-automatizaciones-ia-2026",
+  "kind": "course",
+  "client_name": "FeliCoach IA Lab",
+  "client_slug": "felicoach-ia",
+  "version_folder": "2026-DICIEMBRE",
+  "content_path": "/cursos/felicoach-ia/2026-DICIEMBRE/index.html",
+  "title": "Automatizaciones con IA para Dueños de Negocio",
+  "duration_hours": 14,
+  "has_certificate": true,
+  "cert_grace_days": 7
+}

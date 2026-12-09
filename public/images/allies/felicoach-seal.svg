@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" fill="none">
+  <rect x="2" y="2" width="316" height="92" rx="18" fill="#121210" stroke="#C5A059" stroke-width="3"/>
+  <circle cx="48" cy="48" r="24" stroke="#C5A059" stroke-width="2.5"/>
+  <text x="48" y="55" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="20" fill="#E8DCC4">FC</text>
+  <text x="88" y="47" font-family="Georgia, serif" font-weight="700" font-size="22" letter-spacing="1" fill="#F5F3EE">FELICOACH</text>
+  <text x="88" y="67" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="10.5" letter-spacing="2.5" fill="#C5A059">EXECUTIVE ACADEMY</text>
+</svg>
