@@ -20,11 +20,14 @@ import {
 } from '@mui/material';
 import {
   LayoutGrid,
+  Sparkles,
+  CreditCard,
   UserCheck,
   Award,
   Palette,
   Plug,
   Users,
+  ShoppingBag,
   History,
   Menu,
   X,
@@ -38,15 +41,35 @@ import { feliCoachMuiTheme } from './FeliCoachMuiTheme.js';
 
 const SIDEBAR_WIDTH = 264;
 
-const ADMIN_MODULES = [
-  { id: 'programs', label: 'Cursos y Talleres', icon: LayoutGrid },
-  { id: 'access', label: 'Solicitudes de Acceso', icon: UserCheck, badgeKey: 'pendingAccess' },
-  { id: 'cert-requests', label: 'Aprobar Certificados', icon: Award, badgeKey: 'pendingCerts' },
-  { id: 'cert-studio', label: 'Estudio Certificados', icon: Palette },
-  { id: 'connections', label: 'Conexiones (SMTP/IA)', icon: Plug },
-  { id: 'users', label: 'Usuarios y Roles', icon: Users },
-  { id: 'audit', label: 'Bitácora y Auditoría', icon: History }
+const ADMIN_MODULE_GROUPS = [
+  {
+    title: 'Académico & Ventas',
+    items: [
+      { id: 'programs', label: 'Cursos y Talleres', icon: LayoutGrid },
+      { id: 'generated', label: 'Generados (JSON + Horarios)', icon: Sparkles },
+      { id: 'billing', label: 'Pagos y Suscripciones', icon: CreditCard },
+      { id: 'store', label: 'Tienda / Store (Shopify)', icon: ShoppingBag }
+    ]
+  },
+  {
+    title: 'Participantes & Certificados',
+    items: [
+      { id: 'access', label: 'Solicitudes de Acceso', icon: UserCheck, badgeKey: 'pendingAccess' },
+      { id: 'cert-requests', label: 'Aprobar Certificados', icon: Award, badgeKey: 'pendingCerts' },
+      { id: 'cert-studio', label: 'Estudio Certificados', icon: Palette }
+    ]
+  },
+  {
+    title: 'Sistema & Seguridad',
+    items: [
+      { id: 'connections', label: 'Conexiones (SMTP/IA)', icon: Plug },
+      { id: 'users', label: 'Usuarios y Roles', icon: Users },
+      { id: 'audit', label: 'Bitácora y Auditoría', icon: History }
+    ]
+  }
 ];
+
+const ADMIN_MODULES = ADMIN_MODULE_GROUPS.flatMap((g) => g.items);
 
 function AdminMuiApp() {
   const [uiState, setUiState] = useState({
@@ -103,66 +126,72 @@ function AdminMuiApp() {
             <Box sx={{ fontSize: '0.68rem', color: '#DFBA52', fontWeight: 600 }}>Control Total LMS</Box>
           </Box>
         </Box>
-        <IconButton
-          size="small"
-          onClick={() => (isDesktop ? setDesktopOpen(false) : setDrawerOpen(false))}
-          sx={{ color: '#FAFAFA', border: '1px solid rgba(255,255,255,0.16)', borderRadius: '8px' }}
-          aria-label="Ocultar menú lateral"
-        >
-          {isDesktop ? <PanelLeftClose size={16} /> : <X size={16} />}
-        </IconButton>
+        {!isDesktop && (
+          <IconButton
+            size="small"
+            onClick={() => setDrawerOpen(false)}
+            sx={{ color: '#FAFAFA', border: '1px solid rgba(255,255,255,0.16)', borderRadius: '8px' }}
+            aria-label="Cerrar menú lateral"
+          >
+            <X size={16} />
+          </IconButton>
+        )}
       </Box>
 
-      <Box sx={{ px: 1.75, pt: 2, pb: 1, overflowY: 'auto', flex: 1 }}>
-        <Box sx={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(250,250,250,0.45)', px: 1, mb: 1 }}>
-          Módulos del Sistema
-        </Box>
-        <List disablePadding>
-          {ADMIN_MODULES.map((m) => {
-            const Icon = m.icon;
-            const count = m.badgeKey ? uiState[m.badgeKey] || 0 : 0;
-            const selected = uiState.activeModule === m.id;
-            return (
-              <ListItemButton
-                key={m.id}
-                data-admin-mod={m.id}
-                selected={selected}
-                onClick={() => selectModule(m.id)}
-                sx={{
-                  borderRadius: '10px',
-                  mb: 0.5,
-                  py: 1.05,
-                  bgcolor: selected ? '#E63926' : 'transparent',
-                  color: selected ? '#FFFFFF' : 'rgba(250,250,250,0.72)',
-                  '&.Mui-selected': { bgcolor: '#E63926', color: '#FFFFFF' },
-                  '&.Mui-selected:hover': { bgcolor: '#C52817' },
-                  '&:hover': { bgcolor: selected ? '#C52817' : 'rgba(255,255,255,0.08)', color: '#FFFFFF' }
-                }}
-              >
-                <ListItemIcon sx={{ minWidth: 34, color: 'inherit' }}>
-                  <Icon size={17} />
-                </ListItemIcon>
-                <ListItemText
-                  primary={m.label}
-                  slotProps={{ primary: { sx: { fontSize: '0.82rem', fontWeight: selected ? 700 : 600 } } }}
-                />
-                {count > 0 && (
-                  <Chip
-                    label={count}
-                    size="small"
+      <Box sx={{ px: 1.75, pt: 1.5, pb: 1, overflowY: 'auto', flex: 1 }}>
+        {ADMIN_MODULE_GROUPS.map((group, gIdx) => (
+          <Box key={group.title} sx={{ mb: gIdx < ADMIN_MODULE_GROUPS.length - 1 ? 1.5 : 0 }}>
+            <Box sx={{ fontSize: '0.63rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'rgba(250,250,250,0.45)', px: 1, mb: 0.75 }}>
+              {group.title}
+            </Box>
+            <List disablePadding>
+              {group.items.map((m) => {
+                const Icon = m.icon;
+                const count = m.badgeKey ? uiState[m.badgeKey] || 0 : 0;
+                const selected = uiState.activeModule === m.id;
+                return (
+                  <ListItemButton
+                    key={m.id}
+                    data-admin-mod={m.id}
+                    selected={selected}
+                    onClick={() => selectModule(m.id)}
                     sx={{
-                      height: 20,
-                      fontSize: '0.68rem',
-                      fontWeight: 700,
-                      bgcolor: selected ? '#FFFFFF' : '#E63926',
-                      color: selected ? '#09090B' : '#FFFFFF'
+                      borderRadius: '10px',
+                      mb: 0.4,
+                      py: 0.95,
+                      bgcolor: selected ? '#E63926' : 'transparent',
+                      color: selected ? '#FFFFFF' : 'rgba(250,250,250,0.72)',
+                      '&.Mui-selected': { bgcolor: '#E63926', color: '#FFFFFF' },
+                      '&.Mui-selected:hover': { bgcolor: '#C52817' },
+                      '&:hover': { bgcolor: selected ? '#C52817' : 'rgba(255,255,255,0.08)', color: '#FFFFFF' }
                     }}
-                  />
-                )}
-              </ListItemButton>
-            );
-          })}
-        </List>
+                  >
+                    <ListItemIcon sx={{ minWidth: 34, color: 'inherit' }}>
+                      <Icon size={17} />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={m.label}
+                      slotProps={{ primary: { sx: { fontSize: '0.8rem', fontWeight: selected ? 700 : 600 } } }}
+                    />
+                    {count > 0 && (
+                      <Chip
+                        label={count}
+                        size="small"
+                        sx={{
+                          height: 20,
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
+                          bgcolor: selected ? '#FFFFFF' : '#E63926',
+                          color: selected ? '#09090B' : '#FFFFFF'
+                        }}
+                      />
+                    )}
+                  </ListItemButton>
+                );
+              })}
+            </List>
+          </Box>
+        ))}
 
         <Divider sx={{ my: 1.5, borderColor: 'rgba(255,255,255,0.1)' }} />
 

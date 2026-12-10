@@ -146,9 +146,7 @@ export async function getUserProfile(user) {
   const cleanEmail = (user.email || '').trim().toLowerCase();
   const defaultRole = isMasterEmail(cleanEmail)
     ? 'admin'
-    : meta.role === 'admin'
-      ? 'admin'
-      : 'student';
+    : 'student';
 
   const fallback = {
     id: user.id,
@@ -260,4 +258,37 @@ export async function checkSupabaseSchemaStatus() {
   } catch (err) {
     return { migrated: false, reason: String(err) };
   }
+}
+
+export async function getLinkedIdentities(user = null) {
+  try {
+    const { data, error } = await supabase.auth.getUserIdentities();
+    if (!error && Array.isArray(data?.identities)) {
+      return data.identities;
+    }
+  } catch {
+    // fallback
+  }
+  return Array.isArray(user?.identities) ? user.identities : [];
+}
+
+export async function linkSocialIdentity(provider, redirectTarget = getPortalUrl('?tab=account')) {
+  const { data, error } = await supabase.auth.linkIdentity({
+    provider,
+    options: { redirectTo: redirectTarget }
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function saveSocialConnections(user, { linkedin_url = '', facebook_url = '' } = {}) {
+  if (!user) throw new Error('Sesión no activa.');
+  const { data, error } = await supabase.auth.updateUser({
+    data: {
+      linkedin_url: String(linkedin_url || '').trim(),
+      facebook_url: String(facebook_url || '').trim()
+    }
+  });
+  if (error) throw error;
+  return data.user;
 }

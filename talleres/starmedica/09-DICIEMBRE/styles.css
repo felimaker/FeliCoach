@@ -1,21 +1,21 @@
 :root {
-  --bg: #f6f8fb;
-  --surface: #ffffff;
-  --surface-muted: #f0f4f8;
-  --text: #102a43;
-  --text-muted: #486581;
-  --border: #d9e2ec;
-  --primary: #0b5ed7;
-  --primary-soft: #e7f1ff;
-  --accent: #0f766e;
-  --accent-soft: #e6fffa;
-  --break-bg: #fff8e6;
-  --break-border: #f59e0b;
-  --break-text: #92400e;
-  --edited-bg: #fef3c7;
-  --edited-text: #92400e;
-  --radius: 14px;
-  --shadow: 0 2px 10px rgba(16, 42, 67, 0.06);
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --surface-muted: #F4F4F5;
+  --text: #09090B;
+  --text-muted: #71717A;
+  --border: #E4E4E7;
+  --primary: #E63926;
+  --primary-soft: rgba(230, 57, 38, 0.08);
+  --accent: #09090B;
+  --accent-soft: #F4F4F5;
+  --break-bg: #FFFBEB;
+  --break-border: #C5A059;
+  --break-text: #78350F;
+  --edited-bg: #FEF3C7;
+  --edited-text: #92400E;
+  --radius: 16px;
+  --shadow: 0 2px 14px rgba(9, 9, 11, 0.05);
 }
 
 * {
@@ -28,7 +28,7 @@ html {
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.6;

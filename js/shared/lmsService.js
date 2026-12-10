@@ -32,7 +32,9 @@ function loadLocalStore() {
         certificate_requests: parsed.certificate_requests || [],
         change_requests: parsed.change_requests || [],
         profiles: parsed.profiles || [],
-        audit_logs: parsed.audit_logs || []
+        audit_logs: parsed.audit_logs || [],
+        quiz_submissions: parsed.quiz_submissions || [],
+        program_orders: parsed.program_orders || []
       };
     }
   } catch {
@@ -48,7 +50,9 @@ function loadLocalStore() {
     certificate_requests: [],
     change_requests: [],
     profiles: [],
-    audit_logs: []
+    audit_logs: [],
+    quiz_submissions: [],
+    program_orders: []
   };
 }
 
@@ -72,12 +76,19 @@ function isUuid(val) {
 }
 
 export function generateCertificateCode() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let token = '';
-  for (let i = 0; i < 6; i++) {
-    token += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return `FC-${new Date().getFullYear()}-${token}`;
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const rand = String(Math.floor(1000 + Math.random() * 9000));
+  return `${y}${m}${d}${rand}`;
+}
+
+export function normalize4DigitCode(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length >= 4) return digits.slice(0, 4);
+  if (digits.length > 0) return digits.padStart(4, '0');
+  return String(Math.floor(1000 + Math.random() * 9000));
 }
 
 export async function logAudit(actor, action, entityType, entityId, summary, metadata = {}) {
@@ -114,15 +125,89 @@ export async function logAudit(actor, action, entityType, entityId, summary, met
 }
 
 // ----------------------------------------------------------------------------
-// 1. CURSOS Y TALLERES POR PERIODO (programs)
+// 1. CURSOS Y TALLERES POR PERIODO DE INSCRIPCIÓN Y DESPLIEGUE PROGRAMADO
 // ----------------------------------------------------------------------------
-export function isProgramInActivePeriod(program, now = new Date()) {
+export function isProgramInEnrollmentPeriod(program, now = new Date()) {
   if (!program || program.status === 'archived' || program.status === 'draft') return false;
-  const start = program.start_date ? new Date(program.start_date) : null;
-  const end = program.end_date ? new Date(program.end_date) : null;
+  const start = program.enrollment_start
+    ? new Date(program.enrollment_start)
+    : program.start_date
+      ? new Date(program.start_date)
+      : null;
+  const end = program.enrollment_end
+    ? new Date(program.enrollment_end)
+    : program.end_date
+      ? new Date(program.end_date)
+      : null;
   if (start && now < start) return false;
   if (end && now > end) return false;
   return true;
+}
+
+export function isProgramInActivePeriod(program, now = new Date()) {
+  return isProgramInEnrollmentPeriod(program, now);
+}
+
+export function isProgramContentVisibleToMember(program, now = new Date()) {
+  if (!program) return false;
+  if (!program.content_visible_until) return true; // Permanente una vez registrado
+  return now <= new Date(program.content_visible_until);
+}
+
+export function evaluateSessionAvailability(program, session, prevSession, quizMap = {}, isAdmin = false, now = new Date()) {
+  if (isAdmin) {
+    return { unlocked: true, reason: 'Modo Administrador Master', releaseDate: session.release_at || null, visibleUntil: session.visible_until || null };
+  }
+
+  // 1. Validar fecha límite de visualización si existe
+  if (session.visible_until && now > new Date(session.visible_until)) {
+    return {
+      unlocked: false,
+      expired: true,
+      reason: `Contenido disponible hasta ${new Date(session.visible_until).toLocaleString('es-CO')}.`,
+      releaseDate: session.release_at || null,
+      visibleUntil: session.visible_until
+    };
+  }
+
+  // 2. Validar fecha/hora de despliegue (o permiso durante inscripción)
+  const inEnrollment = isProgramInEnrollmentPeriod(program, now);
+  if (session.release_at) {
+    const releaseAt = new Date(session.release_at);
+    const allowedByEnrollment = Boolean(session.release_during_enrollment && inEnrollment);
+    if (now < releaseAt && !allowedByEnrollment) {
+      return {
+        unlocked: false,
+        scheduled: true,
+        reason: `Se despliega el ${releaseAt.toLocaleDateString('es-CO')} a las ${releaseAt.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`,
+        releaseDate: session.release_at,
+        visibleUntil: session.visible_until || null
+      };
+    }
+  }
+
+  // 3. Validar requisito de cuestionario previo aprobado
+  if (session.require_previous_quiz && prevSession?.quiz) {
+    const prevSub = quizMap[prevSession.id];
+    if (!prevSub?.passed) {
+      return {
+        unlocked: false,
+        requiresQuiz: true,
+        reason: `Requiere aprobar el cuestionario de «${prevSession.title}» (${prevSession.quiz.passing_score || 70}%).`,
+        releaseDate: session.release_at || null,
+        visibleUntil: session.visible_until || null
+      };
+    }
+  }
+
+  return {
+    unlocked: true,
+    reason: session.visible_until
+      ? `Desplegado · Visible hasta ${new Date(session.visible_until).toLocaleString('es-CO')}`
+      : 'Desplegado · Acceso permanente',
+    releaseDate: session.release_at || null,
+    visibleUntil: session.visible_until || null
+  };
 }
 
 export function getCertificateWindowState(program, now = new Date()) {
@@ -169,9 +254,17 @@ export async function fetchPrograms({ includeHidden = false } = {}) {
     }
     const { data, error } = await query;
     if (!error && Array.isArray(data) && data.length > 0) {
-      store.programs = data;
+      const merged = [...data];
+      if (includeHidden) {
+        SEED_PROGRAMS.forEach((seed) => {
+          if (!merged.some((m) => m.slug === seed.slug)) {
+            merged.push(seed);
+          }
+        });
+      }
+      store.programs = merged;
       saveLocalStore(store);
-      return data;
+      return merged;
     }
   } catch {
     // fallback local
@@ -189,6 +282,16 @@ export async function saveProgram(payload, actor) {
       .replace(/[^a-z0-9-]+/g, '-')
       .replace(/(^-|-$)/g, '');
 
+  const hasCert = Boolean(payload.has_certificate);
+  const allyIds = Array.isArray(payload.ally_ids) ? payload.ally_ids.filter(Boolean) : [];
+  const signerIds = Array.isArray(payload.signer_ids) ? payload.signer_ids.filter(Boolean) : [];
+
+  if (hasCert && (allyIds.length < 1 || signerIds.length < 1)) {
+    throw new Error(
+      'Requisito mínimo obligatorio: selecciona al menos 1 Aliado convenio y 1 Firmante digital para cursos o talleres con certificado.'
+    );
+  }
+
   const record = {
     id: payload.id || makeId('prog'),
     slug,
@@ -198,18 +301,31 @@ export async function saveProgram(payload, actor) {
     version_folder: (payload.version_folder || '2026').trim(),
     content_path: (payload.content_path || '').trim(),
     presentation_path: (payload.presentation_path || '').trim(),
-    access_code: (payload.access_code || '').trim().toUpperCase(),
+    access_code: normalize4DigitCode(payload.access_code),
+    show_public_qr: payload.show_public_qr !== false,
     title: (payload.title || '').trim(),
     subtitle: (payload.subtitle || '').trim(),
     description: (payload.description || '').trim(),
     category: payload.category || 'corporativo',
     duration_hours: Number(payload.duration_hours || 8),
     is_public: Boolean(payload.is_public),
-    has_certificate: Boolean(payload.has_certificate),
+    has_certificate: hasCert,
     start_date: payload.start_date || new Date().toISOString(),
     end_date: payload.end_date || new Date(Date.now() + 7 * 86400000).toISOString(),
+    enrollment_start: payload.enrollment_start || payload.start_date || new Date().toISOString(),
+    enrollment_end: payload.enrollment_end || payload.end_date || new Date(Date.now() + 7 * 86400000).toISOString(),
+    content_visible_until: payload.content_visible_until || null,
+    pricing_config: payload.pricing_config || {
+      billing_type: 'free',
+      price_amount: 0,
+      currency: 'USD',
+      billing_interval: 'free',
+      label: 'Acceso Gratuito (Free)'
+    },
     cert_grace_days: Number(payload.cert_grace_days ?? 7),
-    ally_ids: Array.isArray(payload.ally_ids) ? payload.ally_ids : [],
+    ally_ids: allyIds,
+    signer_ids: signerIds,
+    certificate_config: payload.certificate_config || {},
     template_id: payload.template_id || null,
     status: payload.status || 'active',
     cover_url: payload.cover_url || '/images/gallery/Entrenamientos/felicoach_01.jpg',
@@ -831,7 +947,7 @@ export async function fetchCertificateRequests({ userId = null } = {}) {
   try {
     let query = supabase
       .from('certificate_requests')
-      .select('*, programs(slug, title, kind, client_name, version_folder, duration_hours, end_date, cert_grace_days, template_id, ally_ids), profiles!certificate_requests_user_id_fkey(email, full_name, document_id, phone, city, profession, company)')
+      .select('*, programs(slug, title, kind, client_name, version_folder, duration_hours, end_date, cert_grace_days, template_id, ally_ids, signer_ids, certificate_config), profiles!certificate_requests_user_id_fkey(email, full_name, document_id, phone, city, profession, company)')
       .order('requested_at', { ascending: false });
     if (userId && isUuid(userId)) {
       query = query.eq('user_id', userId);
@@ -866,13 +982,17 @@ export async function requestProgramCertificate({ user, profile, program, note =
     throw new Error(windowState.reason);
   }
 
+  const progCfg = program.certificate_config || {};
   const templates = await fetchCertificateTemplates();
   const tpl =
     templates.find((t) => t.id === program.template_id) ||
     templates.find((t) => t.is_default) ||
     templates[0];
 
-  const reqFields = tpl?.required_profile_fields || ['full_name', 'document_id', 'phone', 'city', 'profession'];
+  const reqFields =
+    progCfg.required_profile_fields ||
+    tpl?.required_profile_fields ||
+    ['full_name', 'document_id', 'phone', 'city', 'profession'];
   const missing = getMissingProfileFields(profile, reqFields);
   if (missing.length > 0) {
     const names = missing.map((k) => PROFILE_FIELD_LABELS[k] || k).join(', ');
@@ -899,11 +1019,12 @@ export async function requestProgramCertificate({ user, profile, program, note =
     recipient_email: user.email || profile.email || '',
     program_title: program.title,
     hours: Number(program.duration_hours || 8),
-    design_key: tpl?.design_key || 'editorial',
+    design_key: progCfg.design_key || tpl?.design_key || 'editorial',
     snapshot_data: {},
+    pdf_url: '',
     request_note: note.trim(),
     admin_note: '',
-    mail_connection_id: tpl?.mail_connection_id || null,
+    mail_connection_id: progCfg.mail_connection_id || tpl?.mail_connection_id || null,
     mail_sent: false,
     requested_at: new Date().toISOString()
   };
@@ -958,9 +1079,10 @@ export async function buildCertificateRenderPayload(certReq, overrides = {}) {
     certReq.programs ||
     {};
 
+  const progCfg = program.certificate_config || {};
   const template =
     templates.find((t) => t.id === (overrides.template_id || program.template_id)) ||
-    templates.find((t) => t.design_key === (overrides.design_key || certReq.design_key)) ||
+    templates.find((t) => t.design_key === (overrides.design_key || progCfg.design_key || certReq.design_key)) ||
     templates[0];
 
   const chosenAllyIds =
@@ -969,18 +1091,45 @@ export async function buildCertificateRenderPayload(certReq, overrides = {}) {
     [];
   const chosenSignerIds =
     overrides.signer_ids ||
-    (Array.isArray(template?.signer_ids) && template.signer_ids.length ? template.signer_ids : signers.map((s) => s.id));
+    (Array.isArray(program.signer_ids) && program.signer_ids.length
+      ? program.signer_ids
+      : Array.isArray(template?.signer_ids) && template.signer_ids.length
+        ? template.signer_ids
+        : signers.slice(0, 1).map((s) => s.id));
 
   const resolvedAllies = allies.filter((a) => chosenAllyIds.includes(a.id) || chosenAllyIds.includes(a.slug));
   const resolvedSigners = signers.filter((s) => chosenSignerIds.includes(s.id) || chosenSignerIds.includes(s.slug));
 
   return {
     certificate_code: certReq.certificate_code || overrides.certificate_code || 'VISTA-PREVIA',
-    design_key: overrides.design_key || certReq.snapshot_data?.design_key || template?.design_key || 'editorial',
-    header_kicker: overrides.header_kicker || certReq.snapshot_data?.header_kicker || template?.header_kicker || 'CERTIFICADO EJECUTIVO DE APROBACIÓN',
+    design_key:
+      overrides.design_key ||
+      certReq.snapshot_data?.design_key ||
+      progCfg.design_key ||
+      template?.design_key ||
+      'editorial',
+    layout_mode:
+      overrides.layout_mode ||
+      certReq.snapshot_data?.layout_mode ||
+      progCfg.layout_mode ||
+      template?.layout_mode ||
+      'centered',
+    section_order:
+      overrides.section_order ||
+      certReq.snapshot_data?.section_order ||
+      progCfg.section_order ||
+      template?.section_order ||
+      'standard',
+    header_kicker:
+      overrides.header_kicker ||
+      certReq.snapshot_data?.header_kicker ||
+      progCfg.header_kicker ||
+      template?.header_kicker ||
+      'CERTIFICADO EJECUTIVO DE APROBACIÓN',
     academic_legend:
       overrides.academic_legend ||
       certReq.snapshot_data?.academic_legend ||
+      progCfg.academic_legend ||
       template?.academic_legend ||
       'Por haber completado satisfactoriamente los estándares ejecutivos y prácticos del programa.',
     recipient_name: overrides.recipient_name || certReq.recipient_name || 'Nombre del Participante',
@@ -991,17 +1140,40 @@ export async function buildCertificateRenderPayload(certReq, overrides = {}) {
     program_title: overrides.program_title || certReq.program_title || program.title || 'Programa Ejecutivo FeliCoach',
     hours: Number(overrides.hours || certReq.hours || program.duration_hours || 8),
     signed_at: certReq.signed_at || new Date().toISOString(),
-    allies: certReq.snapshot_data?.allies?.length ? certReq.snapshot_data.allies : resolvedAllies,
-    signers: certReq.snapshot_data?.signers?.length ? certReq.snapshot_data.signers : (resolvedSigners.length ? resolvedSigners : signers.slice(0, 1)),
+    allies: certReq.snapshot_data?.allies?.length
+      ? certReq.snapshot_data.allies
+      : resolvedAllies.length
+        ? resolvedAllies
+        : allies.slice(0, 1),
+    signers: certReq.snapshot_data?.signers?.length
+      ? certReq.snapshot_data.signers
+      : resolvedSigners.length
+        ? resolvedSigners
+        : signers.slice(0, 1),
     verify_url: getVerifyUrl(certReq.certificate_code || '')
   };
 }
 
-export async function approveAndSignCertificate({ requestId, overrides = {}, sendEmail = true, mailConnectionId = null, adminNote = '', actor }) {
+export async function approveAndSignCertificate({
+  requestId,
+  overrides = {},
+  pdfBlob = null,
+  sendEmail = true,
+  mailConnectionId = null,
+  adminNote = '',
+  actor
+}) {
   const store = loadLocalStore();
   const allReqs = await fetchCertificateRequests();
   const target = allReqs.find((r) => r.id === requestId);
   if (!target) throw new Error('Solicitud de certificado no encontrada.');
+
+  if (Array.isArray(overrides.ally_ids) && overrides.ally_ids.length < 1) {
+    throw new Error('Requisito mínimo: debes incluir al menos 1 Aliado convenio en el certificado.');
+  }
+  if (Array.isArray(overrides.signer_ids) && overrides.signer_ids.length < 1) {
+    throw new Error('Requisito mínimo: debes incluir al menos 1 Firmante digital en el certificado.');
+  }
 
   const certCode = target.certificate_code || generateCertificateCode();
   const signedAt = new Date().toISOString();
@@ -1009,6 +1181,23 @@ export async function approveAndSignCertificate({ requestId, overrides = {}, sen
     { ...target, certificate_code: certCode, signed_at: signedAt },
     { ...overrides, certificate_code: certCode }
   );
+
+  // Guardar el PDF real en Supabase Storage (academy-assets/certificates/...) si se generó Blob
+  let pdfUrl = target.pdf_url || '';
+  if (pdfBlob) {
+    try {
+      const pdfFileName = `certificates/${certCode}.pdf`;
+      const { error: upErr } = await supabase.storage
+        .from('academy-assets')
+        .upload(pdfFileName, pdfBlob, { contentType: 'application/pdf', upsert: true });
+      if (!upErr) {
+        const { data: pubData } = supabase.storage.from('academy-assets').getPublicUrl(pdfFileName);
+        if (pubData?.publicUrl) pdfUrl = pubData.publicUrl;
+      }
+    } catch {
+      // Fallback: se genera PDF al instante en cliente desde snapshot_data
+    }
+  }
 
   let mailSent = false;
   const recipientEmail = target.profiles?.email || target.recipient_email || '';
@@ -1050,6 +1239,7 @@ export async function approveAndSignCertificate({ requestId, overrides = {}, sen
     hours: snapshot.hours,
     design_key: snapshot.design_key,
     snapshot_data: snapshot,
+    pdf_url: pdfUrl,
     admin_note: adminNote,
     mail_connection_id: isUuid(mailConnectionId) ? mailConnectionId : null,
     mail_sent: mailSent,
@@ -1073,6 +1263,7 @@ export async function approveAndSignCertificate({ requestId, overrides = {}, sen
           hours: updated.hours,
           design_key: updated.design_key,
           snapshot_data: snapshot,
+          pdf_url: pdfUrl,
           admin_note: adminNote,
           mail_connection_id: updated.mail_connection_id,
           mail_sent: mailSent,
@@ -1129,9 +1320,16 @@ export async function verifyCertificateByCode(code) {
   if (!clean) return null;
 
   try {
+    const { data, error } = await supabase.rpc('verify_certificate_by_code', { p_code: clean });
+    if (!error && data) return data;
+  } catch {
+    // fallback
+  }
+
+  try {
     const { data, error } = await supabase
       .from('certificate_requests')
-      .select('*')
+      .select('certificate_code,recipient_name,recipient_city,recipient_profession,recipient_company,program_title,hours,design_key,status,signed_at,snapshot_data')
       .eq('certificate_code', clean)
       .eq('status', 'approved_signed')
       .maybeSingle();
@@ -1335,4 +1533,212 @@ export async function uploadAcademyAsset(fileOrBlob, folder = 'logos', filename 
     reader.onerror = () => reject(new Error('No se pudo leer la imagen seleccionada.'));
     reader.readAsDataURL(fileOrBlob);
   });
+}
+
+// ----------------------------------------------------------------------------
+// 6. CUESTIONARIOS POR SESIÓN, GENERADOR JSON Y MÓDULO DE PAGOS / SUSCRIPCIONES
+// ----------------------------------------------------------------------------
+export async function fetchQuizSubmissions(userId, programSlug) {
+  const store = loadLocalStore();
+  const map = {};
+  store.quiz_submissions
+    .filter((q) => q.user_id === userId && q.program_slug === programSlug)
+    .forEach((q) => {
+      map[q.session_id] = q;
+    });
+
+  if (isUuid(userId)) {
+    try {
+      const { data, error } = await supabase
+        .from('quiz_submissions')
+        .select('*')
+        .eq('user_id', userId)
+        .eq('program_slug', programSlug);
+      if (!error && Array.isArray(data)) {
+        data.forEach((q) => {
+          map[q.session_id] = q;
+        });
+      }
+    } catch {
+      // fallback local
+    }
+  }
+  return map;
+}
+
+export async function submitSessionQuiz({ userId, programSlug, session, selectedAnswers }) {
+  const questions = session?.quiz?.questions || [];
+  const total = questions.length || 1;
+  let correct = 0;
+  questions.forEach((q, idx) => {
+    if (Number(selectedAnswers[idx]) === Number(q.correct_index)) correct++;
+  });
+  const score = Math.round((correct / total) * 100);
+  const passing = Number(session?.quiz?.passing_score ?? 70);
+  const passed = score >= passing;
+
+  const record = {
+    id: makeId('quiz'),
+    user_id: userId,
+    program_slug: programSlug,
+    session_id: session.id,
+    answers: selectedAnswers,
+    score,
+    passed,
+    submitted_at: new Date().toISOString()
+  };
+
+  const store = loadLocalStore();
+  const idx = store.quiz_submissions.findIndex(
+    (q) => q.user_id === userId && q.program_slug === programSlug && q.session_id === session.id
+  );
+  if (idx >= 0) store.quiz_submissions[idx] = record;
+  else store.quiz_submissions.push(record);
+  saveLocalStore(store);
+
+  if (isUuid(userId)) {
+    try {
+      await supabase.from('quiz_submissions').upsert(
+        {
+          user_id: userId,
+          program_slug: programSlug,
+          session_id: session.id,
+          answers: selectedAnswers,
+          score,
+          passed,
+          submitted_at: record.submitted_at
+        },
+        { onConflict: 'user_id,program_slug,session_id' }
+      );
+    } catch {
+      // fallback local
+    }
+  }
+
+  return record;
+}
+
+export async function fetchProgramOrders({ userId = null } = {}) {
+  const store = loadLocalStore();
+  try {
+    let query = supabase
+      .from('program_orders')
+      .select('*, profiles(email, full_name)')
+      .order('created_at', { ascending: false });
+    if (userId && isUuid(userId)) {
+      query = query.eq('user_id', userId);
+    }
+    const { data, error } = await query;
+    if (!error && Array.isArray(data) && data.length > 0) {
+      if (!userId) {
+        store.program_orders = data;
+        saveLocalStore(store);
+      }
+      return data;
+    }
+  } catch {
+    // fallback local
+  }
+  return userId
+    ? store.program_orders.filter((o) => o.user_id === userId)
+    : store.program_orders;
+}
+
+export async function createProgramOrder({ user, program, paymentMethod = 'free', referenceCode = '' }) {
+  const pricing = program.pricing_config || { billing_type: 'free', price_amount: 0, currency: 'USD' };
+  const isFree = pricing.billing_type === 'free' || Number(pricing.price_amount || 0) === 0;
+  const status = isFree
+    ? 'paid'
+    : pricing.billing_type === 'subscription' && paymentMethod === 'card'
+      ? 'active_subscription'
+      : 'pending';
+
+  const record = {
+    id: makeId('ord'),
+    user_id: user.id,
+    program_id: isUuid(program.id) ? program.id : null,
+    program_slug: program.slug,
+    billing_type: pricing.billing_type || 'free',
+    amount: Number(pricing.price_amount || 0),
+    currency: pricing.currency || 'USD',
+    payment_method: isFree ? 'free' : paymentMethod,
+    status,
+    reference_code: referenceCode || `ORD-${Date.now().toString().slice(-6)}`,
+    profiles: { email: user.email, full_name: user.user_metadata?.full_name || user.email },
+    created_at: new Date().toISOString()
+  };
+
+  if (isUuid(user.id)) {
+    try {
+      const dbObj = { ...record };
+      delete dbObj.id;
+      delete dbObj.profiles;
+      const { data, error } = await supabase.from('program_orders').insert(dbObj).select('*').maybeSingle();
+      if (!error && data) Object.assign(record, data);
+    } catch {
+      // fallback local
+    }
+  }
+
+  const store = loadLocalStore();
+  store.program_orders.unshift(record);
+  saveLocalStore(store);
+  return record;
+}
+
+export async function updateOrderStatus(orderId, status, actor) {
+  const store = loadLocalStore();
+  if (isUuid(orderId)) {
+    try {
+      await supabase
+        .from('program_orders')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', orderId);
+    } catch {
+      // fallback
+    }
+  }
+  const idx = store.program_orders.findIndex((o) => o.id === orderId);
+  if (idx >= 0) {
+    store.program_orders[idx].status = status;
+    saveLocalStore(store);
+  }
+  await logAudit(actor, 'update_order_status', 'program_order', orderId, `Estado de pago/suscripción actualizado a ${status}`);
+}
+
+export async function generateProgramFromJson(jsonInput, actor) {
+  const parsed = typeof jsonInput === 'string' ? JSON.parse(jsonInput) : jsonInput;
+  if (!parsed || typeof parsed !== 'object' || !parsed.title) {
+    throw new Error('El JSON debe incluir al menos la propiedad "title" y la estructura del curso/taller.');
+  }
+  const [allies, signers] = await Promise.all([fetchAllies(), fetchSigners()]);
+  const allyIds =
+    Array.isArray(parsed.ally_ids) && parsed.ally_ids.length
+      ? parsed.ally_ids
+      : allies.slice(0, 1).map((a) => a.id);
+  const signerIds =
+    Array.isArray(parsed.signer_ids) && parsed.signer_ids.length
+      ? parsed.signer_ids
+      : signers.slice(0, 1).map((s) => s.id);
+
+  const kind = parsed.kind === 'course' ? 'course' : 'workshop';
+  const clientSlug = (parsed.client_slug || parsed.client_name || 'felicoach')
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-');
+  const versionFolder = parsed.version_folder || '2026-DICIEMBRE';
+
+  return saveProgram(
+    {
+      ...parsed,
+      kind,
+      client_slug: clientSlug,
+      version_folder: versionFolder,
+      content_path: parsed.content_path || `/classroom.html?slug=${encodeURIComponent(parsed.slug || `${kind}-${clientSlug}-${versionFolder}`.toLowerCase())}`,
+      ally_ids: allyIds,
+      signer_ids: signerIds,
+      is_public: parsed.is_public !== false,
+      has_certificate: parsed.has_certificate !== false
+    },
+    actor
+  );
 }

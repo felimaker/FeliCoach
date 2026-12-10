@@ -40,6 +40,7 @@ export default defineConfig({
       'lottie-web',
       'motion',
       'lucide-react',
+      'jspdf',
       '@supabase/supabase-js'
     ]
   },
@@ -59,6 +60,9 @@ export default defineConfig({
         en: resolve(__dirname, 'en/index.html'),
         portal: resolve(__dirname, 'portal.html'),
         admin: resolve(__dirname, 'admin.html'),
+        classroom: resolve(__dirname, 'classroom.html'),
+        taller: resolve(__dirname, 'taller.html'),
+        tienda: resolve(__dirname, 'tienda.html'),
         verificar: resolve(__dirname, 'verificar.html'),
         notfound: resolve(__dirname, '404.html'),
         ...collectHtmlEntries(resolve(__dirname, 'talleres'), __dirname),

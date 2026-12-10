@@ -11,6 +11,11 @@
   <link rel="stylesheet" href="/src/styles/main.css" />
 </head>
 <body class="bg-alabaster text-obsidian font-sans min-h-screen antialiased selection:bg-champagne selection:text-obsidian pb-20 md:pb-8">
+  <script>
+    if (window.innerWidth >= 1024 && localStorage.getItem('felicoach_supabase_auth')) {
+      document.body.classList.add('fc-portal-sidebar-open');
+    }
+  </script>
   <!-- Barra Superior y Navegación Móvil/Desktop con Material UI (MUI) -->
   <div id="muiPortalNavMount"></div>
 
@@ -51,6 +56,7 @@
         <button type="button" data-auth-tab="reset" class="py-2 rounded-xl text-obsidian/65 cursor-pointer">Recuperar</button>
       </div>
 
+      <div id="authProgramBanner" hidden class="mb-4 px-4 py-3 rounded-2xl bg-obsidian text-white text-xs space-y-0.5"></div>
       <div id="authFeedback" hidden class="mb-4 px-4 py-3 rounded-2xl text-xs font-medium"></div>
 
       <!-- Formulario Iniciar Sesión -->
@@ -139,7 +145,7 @@
   <main id="dashboardSection" hidden class="fc-workspace-portal">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
     <!-- Cabecera Moderna Gradiente + Lottie + Estado Perfil -->
-    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white p-6 sm:p-7 border border-white/10 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <section class="relative overflow-visible rounded-3xl bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white p-5 sm:p-6 border border-white/10 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-champagne/20 blur-3xl pointer-events-none"></div>
       <div class="relative z-10">
         <div class="flex flex-wrap items-center gap-2">
@@ -147,8 +153,13 @@
           <span class="px-2.5 py-0.5 rounded-full bg-champagne/25 text-champagne-light text-[11px] font-bold uppercase tracking-wider" id="userRoleBadge">Participante</span>
           <span class="text-xs text-white/65" id="userEmailLabel"></span>
         </div>
-        <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white mt-1.5" id="userWelcomeTitle">Bienvenido</h1>
-        <p class="text-xs sm:text-sm text-white/70 mt-1">Accede a tus cursos y talleres aprobados, inscríbete en programas vigentes y descarga tus certificados firmados.</p>
+        <div class="flex items-center gap-2.5 mt-1.5">
+          <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white" id="userWelcomeTitle">Bienvenido</h1>
+          <span class="fc-info-wrap text-white/80">
+            <button type="button" class="fc-info-btn" aria-label="Información del campus">i</button>
+            <span class="fc-info-pop">Accede a tus cursos y talleres aprobados, inscríbete en programas vigentes y descarga tus certificados firmados.</span>
+          </span>
+        </div>
       </div>
       <div id="profileAlertWrap" class="relative z-10"></div>
     </section>
@@ -267,11 +278,11 @@
         Abrir enlace público de verificación →
       </a>
       <div class="flex flex-wrap gap-2">
-        <button id="downloadPngBtn" type="button" class="px-4 py-2.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
-          Descargar PNG HD
+        <button id="downloadPdfBtn" type="button" class="px-5 py-2.5 rounded-full bg-vermilion hover:bg-vermilion-dark text-white font-display font-bold text-xs transition-colors cursor-pointer">
+          Descargar Certificado PDF (.pdf)
         </button>
-        <button id="downloadPdfBtn" type="button" class="px-4 py-2.5 rounded-full border border-obsidian/20 hover:border-obsidian text-obsidian font-display font-bold text-xs transition-colors cursor-pointer">
-          Imprimir / Guardar PDF
+        <button id="downloadPngBtn" type="button" class="px-4 py-2.5 rounded-full border border-obsidian/20 hover:border-obsidian text-obsidian font-display font-bold text-xs transition-colors cursor-pointer">
+          Descargar Imagen PNG
         </button>
       </div>
     </div>

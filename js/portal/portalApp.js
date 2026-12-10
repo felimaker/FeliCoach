@@ -17,14 +17,19 @@ import {
   saveUserProfile,
   isAdminUser,
   getMissingProfileFields,
+  getLinkedIdentities,
+  linkSocialIdentity,
+  saveSocialConnections,
   PROFILE_FIELD_LABELS
 } from './authService.js';
 import {
   fetchPrograms,
   isProgramInActivePeriod,
+  isProgramContentVisibleToMember,
   getCertificateWindowState,
   fetchAccessRequests,
   requestProgramAccess,
+  createProgramOrder,
   findProgramByAccessCode,
   fetchCertificateRequests,
   requestProgramCertificate,
@@ -34,8 +39,8 @@ import {
 } from '/js/shared/lmsService.js';
 import {
   renderMultiDesignCertificate,
-  downloadCanvasAsPng,
-  printCanvasAsPdf
+  downloadCanvasAsPdf,
+  downloadCanvasAsPng
 } from '/js/shared/certificateEngine.js';
 import {
   esc,
@@ -74,11 +79,10 @@ function setAuthFeedback(message, isError = false) {
     return;
   }
   box.hidden = false;
-  box.className = `mb-4 px-4 py-3 rounded-2xl text-xs font-medium ${
-    isError
-      ? 'bg-red-50 text-red-800 border border-red-200'
-      : 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-  }`;
+  box.className = `mb-4 px-4 py-3 rounded-2xl text-xs font-medium ${isError
+    ? 'bg-red-50 text-red-800 border border-red-200'
+    : 'bg-emerald-50 text-emerald-900 border border-emerald-200'
+    }`;
   box.textContent = message;
 }
 
@@ -95,16 +99,15 @@ function switchAuthTab(tab) {
 
   document.querySelectorAll('[data-auth-tab]').forEach((btn) => {
     const active = btn.dataset.authTab === tab;
-    btn.className = `py-2 rounded-xl cursor-pointer ${
-      active ? 'bg-white text-obsidian shadow-sm' : 'text-obsidian/65'
-    }`;
+    btn.className = `py-2 rounded-xl cursor-pointer ${active ? 'bg-white text-obsidian shadow-sm' : 'text-obsidian/65'
+      }`;
   });
 
   const heading = document.getElementById('authHeading');
   if (heading) {
     heading.textContent =
       tab === 'signup'
-        ? 'Crea tu Cuenta de Participante'
+        ? 'Crear Cuenta Nueva'
         : tab === 'reset'
           ? 'Recuperar Contraseña'
           : isUpdatePass
@@ -227,107 +230,210 @@ function renderHeaderSummary() {
   initAllLottieBadges();
 }
 
+function infoTip(text, toneClass = 'text-obsidian/65') {
+  const clean = String(text || '').trim();
+  if (!clean) return '';
+  return `
+    <span class="fc-info-wrap ${toneClass}">
+      <button type="button" class="fc-info-btn" aria-label="Ver detalles">i</button>
+      <span class="fc-info-pop">${esc(clean)}</span>
+    </span>
+  `;
+}
+
 function renderMyProgramsTab(host) {
-  const myItems = state.programs
-    .filter(matchesPortalSearch)
+  const allMy = state.programs
     .map((program) => ({ program, access: getAccessForProgram(program) }))
     .filter((x) => x.access);
+  const myItems = allMy.filter(({ program }) => matchesPortalSearch(program));
 
+  const approvedCount = allMy.filter((x) => x.access?.status === 'approved').length;
   const activeAvailableCount = state.programs.filter(
     (p) => isProgramInActivePeriod(p) && !getAccessForProgram(p)
   ).length;
+  const signedCertsCount = state.certRequests.filter((c) => c.status === 'approved_signed').length;
 
   host.innerHTML = `
-    ${
-      activeAvailableCount > 0
-        ? `
-      <div class="bg-obsidian text-alabaster rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-widest text-champagne">Convocatoria Activa Hoy</span>
-          <h2 class="font-display font-bold text-lg sm:text-xl mt-0.5">Tienes ${activeAvailableCount} curso/taller disponible en este periodo</h2>
-          <p class="text-xs sm:text-sm text-alabaster/75 mt-0.5">Solicita unirte a la lista de acceso para abrir el material interactivo.</p>
+    <!-- KPIs Visuales con Iconos y Tooltips (i) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="fc-portal-card shadcn-card p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-obsidian text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          </div>
+          <div class="min-w-0">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-obsidian/55 truncate">Mis Programas</span>
+            <strong class="font-display text-xl font-extrabold text-obsidian">${allMy.length}</strong>
+          </div>
         </div>
-        <button type="button" id="jumpAvailableBtn" class="px-5 py-2.5 rounded-full bg-vermilion text-white font-display font-bold text-xs shrink-0 cursor-pointer">
-          Ver Disponibles (${activeAvailableCount}) →
-        </button>
+        ${infoTip('Cursos y talleres donde solicitaste o tienes acceso activo.')}
       </div>
-    `
-        : ''
-    }
+
+      <div class="fc-portal-card shadcn-card p-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="min-w-0">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-obsidian/55 truncate">Activos</span>
+            <strong class="font-display text-xl font-extrabold text-obsidian">${approvedCount}</strong>
+          </div>
+        </div>
+        ${infoTip('Programas aprobados con aula, sesiones y cuestionarios habilitados.')}
+      </div>
+
+      <button type="button" id="kpiGoAvailable" class="fc-portal-card shadcn-card p-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:border-vermilion/50">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-vermilion text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div class="min-w-0">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-obsidian/55 truncate">Disponibles</span>
+            <strong class="font-display text-xl font-extrabold text-vermilion">${activeAvailableCount}</strong>
+          </div>
+        </div>
+        ${infoTip('Convocatorias abiertas hoy. Haz clic para explorar e inscribirte.')}
+      </button>
+
+      <button type="button" id="kpiGoCerts" class="fc-portal-card shadcn-card p-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:border-obsidian/40">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-champagne text-obsidian flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          </div>
+          <div class="min-w-0">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-obsidian/55 truncate">Certificados</span>
+            <strong class="font-display text-xl font-extrabold text-obsidian">${signedCertsCount}</strong>
+          </div>
+        </div>
+        ${infoTip('Certificados oficiales firmados listos para descargar en PDF.')}
+      </button>
+    </section>
 
     <section class="space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="font-display font-bold text-lg text-obsidian">Mis Cursos y Talleres</h2>
-        <span class="text-xs text-obsidian/55">${myItems.length} programa(s)</span>
+        <div class="flex items-center gap-2">
+          <h2 class="font-display font-bold text-lg text-obsidian">Mis Cursos y Talleres</h2>
+          ${infoTip('Tus programas asociados permanecen aquí con acceso a sesiones y material.')}
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-paper border border-border text-[11px] font-bold text-obsidian/65">${myItems.length}</span>
       </div>
 
-      ${
-        myItems.length === 0
-          ? `
-        <div class="bg-white rounded-3xl border border-obsidian/10 p-8 text-center">
-          <h3 class="font-display font-bold text-lg text-obsidian">Aún no estás asociado a un curso o taller</h3>
-          <p class="text-xs sm:text-sm text-obsidian/65 mt-1 mb-5">Revisa los cursos y talleres disponibles en estas fechas y solicita tu acceso.</p>
-          <button type="button" id="emptyGoAvailableBtn" class="px-5 py-2.5 rounded-full bg-obsidian text-alabaster font-display font-bold text-xs cursor-pointer">
-            Explorar Cursos Disponibles →
+      ${myItems.length === 0
+      ? `
+        <div class="fc-portal-card bg-white rounded-3xl border border-obsidian/10 p-8 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-alabaster border border-obsidian/10 mx-auto flex items-center justify-center text-obsidian/60">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          </div>
+          <h3 class="font-display font-bold text-base text-obsidian">Sin programas asociados aún</h3>
+          <button type="button" id="emptyGoAvailableBtn" class="shadcn-btn shadcn-btn-primary rounded-full text-xs cursor-pointer">
+            Explorar Disponibles (${activeAvailableCount}) →
           </button>
         </div>
       `
-          : `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      : `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           ${myItems
-            .map(({ program, access }) => {
-              const status = access.status;
-              const badgeHtml =
-                status === 'approved'
-                  ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold">Acceso Aprobado ✓</span>'
-                  : status === 'pending'
-                    ? '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">Pendiente de Aprobación</span>'
-                    : '<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-900 text-[11px] font-bold">Acceso No Activo</span>';
+        .map(({ program, access }) => {
+          const status = access.status;
+          const isWorkshop = program.kind === 'workshop';
+          const kindTag = isWorkshop
+            ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-obsidian/85 backdrop-blur text-champagne-light text-[10px] font-extrabold uppercase tracking-wider">🧩 Taller</span>'
+            : '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-vermilion text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">🎓 Curso</span>';
 
-              return `
-                <article class="bg-white rounded-3xl border border-obsidian/10 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
+          const badgeHtml =
+            status === 'approved'
+              ? '<span class="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[10px] font-extrabold shadow-sm">✓ Activo</span>'
+              : status === 'pending'
+                ? '<span class="px-2.5 py-1 rounded-full bg-amber-400 text-obsidian text-[10px] font-extrabold shadow-sm">⏳ Revisión</span>'
+                : '<span class="px-2.5 py-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold shadow-sm">🔒 Inactivo</span>';
+
+          const initials = String(program.client_name || 'FC')
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((w) => w[0] || '')
+            .join('')
+            .toUpperCase();
+
+          return `
+                <article class="group fc-portal-card bg-white rounded-3xl border border-obsidian/10 overflow-hidden shadow-sm flex flex-col justify-between">
+                  <!-- Cabecera Visual con Figuras, Portada, Tag y Logo -->
                   <div>
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <span class="text-[11px] font-bold uppercase tracking-wider text-vermilion">
-                        ${program.kind === 'workshop' ? 'Taller Corporativo' : 'Curso Personalizado'} · ${esc(program.client_name)} (${esc(program.version_folder)})
-                      </span>
-                      ${badgeHtml}
+                    <div class="relative h-32 bg-obsidian overflow-hidden">
+                      <img src="${esc(program.cover_url || '/images/gallery/Entrenamientos/felicoach_01.jpg')}" alt="${esc(program.title)}" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500" />
+                      <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/25 to-transparent"></div>
+                      <!-- Figuras geométricas decorativas -->
+                      <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full border-2 border-white/15 pointer-events-none"></div>
+                      <div class="absolute right-8 bottom-3 w-10 h-10 rounded-xl rotate-12 bg-champagne/20 backdrop-blur-sm pointer-events-none"></div>
+
+                      <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                        ${kindTag}
+                        ${badgeHtml}
+                      </div>
+
+                      <div class="absolute bottom-3 left-4 flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-white text-obsidian font-display font-extrabold text-xs flex items-center justify-center shadow-md border border-white/60 shrink-0">
+                          ${esc(initials)}
+                        </div>
+                        <span class="text-[11px] font-bold text-white/90 truncate max-w-[180px]">${esc(program.client_name)}</span>
+                      </div>
                     </div>
-                    <h3 class="font-display font-bold text-lg text-obsidian mt-2">${esc(program.title)}</h3>
-                    <p class="text-xs sm:text-sm text-obsidian/70 mt-1.5 leading-relaxed">${esc(program.description || program.subtitle)}</p>
-                    <p class="text-xs text-obsidian/55 mt-3">
-                      Periodo: <strong>${formatDateShort(program.start_date)}</strong> al <strong>${formatDateShort(program.end_date)}</strong> · ${program.duration_hours}h
-                    </p>
+
+                    <!-- Cuerpo Minimalista: Solo Título + Icono (i) + Chips -->
+                    <div class="p-4 sm:p-5 space-y-3">
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 class="font-display font-bold text-base text-obsidian leading-snug">${esc(program.title)}</h3>
+                        ${infoTip(`${program.description || program.subtitle} (${formatDateShort(program.start_date)} — ${formatDateShort(program.end_date)})`)}
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2 text-[11px] text-obsidian/65 font-semibold">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-alabaster border border-obsidian/10">📅 ${formatDateShort(program.start_date)}</span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-alabaster border border-obsidian/10">⏱ ${program.duration_hours}h</span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-alabaster border border-obsidian/10">📚 ${(program.syllabus || []).length}</span>
+                      </div>
+                    </div>
                   </div>
 
-                  <div class="pt-3 border-t border-obsidian/10 flex flex-wrap items-center gap-2">
-                    ${
-                      status === 'approved'
-                        ? `
-                      <a href="${esc(program.content_path || '#')}" class="px-4 py-2.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors">
-                        ${program.kind === 'workshop' ? 'Abrir Workbook / Taller →' : 'Entrar al Curso →'}
+                  <!-- Acciones con Iconos -->
+                  <div class="px-4 sm:px-5 pb-4 pt-3 border-t border-obsidian/10 flex flex-wrap items-center justify-between gap-2">
+                    ${status === 'approved' && isProgramContentVisibleToMember(program)
+              ? `
+                      <a href="/classroom.html?slug=${encodeURIComponent(program.slug)}" class="shadcn-btn shadcn-btn-primary rounded-full text-xs">
+                        ▶ Aula
                       </a>
-                      ${
-                        program.presentation_path
-                          ? `<a href="${esc(program.presentation_path)}" class="px-4 py-2.5 rounded-full border border-obsidian/15 hover:border-obsidian text-obsidian font-display font-bold text-xs transition-colors">Presentación (Slides)</a>`
-                          : ''
-                      }
+                      <div class="flex flex-wrap gap-1.5">
+                        ${program.content_path && !program.content_path.includes('classroom.html')
+                ? `<a href="${esc(program.content_path)}" class="shadcn-btn shadcn-btn-outline rounded-full text-xs">
+                                📖 ${isWorkshop ? 'Workbook' : 'Material'}
+                              </a>`
+                : ''
+              }
+                        ${program.presentation_path
+                ? `<a href="${esc(program.presentation_path)}" class="shadcn-btn shadcn-btn-outline rounded-full text-xs">🎞 Slides</a>`
+                : ''
+              }
+                      </div>
                     `
-                        : `<span class="text-xs text-obsidian/60">El Administrador Master habilitará tu ingreso al aprobar tu solicitud.</span>`
-                    }
+              : status === 'approved'
+                ? `<span class="text-xs text-obsidian/60">Finalizado</span>`
+                : `<div class="flex items-center gap-2 text-xs text-obsidian/60">
+                              <span>⏳ En espera</span>
+                              ${infoTip('El Administrador Master habilitará tu ingreso en la lista de acceso.')}
+                            </div>`
+            }
                   </div>
                 </article>
               `;
-            })
-            .join('')}
+        })
+        .join('')}
         </div>
       `
-      }
+    }
     </section>
   `;
 
-  document.getElementById('jumpAvailableBtn')?.addEventListener('click', () => setDashTab('available'));
+  document.getElementById('kpiGoAvailable')?.addEventListener('click', () => setDashTab('available'));
+  document.getElementById('kpiGoCerts')?.addEventListener('click', () => setDashTab('certificates'));
   document.getElementById('emptyGoAvailableBtn')?.addEventListener('click', () => setDashTab('available'));
+  animateListEntrance('#dashViewHost .fc-portal-card');
 }
 
 function openJoinDialog(program) {
@@ -346,67 +452,96 @@ function renderAvailableTab(host) {
 
   host.innerHTML = `
     <!-- Buscador por Código Corporativo Privado -->
-    <section class="bg-white rounded-3xl border border-obsidian/10 p-5 sm:p-6 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div class="flex-1">
-          <label for="accessCodeInput" class="block text-xs font-bold uppercase tracking-wider text-obsidian/70 mb-1">
-            ¿Tienes un código de taller o cohorte privada?
-          </label>
-          <input id="accessCodeInput" type="text" placeholder="Ej. STARMEDICA-09DIC" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster/40 text-sm uppercase" />
+    <section class="fc-portal-card shadcn-card p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="w-9 h-9 rounded-xl bg-obsidian text-white flex items-center justify-center">🔑</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-obsidian/75">Código Privado</span>
+          ${infoTip('Ingresa el código entregado por tu empresa o facilitador (ej. STARMEDICA-09DIC).')}
         </div>
-        <button id="applyCodeBtn" type="button" class="px-5 py-2.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
-          Validar Código →
-        </button>
+        <div class="flex-1 flex flex-col sm:flex-row gap-2">
+          <input id="accessCodeInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Ej. 1209" class="shadcn-input font-mono flex-1" />
+          <button id="applyCodeBtn" type="button" class="shadcn-btn shadcn-btn-primary rounded-full text-xs shrink-0">
+            Validar →
+          </button>
+        </div>
       </div>
     </section>
 
     <section class="space-y-4">
-      <div>
-        <h2 class="font-display font-bold text-lg text-obsidian">Cursos y Talleres Disponibles en Este Periodo</h2>
-        <p class="text-xs text-obsidian/60">Selecciona el curso o taller activo en estas fechas para solicitar tu acceso a la lista oficial.</p>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h2 class="font-display font-bold text-lg text-obsidian">Convocatorias Abiertas</h2>
+          ${infoTip('Una vez inscrito y aprobado, la información de tu curso permanecerá disponible en tu panel.')}
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-paper border border-border text-[11px] font-bold text-obsidian/65">${activePrograms.length}</span>
       </div>
 
-      ${
-        activePrograms.length === 0
-          ? `<div class="bg-white rounded-3xl border border-obsidian/10 p-8 text-center text-sm text-obsidian/65">No hay convocatorias públicas abiertas hoy. Si tienes un código corporativo, ingrésalo arriba.</div>`
-          : `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      ${activePrograms.length === 0
+      ? `<div class="shadcn-card p-8 text-center text-sm text-obsidian/65">No hay convocatorias públicas abiertas hoy. Si tienes un código corporativo, ingrésalo arriba.</div>`
+      : `
+        <div class="space-y-5">
           ${activePrograms
-            .map((program) => {
-              const access = getAccessForProgram(program);
-              return `
-                <article class="bg-white rounded-3xl border border-obsidian/10 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-4">
-                  <div>
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <span class="px-2.5 py-1 rounded-full bg-champagne/40 text-obsidian text-[11px] font-bold">
-                        ${program.kind === 'workshop' ? 'Taller Activo' : 'Curso Activo'} · ${esc(program.version_folder)}
-                      </span>
-                      <span class="text-xs font-semibold text-obsidian/55">${program.duration_hours}h ${program.has_certificate ? '· Certificable' : ''}</span>
-                    </div>
-                    <h3 class="font-display font-bold text-lg text-obsidian mt-2.5">${esc(program.title)}</h3>
-                    <p class="text-xs text-vermilion font-semibold mt-0.5">Organización / Aliado: ${esc(program.client_name)}</p>
-                    <p class="text-xs sm:text-sm text-obsidian/70 mt-2 leading-relaxed">${esc(program.description)}</p>
-                    <p class="text-xs text-obsidian/55 mt-3">
-                      Fechas activas: <strong>${formatDateShort(program.start_date)}</strong> a <strong>${formatDateShort(program.end_date)}</strong>
-                    </p>
-                  </div>
+        .map((program) => {
+          const access = getAccessForProgram(program);
+          const pricing = program.pricing_config || { billing_type: 'free', price_amount: 0, currency: 'USD' };
+          const priceLabel =
+            pricing.billing_type === 'free' || Number(pricing.price_amount || 0) === 0
+              ? 'GRATIS (FREE)'
+              : pricing.billing_type === 'subscription'
+                ? `${pricing.currency || 'USD'} $${pricing.price_amount}/${pricing.billing_interval === 'year' ? 'año' : 'mes'}`
+                : pricing.billing_type === 'corporate_code'
+                  ? 'CONVENIO CORPORATIVO'
+                  : `${pricing.currency || 'USD'} $${pricing.price_amount}`;
 
-                  <div class="pt-3 border-t border-obsidian/10 flex items-center justify-between gap-2">
-                    ${
-                      access?.status === 'approved'
-                        ? `<a href="${esc(program.content_path)}" class="px-4 py-2.5 rounded-full bg-emerald-700 text-white font-display font-bold text-xs">Acceso Aprobado · Entrar →</a>`
-                        : access?.status === 'pending'
-                          ? `<span class="px-4 py-2 rounded-full bg-amber-100 text-amber-900 font-bold text-xs">Solicitud enviada (En revisión)</span>`
-                          : `<button type="button" data-join-prog="${esc(program.id)}" class="px-4 py-2.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">Solicitar Unirme al ${program.kind === 'workshop' ? 'Taller' : 'Curso'} →</button>`
-                    }
+          return `
+                <article class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white border border-white/10 shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+                  <div class="lg:col-span-4 relative min-h-[200px] bg-obsidian overflow-hidden">
+                    <img src="${esc(program.cover_url || '/images/gallery/Entrenamientos/felicoach_01.jpg')}" alt="${esc(program.title)}" class="w-full h-full object-cover opacity-80" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent"></div>
+                    <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-vermilion text-white text-[10px] font-bold uppercase tracking-wider">
+                      Inscripciones Abiertas
+                    </span>
+                  </div>
+                  <div class="lg:col-span-8 p-6 sm:p-8 flex flex-col justify-between gap-4">
+                    <div>
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full bg-white/10 text-champagne-light text-[11px] font-bold">
+                          ${program.kind === 'workshop' ? 'Taller' : 'Curso'} · ${esc(program.version_folder)}
+                        </span>
+                        <div class="flex items-center gap-2">
+                          <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-xs font-bold">
+                            ${esc(priceLabel)}
+                          </span>
+                          ${infoTip(program.description, 'text-white/80')}
+                        </div>
+                      </div>
+                      <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white mt-3">${esc(program.title)}</h3>
+                      <div class="mt-3 flex flex-wrap gap-2 text-[11px] text-white/80">
+                        <span class="px-2.5 py-1 rounded-lg bg-white/10">🏢 ${esc(program.client_name)}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white/10">📚 ${(program.syllabus || []).length} unidades</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white/10">⏱ ${program.duration_hours}h</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white/10">📅 ${formatDateShort(program.start_date)} — ${formatDateShort(program.end_date)}</span>
+                      </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                      <span class="text-xs text-white/60">${program.has_certificate ? '✓ Incluye Certificado Oficial PDF' : 'Sin certificado'}</span>
+                      ${access?.status === 'approved'
+              ? `<a href="/classroom.html?slug=${encodeURIComponent(program.slug)}" class="shadcn-btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-xs">Acceso Aprobado · Abrir Aula →</a>`
+              : access?.status === 'pending'
+                ? `<span class="px-4 py-2 rounded-full bg-amber-400/20 text-amber-200 font-bold text-xs">Solicitud en revisión</span>`
+                : `<button type="button" data-join-prog="${esc(program.id)}" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full text-xs">${pricing.billing_type === 'one_time' || pricing.billing_type === 'subscription' ? 'Inscribirme y Registrar Pago →' : 'Solicitar Inscripción →'}</button>`
+            }
+                    </div>
                   </div>
                 </article>
               `;
-            })
-            .join('')}
+        })
+        .join('')}
         </div>
       `
-      }
+    }
     </section>
   `;
 
@@ -426,6 +561,8 @@ function renderAvailableTab(host) {
     }
     openJoinDialog(found);
   });
+
+  animateListEntrance('#dashViewHost .fc-portal-card');
 }
 
 function openRequestCertModal(program) {
@@ -471,36 +608,74 @@ async function openSignedCertificatePreview(certReq) {
 }
 
 function renderCertificatesTab(host) {
+  const missingFields = getMissingProfileFields(state.profile, [
+    'full_name',
+    'document_id',
+    'phone',
+    'city',
+    'profession'
+  ]);
+  const isProfileComplete = missingFields.length === 0;
   const eligiblePrograms = state.programs.filter((p) => {
     const acc = getAccessForProgram(p);
     return acc?.status === 'approved' && p.has_certificate && matchesPortalSearch(p);
   });
 
   host.innerHTML = `
-    <section class="bg-white rounded-3xl border border-obsidian/10 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <h2 class="font-display font-bold text-lg text-obsidian">Gestión y Descarga de Certificados Oficiales</h2>
-        <p class="text-xs text-obsidian/65 mt-0.5">
-          Puedes solicitar tu certificado durante el curso o <strong>hasta 1 semana (7 días) después de su fecha final</strong>, siempre que los datos de tu perfil estén completos.
-        </p>
+    <section class="fc-portal-card bg-white rounded-3xl border border-obsidian/10 p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-champagne text-obsidian flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+          </div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-display font-bold text-lg text-obsidian">Certificados Oficiales · Paso a Paso</h2>
+            ${infoTip('Para solicitar y descargar tu certificado oficial debes completar tu perfil al 100%, enviar la solicitud dentro de los 7 días posteriores al cierre y esperar la firma digital.')}
+          </div>
+        </div>
+        <button id="openChangeReqBtn" type="button" class="shadcn-btn shadcn-btn-outline rounded-full text-xs shrink-0 cursor-pointer">
+          Solicitar Cambio / Prórroga
+        </button>
       </div>
-      <button id="openChangeReqBtn" type="button" class="px-4 py-2.5 rounded-full border border-obsidian/20 hover:border-obsidian text-xs font-display font-bold shrink-0 cursor-pointer">
-        Solicitar Cambio o Prórroga
-      </button>
+
+      <!-- Paso a Paso Claro y Obligatorio -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="p-3.5 rounded-2xl border ${isProfileComplete ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}">
+          <span class="font-bold uppercase tracking-wider text-[10px] ${isProfileComplete ? 'text-emerald-800' : 'text-amber-800'}">
+            Paso 1 · ${isProfileComplete ? 'Perfil Completo ✓' : 'Perfil Incompleto ⚠'}
+          </span>
+          <strong class="block font-display text-sm text-obsidian mt-0.5">Datos Oficiales del Titular</strong>
+          <p class="text-[11px] text-obsidian/70 mt-0.5">
+            ${isProfileComplete
+      ? 'Nombre, documento, teléfono, ciudad y profesión listos.'
+      : `Faltan: ${missingFields.map((k) => PROFILE_FIELD_LABELS[k]).join(', ')}.`}
+          </p>
+          ${!isProfileComplete ? `<button type="button" id="certGoProfileBtn" class="mt-2 px-3 py-1 rounded-full bg-obsidian text-white font-bold text-[11px] cursor-pointer">Completar Mi Perfil →</button>` : ''}
+        </div>
+        <div class="p-3.5 rounded-2xl border border-obsidian/10 bg-alabaster/70">
+          <span class="font-bold uppercase tracking-wider text-[10px] text-vermilion">Paso 2 · Ventana 7 Días</span>
+          <strong class="block font-display text-sm text-obsidian mt-0.5">Solicitar Emisión</strong>
+          <p class="text-[11px] text-obsidian/70 mt-0.5">Envía tu solicitud durante el curso o hasta 7 días después de su cierre.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-obsidian/10 bg-alabaster/70">
+          <span class="font-bold uppercase tracking-wider text-[10px] text-obsidian/60">Paso 3 · Código Numérico</span>
+          <strong class="block font-display text-sm text-obsidian mt-0.5">Firma y Descarga PDF</strong>
+          <p class="text-[11px] text-obsidian/70 mt-0.5">Al aprobarse, descargas tu PDF con código numérico único verificable.</p>
+        </div>
+      </div>
     </section>
 
     <section class="space-y-4">
-      ${
-        eligiblePrograms.length === 0
-          ? `<div class="bg-white rounded-3xl border border-obsidian/10 p-8 text-center text-sm text-obsidian/65">Cuando tengas acceso aprobado en un curso o taller certificable, aparecerá aquí para gestionar tu certificado.</div>`
-          : eligiblePrograms
-              .map((program) => {
-                const certReq = getCertReqForProgram(program);
-                const win = getCertificateWindowState(program);
+      ${eligiblePrograms.length === 0
+      ? `<div class="bg-white rounded-3xl border border-obsidian/10 p-8 text-center text-sm text-obsidian/65">Cuando tengas acceso aprobado en un curso o taller certificable, aparecerá aquí para gestionar tu certificado.</div>`
+      : eligiblePrograms
+        .map((program) => {
+          const certReq = getCertReqForProgram(program);
+          const win = getCertificateWindowState(program);
 
-                let actionArea = '';
-                if (certReq?.status === 'approved_signed') {
-                  actionArea = `
+          let actionArea = '';
+          if (certReq?.status === 'approved_signed') {
+            actionArea = `
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold">
                         Firmado ✓ (${esc(certReq.certificate_code)})
@@ -510,84 +685,90 @@ function renderCertificatesTab(host) {
                       </button>
                     </div>
                   `;
-                } else if (certReq?.status === 'pending') {
-                  actionArea = `
+          } else if (certReq?.status === 'pending') {
+            actionArea = `
                     <span class="px-3.5 py-2 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
                       Solicitud enviada · Pendiente de firma del Administrador
                     </span>
                   `;
-                } else if (certReq?.status === 'rejected') {
-                  actionArea = `
+          } else if (certReq?.status === 'rejected') {
+            actionArea = `
                     <div class="space-y-2">
                       <p class="text-xs text-red-700 font-medium">Observación Admin: ${esc(certReq.admin_note || 'Revisa tus datos de perfil')}</p>
-                      ${
-                        win.canRequest
-                          ? `<button type="button" data-req-cert="${esc(program.id)}" class="px-4 py-2 rounded-full bg-obsidian text-alabaster font-bold text-xs cursor-pointer">Reenviar Solicitud →</button>`
-                          : ''
-                      }
+                      ${win.canRequest
+                ? `<button type="button" data-req-cert="${esc(program.id)}" class="px-4 py-2 rounded-full bg-obsidian text-alabaster font-bold text-xs cursor-pointer">Reenviar Solicitud →</button>`
+                : ''
+              }
                     </div>
                   `;
-                } else if (win.canRequest) {
-                  actionArea = `
+          } else if (win.canRequest) {
+            actionArea = `
                     <button type="button" data-req-cert="${esc(program.id)}" class="px-4 py-2.5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
                       Solicitar Certificado →
                     </button>
                   `;
-                } else {
-                  actionArea = `
+          } else {
+            actionArea = `
                     <span class="px-3.5 py-2 rounded-full bg-obsidian/10 text-obsidian/70 text-xs font-semibold">
                       Plazo de 7 días finalizado
                     </span>
                   `;
-                }
+          }
 
-                return `
-                  <article class="bg-white rounded-3xl border border-obsidian/10 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <span class="text-[11px] font-bold uppercase tracking-wider text-vermilion">${esc(program.client_name)} · ${esc(program.version_folder)}</span>
-                      <h3 class="font-display font-bold text-base sm:text-lg text-obsidian mt-0.5">${esc(program.title)}</h3>
-                      <p class="text-xs text-obsidian/60 mt-1">${esc(win.reason)}</p>
+          return `
+                  <article class="fc-portal-card bg-white rounded-3xl border border-obsidian/10 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                      <div class="w-10 h-10 rounded-2xl bg-alabaster border border-obsidian/10 flex items-center justify-center shrink-0 text-obsidian">
+                        🎓
+                      </div>
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="text-[11px] font-bold uppercase tracking-wider text-vermilion">${esc(program.client_name)} · ${esc(program.version_folder)}</span>
+                          ${infoTip(win.reason)}
+                        </div>
+                        <h3 class="font-display font-bold text-base text-obsidian mt-0.5">${esc(program.title)}</h3>
+                      </div>
                     </div>
                     <div class="shrink-0">${actionArea}</div>
                   </article>
                 `;
-              })
-              .join('')
-      }
+        })
+        .join('')
+    }
     </section>
 
-    ${
-      state.changeRequests.length > 0
-        ? `
+    ${state.changeRequests.length > 0
+      ? `
       <section class="bg-white rounded-3xl border border-obsidian/10 p-5 sm:p-6 space-y-3">
         <h3 class="font-display font-bold text-base text-obsidian">Mis Solicitudes de Cambio o Soporte</h3>
         <div class="space-y-2">
           ${state.changeRequests
-            .map(
-              (chg) => `
+        .map(
+          (chg) => `
             <div class="p-3.5 rounded-2xl bg-alabaster/70 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
                 <strong class="text-obsidian">${esc(chg.subject)}</strong>
                 <p class="text-obsidian/65 mt-0.5">${esc(chg.details)}</p>
                 ${chg.admin_note ? `<p class="text-emerald-800 font-semibold mt-1">Respuesta Admin: ${esc(chg.admin_note)}</p>` : ''}
               </div>
-              <span class="px-2.5 py-1 rounded-full font-bold ${
-                chg.status === 'approved'
-                  ? 'bg-emerald-100 text-emerald-900'
-                  : chg.status === 'rejected'
-                    ? 'bg-red-100 text-red-900'
-                    : 'bg-amber-100 text-amber-900'
-              }">${chg.status === 'approved' ? 'Resuelta' : chg.status === 'rejected' ? 'Rechazada' : 'En revisión'}</span>
+              <span class="px-2.5 py-1 rounded-full font-bold ${chg.status === 'approved'
+              ? 'bg-emerald-100 text-emerald-900'
+              : chg.status === 'rejected'
+                ? 'bg-red-100 text-red-900'
+                : 'bg-amber-100 text-amber-900'
+            }">${chg.status === 'approved' ? 'Resuelta' : chg.status === 'rejected' ? 'Rechazada' : 'En revisión'}</span>
             </div>
           `
-            )
-            .join('')}
+        )
+        .join('')}
         </div>
       </section>
     `
-        : ''
+      : ''
     }
   `;
+
+  document.getElementById('certGoProfileBtn')?.addEventListener('click', () => setDashTab('profile'));
 
   document.getElementById('openChangeReqBtn')?.addEventListener('click', () => {
     openModal(document.getElementById('changeReqDialog'));
@@ -606,6 +787,8 @@ function renderCertificatesTab(host) {
       if (cert) openSignedCertificatePreview(cert);
     });
   });
+
+  animateListEntrance('#dashViewHost .fc-portal-card');
 }
 
 function renderProfileTab(host) {
@@ -692,18 +875,176 @@ function renderProfileTab(host) {
       showToast(err.message || 'No se pudo actualizar el perfil.', 'error');
     }
   });
+}
 
-  document.getElementById('changePasswordCardForm')?.addEventListener('submit', async (e) => {
+async function renderAccountTab(host) {
+  const user = state.session?.user;
+  const identities = await getLinkedIdentities(user);
+  const meta = user?.user_metadata || {};
+  const hasProvider = (prov) =>
+    identities.some((id) => String(id.provider || '').toLowerCase().includes(prov)) ||
+    (user?.app_metadata?.providers || []).some((p) => String(p).toLowerCase().includes(prov));
+
+  const googleConnected = hasProvider('google');
+  const linkedinConnected = hasProvider('linkedin') || Boolean(meta.linkedin_url);
+  const facebookConnected = hasProvider('facebook') || Boolean(meta.facebook_url);
+
+  host.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- 1. Seguridad y Cambio de Contraseña -->
+      <section class="lg:col-span-5 fc-portal-card bg-white rounded-3xl border border-obsidian/10 p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-obsidian text-white flex items-center justify-center shrink-0">🔒</div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-vermilion">Seguridad de Cuenta</span>
+            <h2 class="font-display font-bold text-lg text-obsidian">Cambiar Contraseña</h2>
+          </div>
+        </div>
+        <p class="text-xs text-obsidian/65">Cuenta actual: <strong>${esc(user?.email || state.profile?.email || '')}</strong></p>
+
+        <form id="accountPasswordForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-obsidian/75 mb-1">Nueva contraseña (mín. 6 caracteres)</label>
+            <input name="password" type="password" minlength="6" required placeholder="••••••••" class="shadcn-input" />
+          </div>
+          <div>
+            <label class="block font-semibold text-obsidian/75 mb-1">Confirmar nueva contraseña</label>
+            <input name="confirm_password" type="password" minlength="6" required placeholder="••••••••" class="shadcn-input" />
+          </div>
+          <button type="submit" class="shadcn-btn shadcn-btn-primary rounded-full w-full text-xs">
+            Actualizar Contraseña →
+          </button>
+        </form>
+      </section>
+
+      <!-- 2. Conexiones de Identidad y Redes (Google, LinkedIn, Facebook) -->
+      <section class="lg:col-span-7 fc-portal-card bg-white rounded-3xl border border-obsidian/10 p-6 shadow-sm space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-champagne text-obsidian flex items-center justify-center shrink-0">🔗</div>
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-vermilion">Conexiones Asociadas</span>
+              <h2 class="font-display font-bold text-lg text-obsidian">Google, LinkedIn y Facebook</h2>
+            </div>
+          </div>
+          ${infoTip('Vincula tus cuentas para iniciar sesión en 1 clic o asocia tus perfiles profesionales de LinkedIn y Facebook.')}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <!-- Google -->
+          <div class="p-4 rounded-2xl border ${googleConnected ? 'border-emerald-300 bg-emerald-50/60' : 'border-obsidian/15 bg-alabaster/60'} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <strong class="font-display text-sm text-obsidian">Google</strong>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${googleConnected ? 'bg-emerald-600 text-white' : 'bg-obsidian/10 text-obsidian/65'}">${googleConnected ? 'Conectada ✓' : 'Disponible'}</span>
+              </div>
+              <p class="text-[11px] text-obsidian/65 mt-1">Acceso rápido con tu cuenta Google.</p>
+            </div>
+            <button type="button" data-link-provider="google" class="shadcn-btn ${googleConnected ? 'shadcn-btn-outline' : 'shadcn-btn-primary'} rounded-full text-[11px] w-full cursor-pointer">
+              ${googleConnected ? 'Re-vincular Google' : 'Conectar Google →'}
+            </button>
+          </div>
+
+          <!-- LinkedIn -->
+          <div class="p-4 rounded-2xl border ${linkedinConnected ? 'border-sky-300 bg-sky-50/60' : 'border-obsidian/15 bg-alabaster/60'} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <strong class="font-display text-sm text-obsidian">LinkedIn</strong>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${linkedinConnected ? 'bg-sky-700 text-white' : 'bg-obsidian/10 text-obsidian/65'}">${linkedinConnected ? 'Asociada ✓' : 'Disponible'}</span>
+              </div>
+              <p class="text-[11px] text-obsidian/65 mt-1">Perfil profesional y acceso OIDC.</p>
+            </div>
+            <button type="button" data-link-provider="linkedin_oidc" class="shadcn-btn ${linkedinConnected ? 'shadcn-btn-outline' : 'shadcn-btn-primary'} rounded-full text-[11px] w-full cursor-pointer">
+              ${linkedinConnected ? 'Vincular OAuth' : 'Conectar LinkedIn →'}
+            </button>
+          </div>
+
+          <!-- Facebook -->
+          <div class="p-4 rounded-2xl border ${facebookConnected ? 'border-blue-300 bg-blue-50/60' : 'border-obsidian/15 bg-alabaster/60'} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <strong class="font-display text-sm text-obsidian">Facebook</strong>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${facebookConnected ? 'bg-blue-600 text-white' : 'bg-obsidian/10 text-obsidian/65'}">${facebookConnected ? 'Asociada ✓' : 'Disponible'}</span>
+              </div>
+              <p class="text-[11px] text-obsidian/65 mt-1">Asocia tu cuenta o perfil de Facebook.</p>
+            </div>
+            <button type="button" data-link-provider="facebook" class="shadcn-btn ${facebookConnected ? 'shadcn-btn-outline' : 'shadcn-btn-primary'} rounded-full text-[11px] w-full cursor-pointer">
+              ${facebookConnected ? 'Vincular OAuth' : 'Conectar Facebook →'}
+            </button>
+          </div>
+        </div>
+
+        <!-- Asociación directa de enlaces LinkedIn / Facebook -->
+        <form id="socialLinksForm" class="pt-4 border-t border-obsidian/10 space-y-3 text-xs">
+          <strong class="block font-display text-xs uppercase tracking-wider text-obsidian/70">Enlaces Directos de Redes Asociadas</strong>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-obsidian/75 mb-1">Perfil LinkedIn (URL o usuario)</label>
+              <input name="linkedin_url" type="text" value="${esc(meta.linkedin_url || '')}" placeholder="https://linkedin.com/in/tu-perfil" class="shadcn-input" />
+            </div>
+            <div>
+              <label class="block font-semibold text-obsidian/75 mb-1">Perfil Facebook (URL o usuario)</label>
+              <input name="facebook_url" type="text" value="${esc(meta.facebook_url || '')}" placeholder="https://facebook.com/tu-usuario" class="shadcn-input" />
+            </div>
+          </div>
+          <button type="submit" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full text-xs cursor-pointer">
+            Guardar Conexiones Sociales →
+          </button>
+        </form>
+      </section>
+    </div>
+  `;
+
+  document.getElementById('accountPasswordForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
+    const p1 = String(fd.get('password') || '');
+    const p2 = String(fd.get('confirm_password') || '');
+    if (p1 !== p2) {
+      showToast('Las contraseñas no coinciden.', 'error');
+      return;
+    }
     try {
-      await updateUserPassword(String(fd.get('password')));
+      await updateUserPassword(p1);
       e.currentTarget.reset();
       showToast('Contraseña actualizada con éxito ✓', 'success');
     } catch (err) {
-      showToast(err.message || 'Error al cambiar contraseña.', 'error');
+      showToast(err.message || 'No se pudo actualizar la contraseña.', 'error');
     }
   });
+
+  host.querySelectorAll('[data-link-provider]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const provider = btn.dataset.linkProvider;
+      try {
+        showToast(`Conectando con ${provider}...`, 'info');
+        await linkSocialIdentity(provider);
+      } catch (err) {
+        showToast(
+          err.message || `Activa el proveedor ${provider} en Supabase Auth o guarda tu enlace abajo.`,
+          'error'
+        );
+      }
+    });
+  });
+
+  document.getElementById('socialLinksForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    try {
+      const updatedUser = await saveSocialConnections(user, {
+        linkedin_url: fd.get('linkedin_url'),
+        facebook_url: fd.get('facebook_url')
+      });
+      if (updatedUser && state.session) state.session.user = updatedUser;
+      showToast('Conexiones de LinkedIn y Facebook guardadas ✓', 'success');
+      renderAccountTab(host);
+    } catch (err) {
+      showToast(err.message || 'No se pudieron guardar las conexiones.', 'error');
+    }
+  });
+
+  animateListEntrance('#dashViewHost .fc-portal-card');
 }
 
 function renderDashboardTab() {
@@ -712,6 +1053,7 @@ function renderDashboardTab() {
   if (state.activeTab === 'available') renderAvailableTab(host);
   else if (state.activeTab === 'certificates') renderCertificatesTab(host);
   else if (state.activeTab === 'profile') renderProfileTab(host);
+  else if (state.activeTab === 'account') renderAccountTab(host);
   else renderMyProgramsTab(host);
   animateListEntrance('#dashViewHost');
 }
@@ -722,12 +1064,21 @@ async function renderAppView() {
   const seq = ++renderSeq;
   const params = new URLSearchParams(window.location.search);
   const isUpdatePasswordMode = params.get('mode') === 'update-password';
+  const paramCode = params.get('code');
+  if (paramCode) {
+    try {
+      sessionStorage.setItem('fc_pending_code', paramCode.trim());
+    } catch {
+      // ignore
+    }
+  }
 
   if (isUpdatePasswordMode) {
     document.getElementById('authSection').hidden = false;
     document.getElementById('dashboardSection').hidden = true;
     syncPortalMui({ loggedIn: false, isAdmin: false });
     switchAuthTab('update-password');
+    document.getElementById('portalBootLoader')?.remove();
     return;
   }
 
@@ -735,6 +1086,20 @@ async function renderAppView() {
     document.getElementById('authSection').hidden = false;
     document.getElementById('dashboardSection').hidden = true;
     syncPortalMui({ loggedIn: false, isAdmin: false });
+    const banner = document.getElementById('authProgramBanner');
+    const pendingCodeForBanner = paramCode || (() => { try { return sessionStorage.getItem('fc_pending_code'); } catch { return ''; } })();
+    if (banner && pendingCodeForBanner) {
+      const targetProg = await findProgramByAccessCode(pendingCodeForBanner);
+      if (targetProg) {
+        banner.hidden = false;
+        banner.innerHTML = `<span class="text-[10px] font-bold uppercase tracking-widest text-champagne-light block">Registro Directo (Código ${esc(targetProg.access_code)})</span><strong class="block text-sm">${esc(targetProg.title)}</strong>`;
+      }
+    } else if (banner) {
+      banner.hidden = true;
+    }
+    if (params.get('mode') === 'signup' || paramCode) {
+      switchAuthTab('signup');
+    }
     return;
   }
 
@@ -743,6 +1108,42 @@ async function renderAppView() {
 
   renderHeaderSummary();
   const requestedTab = params.get('tab');
+  let pendingCode = params.get('code');
+  if (!pendingCode) {
+    try {
+      pendingCode = sessionStorage.getItem('fc_pending_code') || '';
+    } catch {
+      pendingCode = '';
+    }
+  }
+  if (pendingCode) {
+    const byCode = await findProgramByAccessCode(pendingCode);
+    try {
+      sessionStorage.removeItem('fc_pending_code');
+    } catch {
+      // ignore
+    }
+    if (byCode && !getAccessForProgram(byCode)) {
+      await requestProgramAccess({
+        user: state.session.user,
+        profile: state.profile,
+        program: byCode,
+        note: `Registro directo vía código QR (${byCode.access_code})`
+      });
+      await createProgramOrder({
+        user: state.session.user,
+        program: byCode,
+        paymentMethod: byCode.pricing_config?.billing_type === 'free' ? 'free' : 'qr_registration'
+      });
+      await loadDashboardData();
+      setDashTab('my-programs');
+      document.getElementById('authSection').hidden = true;
+      document.getElementById('dashboardSection').hidden = false;
+      showToast(`¡Inscripción enviada a ${byCode.title} (Código ${byCode.access_code}) ✓`, 'success');
+      return;
+    }
+  }
+
   const requestedProgramSlug = params.get('program') || params.get('course');
   if (requestedProgramSlug) {
     const prog = state.programs.find(
@@ -753,10 +1154,11 @@ async function renderAppView() {
       document.getElementById('authSection').hidden = true;
       document.getElementById('dashboardSection').hidden = false;
       openJoinDialog(prog);
+      document.getElementById('portalBootLoader')?.remove();
       return;
     }
   }
-  if (requestedTab && ['my-programs', 'available', 'certificates', 'profile'].includes(requestedTab)) {
+  if (requestedTab && ['my-programs', 'available', 'certificates', 'profile', 'account'].includes(requestedTab)) {
     setDashTab(requestedTab);
   } else {
     setDashTab(state.activeTab);
@@ -764,9 +1166,24 @@ async function renderAppView() {
 
   document.getElementById('authSection').hidden = true;
   document.getElementById('dashboardSection').hidden = false;
+  document.getElementById('portalBootLoader')?.remove();
 }
 
 function bindStaticEvents() {
+  document.addEventListener('click', (e) => {
+    const infoBtn = e.target.closest('.fc-info-btn');
+    document.querySelectorAll('.fc-info-wrap[data-open="true"]').forEach((w) => {
+      if (!infoBtn || !w.contains(infoBtn)) w.removeAttribute('data-open');
+    });
+    if (infoBtn) {
+      const wrap = infoBtn.closest('.fc-info-wrap');
+      if (wrap) {
+        const isOpen = wrap.getAttribute('data-open') === 'true';
+        wrap.setAttribute('data-open', isOpen ? 'false' : 'true');
+      }
+    }
+  });
+
   document.querySelectorAll('[data-auth-tab]').forEach((btn) => {
     btn.addEventListener('click', () => switchAuthTab(btn.dataset.authTab));
   });
@@ -859,13 +1276,13 @@ function bindStaticEvents() {
   });
 
   document.getElementById('signOutBtn')?.addEventListener('click', async () => {
-    await signOutUser().catch(() => {});
+    await signOutUser().catch(() => { });
     state.session = null;
     state.profile = null;
     await renderAppView();
   });
 
-  // Solicitar Acceso a Curso/Taller
+  // Solicitar Acceso a Curso/Taller + Registrar Orden (Free o Pago/Suscripción)
   document.getElementById('joinProgramForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!state.selectedProgramForJoin) return;
@@ -876,8 +1293,13 @@ function bindStaticEvents() {
         program: state.selectedProgramForJoin,
         note: document.getElementById('joinNote').value
       });
+      await createProgramOrder({
+        user: state.session.user,
+        program: state.selectedProgramForJoin,
+        paymentMethod: state.selectedProgramForJoin.pricing_config?.billing_type === 'free' ? 'free' : 'portal_request'
+      });
       closeModal(document.getElementById('joinProgramDialog'));
-      showToast('Solicitud enviada a la Lista de Control del Administrador ✓', 'success');
+      showToast('Inscripción registrada en la Lista de Control del Administrador ✓', 'success');
       await loadDashboardData();
       setDashTab('my-programs');
     } catch (err) {
@@ -933,8 +1355,9 @@ function bindStaticEvents() {
   });
 
   document.getElementById('downloadPdfBtn')?.addEventListener('click', () => {
-    const title = state.activePreviewCert?.program_title || 'Certificado FeliCoach';
-    printCanvasAsPdf(document.getElementById('userCertCanvas'), title);
+    const code = state.activePreviewCert?.certificate_code || 'FELICOACH';
+    downloadCanvasAsPdf(document.getElementById('userCertCanvas'), code);
+    showToast(`Descargando Certificado-${code}.pdf ✓`, 'success');
   });
 }
 
@@ -945,29 +1368,38 @@ async function init() {
     renderDashboardTab();
   };
   window.__fcPortalSignOut = async () => {
-    await signOutUser().catch(() => {});
+    await signOutUser().catch(() => { });
     state.session = null;
     state.profile = null;
     await renderAppView();
   };
 
-  mountThreeHeroCanvas(document.getElementById('portalThreeBackdrop'), { subtle: true });
-  initAllLottieBadges();
-  bindStaticEvents();
-  state.session = await getCurrentSession().catch(() => null);
+  try {
+    mountThreeHeroCanvas(document.getElementById('portalThreeBackdrop'), { subtle: true });
+    initAllLottieBadges();
+    bindStaticEvents();
+    state.session = await getCurrentSession().catch(() => null);
 
-  onAuthChange(async (event, session) => {
-    state.session = session;
-    if (event === 'PASSWORD_RECOVERY') {
-      document.getElementById('authSection').hidden = false;
-      document.getElementById('dashboardSection').hidden = true;
-      switchAuthTab('update-password');
-      return;
-    }
+    onAuthChange(async (event, session) => {
+      if (event === 'INITIAL_SESSION') return;
+      state.session = session;
+      if (event === 'PASSWORD_RECOVERY') {
+        document.getElementById('authSection').hidden = false;
+        document.getElementById('dashboardSection').hidden = true;
+        switchAuthTab('update-password');
+        return;
+      }
+      await renderAppView();
+    });
+
     await renderAppView();
-  });
-
-  await renderAppView();
+  } catch (err) {
+    console.error('[FeliCoach Portal] Error inicializando:', err);
+    const authSec = document.getElementById('authSection');
+    if (authSec) authSec.hidden = false;
+  } finally {
+    document.getElementById('portalBootLoader')?.remove();
+  }
 }
 
 init();

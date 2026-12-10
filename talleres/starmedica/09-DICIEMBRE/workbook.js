@@ -3,6 +3,7 @@
 // Sincroniza automáticamente en localStorage + Supabase (workbook_submissions)
 // ============================================================================
 import { supabase } from '/js/portal/supabaseClient.js';
+import { jsPDF } from 'jspdf';
 
 export const WORKBOOK_STORAGE_KEY = 'starmedica_09dic_workbook_v1';
 const PROGRAM_SLUG = 'taller-starmedica-09-diciembre';
@@ -73,29 +74,32 @@ export async function hydrateWorkbookFromCloud(user, profile, onStatus) {
   return local;
 }
 
-function scheduleCloudSync(onStatus) {
+async function flushCloudSync(onStatus) {
   if (!activeUserId) return;
-  if (onStatus) onStatus('Guardando...');
-  clearTimeout(syncTimer);
-  syncTimer = setTimeout(async () => {
-    try {
-      const answers = loadWorkbookData();
-      const { error } = await supabase.from('workbook_submissions').upsert(
-        {
-          user_id: activeUserId,
-          program_slug: PROGRAM_SLUG,
-          answers,
-          updated_at: new Date().toISOString()
-        },
-        { onConflict: 'user_id,program_slug' }
-      );
-      if (onStatus) {
-        onStatus(error ? 'Guardado en este dispositivo' : 'Guardado en la nube ✓');
-      }
-    } catch {
-      if (onStatus) onStatus('Guardado en este dispositivo');
+  try {
+    const answers = loadWorkbookData();
+    const { error } = await supabase.from('workbook_submissions').upsert(
+      {
+        user_id: activeUserId,
+        program_slug: PROGRAM_SLUG,
+        answers,
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: 'user_id,program_slug' }
+    );
+    if (onStatus) {
+      onStatus(error ? 'Guardado automático local ✓' : 'Guardado en la nube ✓');
     }
-  }, 650);
+  } catch {
+    if (onStatus) onStatus('Guardado automático local ✓');
+  }
+}
+
+function scheduleCloudSync(onStatus) {
+  if (onStatus) onStatus(activeUserId ? 'Guardando...' : 'Guardado automático ✓');
+  if (!activeUserId) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => flushCloudSync(onStatus), 450);
 }
 
 export function saveWorkbookField(key, value, onStatus) {
@@ -592,11 +596,21 @@ export function renderWorkbook(container, showToast, onSyncStatus) {
 
   container.querySelectorAll('[data-wb]').forEach((el) => {
     el.addEventListener('input', () => saveWorkbookField(el.dataset.wb, el.value, onSyncStatus));
+    el.addEventListener('change', () => saveWorkbookField(el.dataset.wb, el.value, onSyncStatus));
+    el.addEventListener('blur', () => flushCloudSync(onSyncStatus));
   });
 
   container.querySelectorAll('[data-wb-check]').forEach((el) => {
-    el.addEventListener('change', () => saveWorkbookField(el.dataset.wbCheck, el.checked, onSyncStatus));
+    el.addEventListener('change', () => {
+      saveWorkbookField(el.dataset.wbCheck, el.checked, onSyncStatus);
+      flushCloudSync(onSyncStatus);
+    });
   });
+
+  if (typeof window !== 'undefined' && !window._fcWbUnloadBound) {
+    window._fcWbUnloadBound = true;
+    window.addEventListener('beforeunload', () => flushCloudSync());
+  }
 
   container.querySelectorAll('.copy-prompt-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -608,4 +622,249 @@ export function renderWorkbook(container, showToast, onSyncStatus) {
       }
     });
   });
+}
+
+function resolveFieldLabel(el) {
+  const id = el.id;
+  if (id) {
+    const explicit = document.querySelector(`label[for="${CSS.escape(id)}"]`);
+    if (explicit?.textContent) return explicit.textContent.trim();
+  }
+  const parentLabel = el.closest('label');
+  if (parentLabel?.textContent) return parentLabel.textContent.replace(/\s+/g, ' ').trim();
+  const fieldWrap = el.closest('.wb-field, .wb-box, .wb-grid-cell, div');
+  const nearbyLabel = fieldWrap?.querySelector('label, strong, h3, h4, .wb-label');
+  if (nearbyLabel && !nearbyLabel.contains(el) && nearbyLabel.textContent) {
+    return nearbyLabel.textContent.replace(/\s+/g, ' ').trim();
+  }
+  return el.getAttribute('placeholder') || el.dataset.wb || el.dataset.wbCheck || 'Respuesta';
+}
+
+export function downloadWorkbookPdf() {
+  // Sincronizar en tiempo real todos los campos visibles del DOM antes de generar el PDF
+  const data = loadWorkbookData();
+  document.querySelectorAll('[data-wb]').forEach((el) => {
+    data[el.dataset.wb] = el.value;
+  });
+  document.querySelectorAll('[data-wb-check]').forEach((el) => {
+    data[el.dataset.wbCheck] = el.checked;
+  });
+  writeLocalWorkbook(data);
+  flushCloudSync();
+
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 15;
+  const maxW = pageW - margin * 2;
+  let y = 0;
+
+  // Recolectar secciones y calcular progreso real del participante
+  const sections = Array.from(document.querySelectorAll('.wb-shell > section, .wb-shell > header, .wb-section'));
+  const processedEls = new Set();
+  const collectedSections = [];
+  let totalFields = 0;
+  let completedFields = 0;
+
+  if (sections.length > 0) {
+    sections.forEach((sec, idx) => {
+      if (sec.id === 'wb-papeletas') return;
+      const heading = sec.querySelector('h2, h1, h3')?.textContent?.replace(/\s+/g, ' ').trim() || `Bloque ${idx + 1}`;
+      const inputs = Array.from(sec.querySelectorAll('[data-wb], [data-wb-check]')).filter((el) => !processedEls.has(el));
+      if (!inputs.length) return;
+      const fields = inputs.map((el) => {
+        processedEls.add(el);
+        const label = resolveFieldLabel(el);
+        const isCheck = el.hasAttribute('data-wb-check');
+        const rawVal = isCheck ? el.checked : String(el.value || '').trim();
+        totalFields += 1;
+        if (isCheck ? el.checked : rawVal.length > 0) completedFields += 1;
+        return { label, isCheck, checked: isCheck ? el.checked : false, value: isCheck ? '' : rawVal };
+      });
+      collectedSections.push({ heading, fields });
+    });
+  } else {
+    const entries = Object.entries(data);
+    totalFields = entries.length;
+    completedFields = entries.filter(([, v]) => (typeof v === 'boolean' ? v : String(v || '').trim().length > 0)).length;
+    collectedSections.push({
+      heading: 'Respuestas del Workbook',
+      fields: entries.map(([k, v]) => ({
+        label: k.replace(/_/g, ' ').toUpperCase(),
+        isCheck: typeof v === 'boolean',
+        checked: Boolean(v),
+        value: typeof v === 'boolean' ? '' : String(v || '').trim()
+      }))
+    });
+  }
+
+  const pct = totalFields > 0 ? Math.round((completedFields / totalFields) * 100) : 0;
+
+  const drawCoverBanner = () => {
+    // Bloque superior editorial Obsidian + Champagne + Vermilion
+    doc.setFillColor(9, 9, 11);
+    doc.rect(0, 0, pageW, 44, 'F');
+    doc.setFillColor(230, 57, 38);
+    doc.rect(0, 44, pageW * 0.35, 2, 'F');
+    doc.setFillColor(197, 160, 89);
+    doc.rect(pageW * 0.35, 44, pageW * 0.65, 2, 'F');
+
+    doc.setTextColor(226, 199, 133);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.text('FELICOACH ACADEMY × STARMEDICA · 09-DICIEMBRE', margin, 12);
+
+    doc.setTextColor(250, 250, 250);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(17);
+    doc.text('Comunica. Conecta. Impacta.', margin, 22);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(212, 212, 216);
+    doc.text('Executive Communication Workbook · Portafolio Personal del Participante', margin, 30);
+
+    // Chip de progreso en cabecera derecha
+    doc.setFillColor(24, 24, 27);
+    doc.roundedRect(pageW - margin - 46, 11, 46, 22, 3, 3, 'F');
+    doc.setDrawColor(197, 160, 89);
+    doc.roundedRect(pageW - margin - 46, 11, 46, 22, 3, 3, 'S');
+    doc.setTextColor(226, 199, 133);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text(`${pct}%`, pageW - margin - 23, 21, { align: 'center' });
+    doc.setFontSize(7.5);
+    doc.setTextColor(250, 250, 250);
+    doc.text(`${completedFields}/${totalFields} completados`, pageW - margin - 23, 28, { align: 'center' });
+
+    // Tarjeta resumen de participante
+    y = 52;
+    doc.setFillColor(250, 250, 250);
+    doc.setDrawColor(228, 228, 231);
+    doc.roundedRect(margin, y, maxW, 20, 3, 3, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(9, 9, 11);
+    doc.text(String(data.nombre || 'Participante Starmedica'), margin + 4, y + 7);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.2);
+    doc.setTextColor(82, 82, 91);
+    const metaLine = [
+      data.cargo ? `Cargo: ${data.cargo}` : null,
+      data.cedula ? `ID: ${data.cedula}` : null,
+      data.sede ? `Sede: ${data.sede}` : null,
+      `Fecha: ${data.fecha || new Date().toLocaleDateString('es-CO')}`
+    ]
+      .filter(Boolean)
+      .join('   ·   ');
+    doc.text(metaLine, margin + 4, y + 14.5);
+    y += 27;
+  };
+
+  const drawContinuationHeader = () => {
+    doc.setFillColor(9, 9, 11);
+    doc.rect(0, 0, pageW, 16, 'F');
+    doc.setFillColor(197, 160, 89);
+    doc.rect(0, 16, pageW, 0.8, 'F');
+    doc.setTextColor(250, 250, 250);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text('FELICOACH × STARMEDICA · EXECUTIVE COMMUNICATION WORKBOOK', margin, 10.5);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(226, 199, 133);
+    doc.text(String(data.nombre || 'Participante'), pageW - margin, 10.5, { align: 'right' });
+    y = 24;
+  };
+
+  const ensureSpace = (needed = 16) => {
+    if (y + needed > pageH - 18) {
+      doc.addPage();
+      drawContinuationHeader();
+    }
+  };
+
+  drawCoverBanner();
+
+  collectedSections.forEach(({ heading, fields }) => {
+    ensureSpace(22);
+    // Encabezado de sección con barra lateral vermilion
+    doc.setFillColor(244, 244, 245);
+    doc.roundedRect(margin, y, maxW, 9, 2, 2, 'F');
+    doc.setFillColor(230, 57, 38);
+    doc.rect(margin, y, 2.2, 9, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(9, 9, 11);
+    const titleLine = doc.splitTextToSize(heading.toUpperCase(), maxW - 8)[0] || heading;
+    doc.text(titleLine, margin + 5, y + 6);
+    y += 12.5;
+
+    fields.forEach((f) => {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.2);
+      const labelLines = doc.splitTextToSize(f.label, maxW - 8);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      const displayText = f.isCheck
+        ? f.checked
+          ? '✓ Completado / Verificado'
+          : 'Pendiente por marcar'
+        : f.value || '— (Sin completar aún)';
+      const valLines = doc.splitTextToSize(displayText, maxW - 8);
+
+      const boxH = 5 + labelLines.length * 3.8 + valLines.length * 4.3 + 3.5;
+      ensureSpace(boxH + 3);
+
+      // Tarjeta limpia por respuesta
+      doc.setFillColor(f.value || f.checked ? 255 : 250, f.value || f.checked ? 255 : 250, f.value || f.checked ? 255 : 251);
+      doc.setDrawColor(228, 228, 231);
+      doc.roundedRect(margin, y, maxW, boxH, 2, 2, 'FD');
+
+      let innerY = y + 5;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.2);
+      doc.setTextColor(63, 63, 70);
+      labelLines.forEach((lLine) => {
+        doc.text(lLine, margin + 4, innerY);
+        innerY += 3.8;
+      });
+
+      innerY += 1;
+      doc.setFont('helvetica', f.value || f.checked ? 'normal' : 'italic');
+      doc.setFontSize(9);
+      if (f.isCheck && f.checked) {
+        doc.setTextColor(5, 150, 105);
+      } else if (f.value) {
+        doc.setTextColor(9, 9, 11);
+      } else {
+        doc.setTextColor(161, 161, 170);
+      }
+      valLines.forEach((vLine) => {
+        doc.text(vLine, margin + 4, innerY);
+        innerY += 4.3;
+      });
+
+      y += boxH + 3;
+    });
+
+    y += 3;
+  });
+
+  // Numeración editorial en todas las páginas
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(228, 228, 231);
+    doc.line(margin, pageH - 12, pageW - margin, pageH - 12);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(113, 113, 122);
+    doc.text('FeliCoach Academy × Starmedica · Documento Ejecutivo del Participante', margin, pageH - 7.5);
+    doc.text(`Página ${p} de ${totalPages}`, pageW - margin, pageH - 7.5, { align: 'right' });
+  }
+
+  const fileName = `Workbook-Starmedica-09-DICIEMBRE-${String(data.nombre || 'Participante').replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`;
+  doc.save(fileName);
+  return fileName;
 }

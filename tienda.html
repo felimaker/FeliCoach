@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FeliCoach Store · Libros Publicados y Herramientas Oficiales</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+
+<body class="bg-alabaster text-obsidian min-h-screen antialiased">
+  <header class="sticky top-0 z-30 bg-obsidian text-white border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="/" class="text-xs font-bold text-champagne-light hover:underline">← Inicio FeliCoach</a>
+        <span class="text-white/25">|</span>
+        <span class="font-display font-bold text-sm">FeliCoach Store</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/portal.html" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold">Mi
+          Portal</a>
+        <a href="/admin.html" class="px-3.5 py-1.5 rounded-full bg-vermilion text-white text-xs font-bold">Admin
+          Store</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <div id="fc-storefront-root"></div>
+  </main>
+
+  <script type="module">
+    import { mountStorefront } from '/js/shared/storefrontWidget.js';
+    mountStorefront('fc-storefront-root');
+  </script>
+</body>
+
+</html>

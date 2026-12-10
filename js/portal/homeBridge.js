@@ -14,6 +14,7 @@ import {
 } from './authService.js';
 import { fetchCourses, subscribeToContent } from './coursesService.js';
 import { getPortalUrl } from './config.js';
+import { openQrDialogForProgram, generateQrDataUrl, getProgramRegistrationUrl } from '../shared/qrHelper.js';
 import { animateSectionScrollReveals, pulseSuccess } from './motionEffects.js';
 import {
   mountThreeHeroCanvas,
@@ -65,11 +66,11 @@ async function initHomeCourses() {
       ? c.cover_url
       : `${assetPrefix}${c.cover_url}`;
     return `
-      <article data-motion-reveal class="bento-card bg-white rounded-[2rem] overflow-hidden border border-obsidian/10 flex flex-col justify-between shadow-sm">
+      <article data-motion-reveal class="bento-card bg-white rounded-[2rem] overflow-hidden border ${c.is_premium ? 'border-vermilion/40 ring-2 ring-champagne/40' : 'border-obsidian/10'} flex flex-col justify-between shadow-sm">
         <div>
           <div class="relative h-44 bg-charcoal overflow-hidden">
             <img src="${imgSrc}" alt="${c.title}" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-500" />
-            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-obsidian/85 backdrop-blur-md text-champagne font-display text-[10px] font-bold uppercase tracking-wider">
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full ${c.is_premium ? 'bg-vermilion text-white' : 'bg-obsidian/85 text-champagne'} backdrop-blur-md font-display text-[10px] font-bold uppercase tracking-wider">
               ${c.badge || 'Certificable'}
             </span>
           </div>
@@ -79,15 +80,46 @@ async function initHomeCourses() {
             <p class="text-xs sm:text-sm text-obsidian/70 mt-2 leading-relaxed">${c.subtitle}</p>
           </div>
         </div>
-        <div class="px-6 pb-6 pt-3 border-t border-obsidian/10 flex items-center justify-between gap-2">
-          <span class="text-xs text-obsidian/55 font-medium">${(c.syllabus || []).length} ${t.modules} · ${c.duration_hours}h</span>
-          <button type="button" data-home-course="${c.slug}" class="px-4 py-2 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
-            ${t.enterCourse}
-          </button>
+        <div class="px-6 pb-6 pt-3 border-t border-obsidian/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            ${
+              c.show_public_qr !== false && c.access_code
+                ? `<button type="button" data-home-qr="${c.slug}" title="Proyectar QR de registro (${c.access_code})" class="w-12 h-12 rounded-xl border border-obsidian/15 bg-white p-1 shrink-0 hover:border-obsidian transition-colors cursor-pointer flex items-center justify-center">
+                    <img data-home-qr-img="${c.slug}" alt="QR ${c.access_code}" class="w-full h-full object-contain" />
+                  </button>`
+                : ''
+            }
+            <div>
+              <span class="block text-xs text-obsidian/65 font-semibold">${c.modules_count || (c.syllabus || []).length} ${t.modules} · ${c.duration_hours}h</span>
+              ${c.show_public_qr !== false && c.access_code ? `<button type="button" data-home-qr="${c.slug}" class="text-[11px] font-bold text-vermilion hover:underline cursor-pointer">Proyectar QR (${c.access_code})</button>` : ''}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            ${c.premium_url ? `<a href="${c.premium_url}" class="px-3.5 py-2 rounded-full border border-obsidian/20 hover:border-obsidian text-obsidian font-display font-bold text-xs transition-colors">Ver Currículo →</a>` : ''}
+            <a href="/portal.html?code=${encodeURIComponent(c.access_code || '')}&program=${encodeURIComponent(c.slug)}&mode=signup" class="px-4 py-2 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
+              Registrarme (${c.access_code || 'Curso'}) →
+            </a>
+          </div>
         </div>
       </article>
     `;
   }).join('');
+
+  courses.forEach(async c => {
+    if (c.show_public_qr === false || !c.access_code) return;
+    const img = grid.querySelector(`[data-home-qr-img="${c.slug}"]`);
+    if (img) {
+      img.src = await generateQrDataUrl(getProgramRegistrationUrl(c)).catch(() => '');
+    }
+  });
+
+  grid.querySelectorAll('[data-home-qr]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const slug = btn.dataset.homeQr;
+      const found = courses.find(x => x.slug === slug);
+      if (found) openQrDialogForProgram(found);
+    });
+  });
 
   grid.querySelectorAll('[data-home-course]').forEach(btn => {
     btn.addEventListener('click', () => {

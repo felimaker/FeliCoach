@@ -36,17 +36,22 @@ export async function fetchCourses() {
       .order('sort_order', { ascending: true });
 
     if (!error && Array.isArray(data) && data.length > 0) {
-      return data.map(row => {
+      const merged = data.map(row => {
         const seed = DEFAULT_COURSES.find(c => c.slug === row.slug);
         return {
           ...seed,
           ...row,
           categoryLabel: seed?.categoryLabel || row.category,
-          syllabus: Array.isArray(row.syllabus) && row.syllabus.length
-            ? row.syllabus
-            : (seed?.syllabus || [])
+          syllabus: Array.isArray(row.syllabus) && row.syllabus.length ? row.syllabus : (seed?.syllabus || [])
         };
       });
+      DEFAULT_COURSES.forEach(seed => {
+        if (!merged.some(m => m.slug === seed.slug)) {
+          if (seed.is_premium) merged.unshift(seed);
+          else merged.push(seed);
+        }
+      });
+      return merged;
     }
   } catch {
     // Fallback limpio al catálogo semilla

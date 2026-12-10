@@ -42,9 +42,10 @@ const SIDEBAR_WIDTH = 260;
 
 const PORTAL_TABS = [
   { id: 'my-programs', label: 'Mis Cursos', fullLabel: 'Mis Cursos y Talleres', icon: BookOpen },
-  { id: 'available', label: 'Disponibles', fullLabel: 'Disponibles por Periodo', icon: Compass },
+  { id: 'available', label: 'Disponibles', fullLabel: 'Disponibles', icon: Compass },
   { id: 'certificates', label: 'Certificados', fullLabel: 'Certificados y Solicitudes', icon: Award },
-  { id: 'profile', label: 'Mi Perfil', fullLabel: 'Mi Perfil', icon: UserCheck }
+  { id: 'profile', label: 'Mi Perfil', fullLabel: 'Mi Perfil', icon: UserCheck },
+  { id: 'account', label: 'Seguridad', fullLabel: 'Cuenta, Seguridad y Conexiones', icon: ShieldCheck }
 ];
 
 function PortalMuiApp() {
@@ -125,14 +126,16 @@ function PortalMuiApp() {
             <Box sx={{ fontSize: '0.7rem', color: '#71717A' }}>Academy Portal</Box>
           </Box>
         </Box>
-        <IconButton
-          size="small"
-          onClick={() => (isDesktop ? setDesktopOpen(false) : setMobileOpen(false))}
-          aria-label="Ocultar menú lateral"
-          sx={{ border: '1px solid #E4E4E7', borderRadius: '8px' }}
-        >
-          {isDesktop ? <PanelLeftClose size={16} /> : <X size={16} />}
-        </IconButton>
+        {!isDesktop && (
+          <IconButton
+            size="small"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Cerrar menú lateral"
+            sx={{ border: '1px solid #E4E4E7', borderRadius: '8px' }}
+          >
+            <X size={16} />
+          </IconButton>
+        )}
       </Box>
 
       <Box sx={{ px: 2, pt: 2, pb: 1 }}>

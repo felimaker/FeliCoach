@@ -12,6 +12,23 @@ export function esc(value) {
     .replace(/'/g, '&#39;');
 }
 
+export function safeUrl(value, { allowRelative = true } = {}) {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  if (allowRelative && raw.startsWith('/') && !raw.startsWith('//')) {
+    return raw;
+  }
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
+    // invalid URL
+  }
+  return '';
+}
+
 export function bindDialogLightDismissFallback(dialog) {
   if (!dialog || dialog._fcLightDismissBound) return;
   dialog._fcLightDismissBound = true;

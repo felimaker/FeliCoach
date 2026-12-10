@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Starmedica · 09-DICIEMBRE — Comunica. Conecta. Impacta. | FeliCoach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <style>
     dialog:modal {
@@ -16,10 +19,11 @@
       backdrop-filter: blur(4px);
     }
     .portal-strip {
-      background: #0b192c;
-      color: #f8fafc;
+      background: #09090B;
+      color: #FAFAFA;
       font-size: 0.78rem;
-      padding: 8px 16px;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
     .portal-strip-inner {
       max-width: 980px;
@@ -31,7 +35,7 @@
       gap: 8px;
     }
     .portal-strip a {
-      color: #38bdf8;
+      color: #E2C785;
       text-decoration: none;
       font-weight: 700;
     }
@@ -44,8 +48,8 @@
       gap: 6px;
       padding: 2px 10px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
+      background: rgba(230, 57, 38, 0.22);
+      color: #FCA5A5;
       font-weight: 700;
       font-size: 0.72rem;
     }
@@ -118,41 +122,21 @@
         </div>
 
         <div class="controls">
-          <div class="segmented" id="section-switcher" role="tablist" aria-label="Sección principal">
-            <button class="seg-btn active" id="nav-flow" role="tab" aria-selected="true">Flow Diario</button>
-            <button class="seg-btn" id="nav-workbook" role="tab" aria-selected="false">Workbook</button>
-          </div>
-
-          <div class="segmented" id="day-switcher" role="tablist" aria-label="Seleccionar día">
-            <button class="seg-btn active" data-day="1" role="tab" aria-selected="true">Día 1</button>
-            <button class="seg-btn" data-day="2" role="tab" aria-selected="false">Día 2</button>
-          </div>
-
-          <div class="segmented" id="view-switcher" role="group" aria-label="Modo de vista">
-            <button class="seg-btn active" id="view-standard" title="Vista completa">Estándar</button>
-            <button class="seg-btn" id="view-presenter" title="Vista paso a paso">Presentador</button>
-          </div>
-
           <button class="btn btn-outline" id="rubric-btn" type="button" title="Rúbrica de evaluación 1–5">
             ★ Rúbrica
           </button>
 
-          <button class="btn btn-outline" id="toggle-edit-mode" type="button" aria-pressed="false">
-            <span class="icon">✎</span> Editar
-          </button>
-
-          <button class="btn btn-primary" id="print-workbook-btn" type="button" style="display: none;">
-            ⎙ Imprimir / PDF
+          <button class="btn btn-primary" id="print-workbook-btn" type="button">
+            ⎙ Descargar PDF del Workbook
           </button>
         </div>
       </div>
 
       <div class="subbar">
         <div class="subbar-inner">
-          <div class="day-meta" id="day-meta"></div>
+          <div class="day-meta" id="day-meta">Executive Communication Workbook · Tus respuestas se guardan automáticamente</div>
           <div class="subbar-actions">
-            <button class="btn btn-ghost btn-sm" id="copy-day-btn" type="button" title="Copiar guion del día">Copiar guion</button>
-            <button class="btn btn-ghost btn-sm" id="reset-all-btn" type="button" title="Restaurar textos originales">Restaurar</button>
+            <button class="btn btn-ghost btn-sm" id="reset-all-btn" type="button" title="Limpiar respuestas del Workbook">Limpiar</button>
           </div>
         </div>
         <nav class="jump-nav" id="jump-nav" aria-label="Navegación rápida por bloques"></nav>

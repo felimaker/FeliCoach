@@ -333,3 +333,28 @@ export function animateListEntrance(containerSelector) {
     { duration: 0.42, delay: motionStagger(0.05), ease: [0.22, 1, 0.36, 1] }
   );
 }
+
+export function animateSwitchToggle(thumbEl, trackEl, isOn) {
+  if (!thumbEl || prefersReducedMotion()) return;
+  motionAnimate(
+    thumbEl,
+    { x: isOn ? 16 : 0, scale: [1, 1.15, 1] },
+    { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+  );
+  if (trackEl) {
+    motionAnimate(
+      trackEl,
+      { backgroundColor: isOn ? '#059669' : 'rgba(9, 9, 11, 0.25)' },
+      { duration: 0.22 }
+    );
+  }
+}
+
+export function animateModalOpen(dialogEl) {
+  if (!dialogEl || prefersReducedMotion()) return;
+  motionAnimate(
+    dialogEl,
+    { opacity: [0, 1], scale: [0.94, 1], y: [10, 0] },
+    { duration: 0.26, ease: [0.22, 1, 0.36, 1] }
+  );
+}

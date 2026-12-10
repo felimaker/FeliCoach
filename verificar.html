@@ -39,7 +39,7 @@
 
   <script type="module">
     import { verifyCertificateByCode, buildCertificateRenderPayload } from '/js/shared/lmsService.js';
-    import { renderMultiDesignCertificate } from '/js/shared/certificateEngine.js';
+    import { renderMultiDesignCertificate, downloadCanvasAsPdf } from '/js/shared/certificateEngine.js';
     import { esc, formatDateShort } from '/js/shared/dialogUtils.js';
 
     const form = document.getElementById('verifyForm');
@@ -74,6 +74,11 @@
           <div class="rounded-2xl overflow-hidden border border-obsidian/10">
             <canvas id="verifyCanvas" class="w-full h-auto block"></canvas>
           </div>
+          <div class="flex justify-end">
+            <button id="verifyDownloadPdfBtn" type="button" class="shadcn-btn shadcn-btn-primary rounded-full text-xs">
+              Descargar Certificado PDF (.pdf)
+            </button>
+          </div>
         </div>
       `;
 
@@ -81,6 +86,9 @@
         ? cert.snapshot_data
         : await buildCertificateRenderPayload(cert);
       await renderMultiDesignCertificate(document.getElementById('verifyCanvas'), payload);
+      document.getElementById('verifyDownloadPdfBtn')?.addEventListener('click', () => {
+        downloadCanvasAsPdf(document.getElementById('verifyCanvas'), cert.certificate_code);
+      });
     }
 
     form.addEventListener('submit', (e) => {

@@ -6,6 +6,8 @@ export const DEFAULT_COURSES = [
   {
     id: 'c-arquitectura-eeuu',
     slug: 'arquitectura-empresarial-eeuu',
+    access_code: '2026',
+    show_public_qr: true,
     title: 'Arquitectura Empresarial y Escala en EE. UU.',
     subtitle: 'De dueño-operador saturado a director de una empresa formal, rentable y estructurada.',
     category: 'negocios',
@@ -24,28 +26,6 @@ export const DEFAULT_COURSES = [
       { id: 'm4', title: '4. Hoja de Ruta Estratégica a 90 Días', duration: '3h', summary: 'OKRs trimestrales y tablero de mando para dueños de negocio.' },
       { id: 'm5', title: '5. Ventas Consultivas y Retención', duration: '2.5h', summary: 'Conversaciones de cierre ético y seguimiento sistemático.' },
       { id: 'm6', title: '6. Gobierno y Escala Sostenible', duration: '2.5h', summary: 'Ritmo semanal de rendición de cuentas y autonomía del equipo.' }
-    ]
-  },
-  {
-    id: 'c-automatizaciones-ia',
-    slug: 'automatizaciones-ia-negocios',
-    title: 'Automatizaciones con IA para Dueños de Negocio',
-    subtitle: 'Implementa asistentes de IA, CRM automatizado y seguimiento 24/7 sin multiplicar nómina.',
-    category: 'ia',
-    categoryLabel: 'Inteligencia Artificial',
-    level: 'Práctico',
-    duration_hours: 14,
-    modules_count: 5,
-    badge: 'Certificable · 14h',
-    cover_url: '/images/gallery/Entrenamientos/felicoach_08.jpg',
-    description:
-      'Curso aplicado para conectar WhatsApp, CRM, correo y agentes de Inteligencia Artificial (Make, n8n, Zapier) entrenados con la información real de tu empresa.',
-    syllabus: [
-      { id: 'm1', title: '1. Mapeo de Procesos Automatizables', duration: '2.5h', summary: 'Cómo detectar tareas repetitivas de alto retorno en marketing, ventas y operación.' },
-      { id: 'm2', title: '2. Captura y Seguimiento Automático 24/7', duration: '3h', summary: 'Embudos sin fugas desde formularios y anuncios directo a tu CRM.' },
-      { id: 'm3', title: '3. Flujos Inteligentes en WhatsApp y Email', duration: '3h', summary: 'Confirmación de citas, recordatorios y reactivación de prospectos.' },
-      { id: 'm4', title: '4. Agentes de IA con Datos de tu Negocio', duration: '3h', summary: 'Entrenamiento de asistentes de atención y soporte interno.' },
-      { id: 'm5', title: '5. Tableros de Control y Gobernanza', duration: '2.5h', summary: 'Monitoreo de errores, seguridad de accesos y adopción del equipo.' }
     ]
   },
   {

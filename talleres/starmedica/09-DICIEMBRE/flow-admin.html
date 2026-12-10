@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flow Diario (Solo Admin Master) · Starmedica 09-DICIEMBRE | FeliCoach</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .portal-strip {
+      background: #09090B;
+      color: #FAFAFA;
+      font-size: 0.78rem;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .portal-strip-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .portal-strip a {
+      color: #E2C785;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(230, 57, 38, 0.22);
+      color: #FCA5A5;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+    .access-gate {
+      max-width: 540px;
+      margin: 64px auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(9, 9, 11, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-strip no-print">
+    <div class="portal-strip-inner">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <a href="/admin.html" id="back-portal-link">← Panel Admin Master</a>
+        <span style="opacity:0.35">|</span>
+        <span>Flow Diario Facilitador: <strong>Starmedica · 09-DICIEMBRE</strong></span>
+        <span class="role-pill" id="role-indicator">Verificando Admin...</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span id="cloud-sync-status" style="color:#94a3b8;font-size:0.74rem;"></span>
+        <a href="./index.html">Ver Workbook Participante →</a>
+        <a href="./presentacion.html">Slides (8) →</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="access-gate-wrap" hidden></div>
+
+  <div id="workshop-app" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-badge">Solo Admin Master · Starmedica · 09-DICIEMBRE</span>
+          <h1 id="workshop-heading">Flow Diario del Taller (Guion Facilitador)</h1>
+        </div>
+
+        <div class="controls">
+          <div class="segmented" id="section-switcher" role="tablist" aria-label="Sección principal">
+            <button class="seg-btn active" id="nav-flow" role="tab" aria-selected="true">Flow Diario</button>
+            <button class="seg-btn" id="nav-workbook" role="tab" aria-selected="false">Workbook</button>
+          </div>
+
+          <div class="segmented" id="day-switcher" role="tablist" aria-label="Seleccionar día">
+            <button class="seg-btn active" data-day="1" role="tab" aria-selected="true">Día 1</button>
+            <button class="seg-btn" data-day="2" role="tab" aria-selected="false">Día 2</button>
+          </div>
+
+          <div class="segmented" id="view-switcher" role="group" aria-label="Modo de vista">
+            <button class="seg-btn active" id="view-standard" title="Vista completa">Estándar</button>
+            <button class="seg-btn" id="view-presenter" title="Vista paso a paso">Presentador</button>
+          </div>
+
+          <button class="btn btn-outline" id="rubric-btn" type="button">★ Rúbrica</button>
+          <button class="btn btn-outline" id="toggle-edit-mode" type="button" aria-pressed="false">✎ Editar</button>
+          <button class="btn btn-primary" id="print-workbook-btn" type="button" style="display: none;">⎙ Descargar PDF</button>
+        </div>
+      </div>
+
+      <div class="subbar">
+        <div class="subbar-inner">
+          <div class="day-meta" id="day-meta"></div>
+          <div class="subbar-actions">
+            <button class="btn btn-ghost btn-sm" id="copy-day-btn" type="button">Copiar guion</button>
+            <button class="btn btn-ghost btn-sm" id="reset-all-btn" type="button">Restaurar</button>
+          </div>
+        </div>
+        <nav class="jump-nav" id="jump-nav" aria-label="Navegación rápida"></nav>
+      </div>
+    </header>
+
+    <main class="container" id="main-content"></main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="native-rubric" id="rubric-modal" closedby="any" aria-labelledby="rubric-title">
+    <div class="modal-head">
+      <div>
+        <span class="brand-badge">Guía de Evaluación en Sala</span>
+        <h1 id="rubric-title" style="margin:4px 0 0;font-size:1.25rem;">Rúbrica de Evaluación (1–5)</h1>
+      </div>
+      <form method="dialog"><button class="btn btn-ghost btn-sm" value="close" autofocus>✕</button></form>
+    </div>
+    <p class="modal-desc">Evalúa estos 4 criterios durante las rondas de exposición.</p>
+  </dialog>
+
+  <script type="module" src="./flowAdmin.js"></script>
+</body>
+</html>

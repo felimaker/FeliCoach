@@ -209,7 +209,9 @@ create table if not exists public.certificate_templates (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   name text not null,
-  design_key text not null default 'editorial' check (design_key in ('editorial', 'navy_gold', 'clinical_teal', 'swiss_minimal')),
+  design_key text not null default 'editorial',
+  layout_mode text not null default 'centered',
+  section_order text not null default 'standard',
   required_profile_fields jsonb not null default '["full_name","document_id","phone","city","profession"]'::jsonb,
   min_hours int not null default 4,
   grace_days int not null default 7,
@@ -253,6 +255,12 @@ create table if not exists public.programs (
   end_date timestamptz not null default (now() + interval '14 days'),
   cert_grace_days int not null default 7,
   ally_ids jsonb not null default '[]'::jsonb,
+  signer_ids jsonb not null default '[]'::jsonb,
+  certificate_config jsonb not null default '{}'::jsonb,
+  enrollment_start timestamptz,
+  enrollment_end timestamptz,
+  content_visible_until timestamptz,
+  pricing_config jsonb not null default '{"billing_type":"free","price_amount":0,"currency":"USD"}'::jsonb,
   template_id uuid references public.certificate_templates(id) on delete set null,
   status text not null default 'active' check (status in ('draft', 'active', 'completed', 'archived')),
   cover_url text default '/images/gallery/Entrenamientos/felicoach_02.jpg',
@@ -360,6 +368,7 @@ create table if not exists public.certificate_requests (
   hours int not null default 8,
   design_key text not null default 'editorial',
   snapshot_data jsonb not null default '{}'::jsonb,
+  pdf_url text default '',
   request_note text default '',
   admin_note text default '',
   mail_connection_id uuid references public.admin_connections(id) on delete set null,
@@ -441,6 +450,65 @@ create table if not exists public.audit_logs (
   metadata jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
+
+-- ----------------------------------------------------------------------------
+-- 10B. CUESTIONARIOS POR SESIÓN Y ÓRDENES DE PAGO / SUSCRIPCIONES
+-- ----------------------------------------------------------------------------
+create table if not exists public.quiz_submissions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  program_slug text not null,
+  session_id text not null,
+  answers jsonb not null default '[]'::jsonb,
+  score int not null default 0,
+  passed boolean not null default false,
+  submitted_at timestamptz not null default now(),
+  unique (user_id, program_slug, session_id)
+);
+
+create table if not exists public.program_orders (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  program_id uuid references public.programs(id) on delete set null,
+  program_slug text not null,
+  billing_type text not null default 'free' check (billing_type in ('free', 'one_time', 'subscription', 'corporate_code')),
+  amount numeric(10,2) not null default 0,
+  currency text not null default 'USD',
+  payment_method text default 'free',
+  status text not null default 'paid' check (status in ('pending', 'paid', 'active_subscription', 'cancelled', 'refunded')),
+  reference_code text default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.quiz_submissions enable row level security;
+alter table public.program_orders enable row level security;
+
+drop policy if exists "Usuario gestiona sus quizzes o admin revisa" on public.quiz_submissions;
+create policy "Usuario gestiona sus quizzes o admin revisa"
+  on public.quiz_submissions for all
+  to authenticated
+  using (auth.uid() = user_id or public.is_admin())
+  with check (auth.uid() = user_id or public.is_admin());
+
+drop policy if exists "Usuario ve sus ordenes o admin gestiona todas" on public.program_orders;
+create policy "Usuario ve sus ordenes o admin gestiona todas"
+  on public.program_orders for select
+  to authenticated
+  using (auth.uid() = user_id or public.is_admin());
+
+drop policy if exists "Usuario crea su orden o admin gestiona" on public.program_orders;
+create policy "Usuario crea su orden o admin gestiona"
+  on public.program_orders for insert
+  to authenticated
+  with check (auth.uid() = user_id or public.is_admin());
+
+drop policy if exists "Admin actualiza ordenes y suscripciones" on public.program_orders;
+create policy "Admin actualiza ordenes y suscripciones"
+  on public.program_orders for update
+  to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
 
 -- ----------------------------------------------------------------------------
 -- 11. STORAGE BUCKET PARA LOGOS DE ALIADOS Y FIRMAS DIGITALES
@@ -1042,6 +1110,196 @@ begin
 end;
 $$;
 grant execute on function public.subscribe_newsletter(text, text, text[]) to anon, authenticated;
+
+-- ============================================================================
+-- 14. TIENDA PÚBLICA TIPO SHOPIFY CONFIGURABLE DESDE ADMIN (store_products / store_orders / store_settings)
+-- ============================================================================
+create table if not exists public.store_products (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null,
+  subtitle text default '',
+  description text default '',
+  category text not null default 'libros',
+  badge text default '',
+  format_label text default 'Físico · Digital · Audiolibro',
+  price_amount numeric(12,2) not null default 0,
+  compare_at_price numeric(12,2),
+  currency text not null default 'USD',
+  stock integer not null default 100,
+  cover_url text default '',
+  checkout_url text default '',
+  external_url text default '',
+  is_active boolean not null default true,
+  is_featured boolean not null default false,
+  sort_order integer not null default 1,
+  variants jsonb not null default '[]'::jsonb,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.store_settings (
+  id text primary key default 'default',
+  store_name text not null default 'FeliCoach Store',
+  store_tagline text not null default 'Libros, herramientas y programas oficiales de Carlos Molano.',
+  currency text not null default 'USD',
+  whatsapp_number text default '12145368516',
+  shipping_note text default 'Envíos físicos a EE. UU. y Colombia · Acceso digital inmediato por correo.',
+  payment_instructions text default 'Pago seguro vía enlace de checkout, Stripe, Zelle o coordinación directa por WhatsApp.',
+  is_store_open boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.store_orders (
+  id uuid primary key default gen_random_uuid(),
+  order_code text unique not null,
+  customer_name text not null,
+  customer_email text not null,
+  customer_phone text default '',
+  customer_city text default '',
+  shipping_address text default '',
+  notes text default '',
+  items jsonb not null default '[]'::jsonb,
+  total_amount numeric(12,2) not null default 0,
+  currency text not null default 'USD',
+  payment_method text not null default 'checkout_link',
+  status text not null default 'pending' check (status in ('pending','paid','shipped','delivered','cancelled')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.store_products enable row level security;
+alter table public.store_settings enable row level security;
+alter table public.store_orders enable row level security;
+
+drop policy if exists "Public can read active store products" on public.store_products;
+create policy "Public can read active store products"
+  on public.store_products for select to anon, authenticated
+  using (is_active = true or public.is_admin());
+
+drop policy if exists "Admin manages store products" on public.store_products;
+create policy "Admin manages store products"
+  on public.store_products for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "Public can read store settings" on public.store_settings;
+create policy "Public can read store settings"
+  on public.store_settings for select to anon, authenticated
+  using (true);
+
+drop policy if exists "Admin manages store settings" on public.store_settings;
+create policy "Admin manages store settings"
+  on public.store_settings for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "Anyone can create store order" on public.store_orders;
+create policy "Anyone can create store order"
+  on public.store_orders for insert to anon, authenticated
+  with check (true);
+
+drop policy if exists "Admin manages store orders" on public.store_orders;
+create policy "Admin manages store orders"
+  on public.store_orders for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+grant select on public.store_products, public.store_settings to anon, authenticated;
+grant insert on public.store_orders to anon, authenticated;
+grant all on public.store_products, public.store_settings, public.store_orders to authenticated;
+
+-- ============================================================================
+-- 15. HARDENING DE SEGURIDAD (Anti-Escalación de Roles + Verificador sin PII)
+-- ============================================================================
+create or replace function public.guard_profile_role()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_is_allowlisted boolean;
+begin
+  -- Si la operación la ejecuta un Admin Master o un proceso interno sin auth.uid() (ej. handle_new_user)
+  if auth.uid() is null or public.is_admin() then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    select exists (
+      select 1 from public.admin_emails where lower(email) = lower(coalesce(new.email, ''))
+    ) into v_is_allowlisted;
+    if not v_is_allowlisted then
+      new.role := 'student';
+    end if;
+    return new;
+  end if;
+
+  if tg_op = 'UPDATE' then
+    if new.role is distinct from old.role then
+      new.role := old.role;
+    end if;
+    return new;
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_guard_profile_role on public.profiles;
+create trigger trg_guard_profile_role
+  before insert or update on public.profiles
+  for each row execute function public.guard_profile_role();
+
+-- Restringir SELECT de certificate_requests para evitar enumeración pública de PII
+drop policy if exists "Lectura de certificados propios, firmados o admin" on public.certificate_requests;
+create policy "Lectura de certificados propios o admin"
+  on public.certificate_requests for select
+  to authenticated
+  using (
+    auth.uid() = user_id
+    or public.is_admin()
+  );
+
+-- RPC pública segura para verificar un certificado por código exacto sin exponer documentos de identidad
+create or replace function public.verify_certificate_by_code(p_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.certificate_requests%rowtype;
+  v_snap jsonb;
+begin
+  select *
+  into v_row
+  from public.certificate_requests
+  where upper(certificate_code) = upper(trim(coalesce(p_code, '')))
+    and status = 'approved_signed'
+  limit 1;
+
+  if not found then
+    return null;
+  end if;
+
+  v_snap := coalesce(v_row.snapshot_data, '{}'::jsonb) - 'recipient_document';
+
+  return jsonb_build_object(
+    'certificate_code', v_row.certificate_code,
+    'recipient_name', v_row.recipient_name,
+    'recipient_city', v_row.recipient_city,
+    'recipient_profession', v_row.recipient_profession,
+    'recipient_company', v_row.recipient_company,
+    'program_title', v_row.program_title,
+    'hours', v_row.hours,
+    'design_key', v_row.design_key,
+    'status', v_row.status,
+    'signed_at', v_row.signed_at,
+    'snapshot_data', v_snap
+  );
+end;
+$$;
+grant execute on function public.verify_certificate_by_code(text) to anon, authenticated;
 
 -- Recargar caché de esquema PostgREST inmediatamente tras crear las tablas
 notify pgrst, 'reload schema';
