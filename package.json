@@ -3,10 +3,10 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "FeliCoach & FeliCoach Academy — Portal de Cursos Online, Auth con Supabase, Certificados y Marca Personal de Carlos Molano",
+  "description": "FeliCoach & FeliCoach Academy \u2014 Portal de Cursos Online, Auth con Supabase, Certificados y Marca Personal de Carlos Molano",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "node init && vite",
+    "build": "node init && vite build",
     "preview": "vite preview --port 8000"
   },
   "dependencies": {
