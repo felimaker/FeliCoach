@@ -4,9 +4,8 @@ RewriteEngine On
 # Bloquear acceso directo por HTTP a archivos ocultos (dotfiles) excepto .well-known (AutoSSL)
 RewriteRule ^(?!\.well-known/)(.*/)?\. - [F,L]
 
-# Servir el Linktree (/ig/index.html) cuando el host sea ig.felicoach.com
-RewriteCond %{HTTP_HOST} ^ig\.felicoach\.com$ [NC]
-RewriteRule ^$ ig/index.html [L]
+# Redirigir alias /ig o /instragram hacia /instagram/
+RewriteRule ^(ig|instragram)/?$ /instagram/ [R=301,L,NC]
 
 # Página 404 personalizada
 ErrorDocument 404 /404.html

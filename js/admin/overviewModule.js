@@ -121,7 +121,7 @@ export function renderOverviewModule(host, ctx) {
           <div class="flex flex-wrap gap-2 shrink-0">
             <button type="button" id="ovNewProgBtn" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full px-4 py-2.5 text-xs font-bold cursor-pointer">+ Nuevo Curso / Taller</button>
             <button type="button" data-ov-nav="documents" class="shadcn-btn bg-white/15 hover:bg-white/25 text-white border border-white/20 rounded-full px-4 py-2.5 text-xs font-bold cursor-pointer">+ Cuenta de Cobro</button>
-            <a href="/ig/index.html" target="_blank" rel="noopener" class="shadcn-btn bg-white/10 hover:bg-white/20 text-champagne-light border border-white/15 rounded-full px-4 py-2.5 text-xs font-bold">ig.felicoach.com ↗</a>
+            <a href="/instagram/index.html" target="_blank" rel="noopener" class="shadcn-btn bg-white/10 hover:bg-white/20 text-champagne-light border border-white/15 rounded-full px-4 py-2.5 text-xs font-bold">felicoach.com/instagram ↗</a>
           </div>
         </div>
       </section>
@@ -195,7 +195,7 @@ export function renderOverviewModule(host, ctx) {
       <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="shadcn-card p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-sm text-obsidian">Últimos Leads Capturados (ig.felicoach.com)</h3>
+            <h3 class="font-display font-bold text-sm text-obsidian">Últimos Leads Capturados (/instagram &amp; LPs)</h3>
             <button type="button" data-ov-nav="social" class="text-xs font-bold text-vermilion hover:underline cursor-pointer">Gestionar Leads →</button>
           </div>
           ${

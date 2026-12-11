@@ -1,5 +1,5 @@
 -- ============================================================================
--- FELICOACH · MÓDULO SOCIAL (ig.felicoach.com), LEADS SMTP Y TEMA GLOBAL (004)
+-- FELICOACH · MÓDULO SOCIAL (felicoach.com/instagram), LEADS SMTP Y TEMA GLOBAL (004)
 -- ============================================================================
 
 -- 1. CONFIGURACIÓN GLOBAL DEL SITIO Y TEMA ACTIVO (5 diseños profesionales)
@@ -24,7 +24,7 @@ create trigger trg_site_settings_updated_at
   before update on public.site_settings
   for each row execute function public.set_updated_at();
 
--- 2. PERFIL PÚBLICO SOCIAL (ig.felicoach.com)
+-- 2. PERFIL PÚBLICO SOCIAL (felicoach.com/instagram)
 create table if not exists public.social_profile (
   id text primary key default 'default',
   display_name text not null default 'Carlos Molano · FeliCoach',
@@ -32,7 +32,7 @@ create table if not exists public.social_profile (
   bio text not null default 'Mentor de Negocios, IA Aplicada & Liderazgo Transformacional. Dallas, TX · Cali, CO.',
   avatar_url text not null default '/images/site/carlos_molano.jpg',
   whatsapp_number text not null default '14695596166',
-  whatsapp_message text not null default 'Hola Carlos, vengo desde tu perfil de Instagram (ig.felicoach.com) y quiero más información.',
+  whatsapp_message text not null default 'Hola Carlos, vengo desde tu perfil de Instagram (felicoach.com/instagram) y quiero más información.',
   social_networks jsonb not null default '[
     {"id":"instagram","label":"Instagram","url":"https://instagram.com/felicoach"},
     {"id":"facebook","label":"Facebook","url":"https://facebook.com/felicoach"},
@@ -47,7 +47,7 @@ create trigger trg_social_profile_updated_at
   before update on public.social_profile
   for each row execute function public.set_updated_at();
 
--- 3. ENLACES TIPO LINKTREE (ig.felicoach.com)
+-- 3. ENLACES TIPO LINKTREE (felicoach.com/instagram)
 create table if not exists public.social_links (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
@@ -148,7 +148,7 @@ create policy "Solo admin elimina leads sociales"
   on public.social_leads for delete to authenticated
   using (public.is_admin());
 
--- RPC segura para registrar clics anónimos en enlaces de ig.felicoach.com
+-- RPC segura para registrar clics anónimos en enlaces de felicoach.com/instagram
 create or replace function public.increment_social_link_click(p_link_id uuid)
 returns void
 language plpgsql
@@ -234,7 +234,7 @@ values
     'Hablar por WhatsApp (+1 469-559-6166)',
     'Escríbenos directamente para resolver dudas, agendar diagnóstico o solicitar cotización.',
     'Directo',
-    'https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20desde%20ig.felicoach.com%20y%20quiero%20informaci%C3%B3n.',
+    'https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20desde%20felicoach.com%2Finstagram%20y%20quiero%20informaci%C3%B3n.',
     '/images/site/carlos_molano.jpg',
     false,
     5,

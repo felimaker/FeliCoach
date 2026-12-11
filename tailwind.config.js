@@ -10,7 +10,7 @@ export default {
     './tienda.html',
     './verificar.html',
     './404.html',
-    './ig/**/*.{html,js,jsx}',
+    './instagram/**/*.{html,js,jsx}',
     './lp/**/*.{html,js,jsx}',
     './talleres/**/*.{html,js,jsx}',
     './cursos/**/*.{html,js,jsx}',

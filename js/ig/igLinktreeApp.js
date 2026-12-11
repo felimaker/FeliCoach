@@ -1,5 +1,5 @@
 // ============================================================================
-// FeliCoach IG Hub (ig.felicoach.com) — Linktree Público Dinámico
+// FeliCoach Instagram Hub (felicoach.com/instagram) — Linktree Público Dinámico
 // Sincronizado con Admin -> Social (perfil, imágenes, títulos, orden y clics)
 // ============================================================================
 import { initGlobalTheme } from '/js/shared/themeEngine.js';
@@ -153,7 +153,7 @@ async function bootIgHub() {
             <span>·</span>
             <a href="/verificar.html" class="hover:text-vermilion">Verificar Certificado</a>
           </div>
-          <p>© ${new Date().getFullYear()} FeliCoach · Carlos Molano · ig.felicoach.com</p>
+          <p>© ${new Date().getFullYear()} FeliCoach · Carlos Molano · felicoach.com/instagram</p>
         </footer>
       </main>
     </div>
@@ -183,14 +183,14 @@ async function bootIgHub() {
     const qrData = await generateQrDataUrl(shareUrl);
     dialog.innerHTML = `
       <div class="flex items-center justify-between mb-3">
-        <strong class="font-display text-sm">Compartir ig.felicoach.com</strong>
+        <strong class="font-display text-sm">Compartir felicoach.com/instagram</strong>
         <form method="dialog"><button class="w-7 h-7 rounded-full bg-paper font-bold text-xs cursor-pointer">✕</button></form>
       </div>
-      <img src="${qrData}" alt="QR ig.felicoach.com" class="w-52 h-52 mx-auto rounded-2xl border border-obsidian/10 p-2 bg-white" />
+      <img src="${qrData}" alt="QR felicoach.com/instagram" class="w-52 h-52 mx-auto rounded-2xl border border-obsidian/10 p-2 bg-white" />
       <p class="text-xs text-obsidian/70 mt-3">Escanea o copia el enlace oficial de Instagram Bio.</p>
       <div class="mt-3 flex gap-2">
         <button type="button" id="igCopyShareUrl" class="shadcn-btn shadcn-btn-primary rounded-full text-xs flex-1 cursor-pointer">Copiar Enlace</button>
-        <a href="${qrData}" download="QR-ig-felicoach.png" class="shadcn-btn shadcn-btn-outline rounded-full text-xs flex-1">Descargar QR</a>
+        <a href="${qrData}" download="QR-felicoach-instagram.png" class="shadcn-btn shadcn-btn-outline rounded-full text-xs flex-1">Descargar QR</a>
       </div>
     `;
     dialog.querySelector('#igCopyShareUrl')?.addEventListener('click', async () => {

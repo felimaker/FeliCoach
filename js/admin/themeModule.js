@@ -23,7 +23,7 @@ export function renderThemeModule(host, ctx) {
           <h2 class="text-xl font-bold tracking-tight mt-0.5">Theme Corporativo FeliCoach</h2>
           <p class="text-xs text-muted-foreground mt-1">
             El diseño seleccionado se guarda en Supabase (<code>site_settings</code>) y transforma toda la interfaz pública y privada
-            (Home, En/Home, ig.felicoach.com, Landing Pages SEO, Portal, Classroom y Admin).
+            (Home, En/Home, /instagram, Landing Pages SEO, Portal, Classroom y Admin).
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -32,7 +32,7 @@ export function renderThemeModule(host, ctx) {
             <strong class="ml-1 text-foreground">${esc(activeMeta.name)}</strong>
           </div>
           <a href="/index.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">Ver Web ↗</a>
-          <a href="/ig/index.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">Ver IG Hub ↗</a>
+          <a href="/instagram/index.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">Ver Instagram Hub ↗</a>
         </div>
       </div>
 

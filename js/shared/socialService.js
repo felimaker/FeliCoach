@@ -1,5 +1,5 @@
 // ============================================================================
-// FeliCoach Social Service — Linktree (ig.felicoach.com), Leads & Gmail SMTP
+// FeliCoach Social Service — Linktree (felicoach.com/instagram), Leads & Gmail SMTP
 // Sincroniza con Supabase (social_profile, social_links, social_leads,
 // admin_connections) + respaldo localStorage.
 // ============================================================================
@@ -17,7 +17,7 @@ export const SEED_SOCIAL_PROFILE = {
   bio: 'Estructura empresarial, automatización con IA y liderazgo transformacional. Dallas–Fort Worth, TX · Cali, Colombia.',
   avatar_url: '/images/site/carlos_molano.jpg',
   whatsapp_number: '14695596166',
-  whatsapp_message: 'Hola Carlos, vengo desde ig.felicoach.com y quiero más información.',
+  whatsapp_message: 'Hola Carlos, vengo desde felicoach.com/instagram y quiero más información.',
   social_networks: [
     { id: 'instagram', label: 'Instagram', url: 'https://instagram.com/felicoach' },
     { id: 'facebook', label: 'Facebook', url: 'https://facebook.com/felicoach' },
@@ -85,7 +85,7 @@ export const SEED_SOCIAL_LINKS = [
     title: 'Hablar por WhatsApp (+1 469-559-6166)',
     subtitle: 'Atención directa con Carlos y equipo para dudas, diagnósticos o cotizaciones.',
     badge: 'WhatsApp',
-    url: 'https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20desde%20ig.felicoach.com%20y%20quiero%20informaci%C3%B3n.',
+    url: 'https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20desde%20felicoach.com%2Finstagram%20y%20quiero%20informaci%C3%B3n.',
     image_url: '/images/site/carlos_molano.jpg',
     is_featured: false,
     sort_order: 5,

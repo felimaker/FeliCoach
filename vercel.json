@@ -1,10 +1,7 @@
 {
-  "rewrites": [
-    {
-      "source": "/",
-      "has": [{ "type": "host", "value": "ig.felicoach.com" }],
-      "destination": "/ig/index.html"
-    }
+  "redirects": [
+    { "source": "/instragram", "destination": "/instagram/", "permanent": true },
+    { "source": "/ig", "destination": "/instagram/", "permanent": true }
   ],
   "headers": [
     {

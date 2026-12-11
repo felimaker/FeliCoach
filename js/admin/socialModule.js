@@ -1,5 +1,5 @@
 // ============================================================================
-// FeliCoach Admin · Módulo Social (Linktree ig.felicoach.com + SMTP Gmail + Leads)
+// FeliCoach Admin · Módulo Social (Linktree felicoach.com/instagram + SMTP Gmail + Leads)
 // ============================================================================
 import {
   SEED_SOCIAL_LINKS,
@@ -28,7 +28,7 @@ const URL_PRESETS = [
   { label: 'Landing Curso IA', url: '/lp/curso-ia.html' },
   { label: 'Landing Libros', url: '/lp/libros.html' },
   { label: 'Landing Entrenamiento', url: '/lp/entrenamientos.html' },
-  { label: 'WhatsApp Oficial', url: 'https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20desde%20ig.felicoach.com' }
+  { label: 'WhatsApp Oficial', url: 'https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20desde%20felicoach.com%2Finstagram' }
 ];
 
 const LEAD_STATUS_META = {
@@ -67,8 +67,8 @@ function renderMobilePreview(profile, links) {
   return `
     <div class="sticky top-6">
       <div class="flex items-center justify-between mb-2">
-        <span class="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Vista Previa Móvil · ig.felicoach.com</span>
-        <a href="/ig/index.html" target="_blank" rel="noopener" class="text-[11px] font-semibold text-vermilion hover:underline">Abrir Linktree ↗</a>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Vista Previa Móvil · /instagram</span>
+        <a href="/instagram/index.html" target="_blank" rel="noopener" class="text-[11px] font-semibold text-vermilion hover:underline">Abrir Linktree ↗</a>
       </div>
       <div class="mx-auto w-[300px] rounded-[34px] border-[6px] border-obsidian bg-obsidian p-2 shadow-2xl">
         <div class="rounded-[26px] bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white px-4 py-6 max-h-[560px] overflow-y-auto">
@@ -117,7 +117,7 @@ function renderMobilePreview(profile, links) {
                 </div>`
               : ''
           }
-          <p class="mt-4 text-center text-[10px] text-slate-400">${esc(profile.footer_text || 'ig.felicoach.com')}</p>
+          <p class="mt-4 text-center text-[10px] text-slate-400">${esc(profile.footer_text || 'felicoach.com/instagram')}</p>
         </div>
       </div>
     </div>
@@ -131,7 +131,7 @@ function renderLinkEditorCard(link, totalCount) {
       <div class="flex items-center justify-between">
         <div>
           <p class="text-[11px] font-bold uppercase tracking-widest text-vermilion">${isNew ? 'Nuevo Botón / Enlace' : 'Editando Enlace Linktree'}</p>
-          <h4 class="text-base font-bold text-foreground">${isNew ? 'Agregar tarjeta a ig.felicoach.com' : esc(link.title)}</h4>
+          <h4 class="text-base font-bold text-foreground">${isNew ? 'Agregar tarjeta a felicoach.com/instagram' : esc(link.title)}</h4>
         </div>
         <button type="button" id="btn-cancel-link-edit" class="shadcn-btn shadcn-btn-outline h-8 px-3 text-xs">Cancelar</button>
       </div>
@@ -215,7 +215,7 @@ function renderLinksTab(profile, links) {
         ${editingLink ? renderLinkEditorCard(editingLink, sorted.length) : ''}
 
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-muted-foreground">Botones en ig.felicoach.com (Orden de aparición)</h3>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-muted-foreground">Botones en felicoach.com/instagram (Orden de aparición)</h3>
           <button type="button" id="btn-new-social-link" class="shadcn-btn shadcn-btn-primary h-9 px-4 text-xs font-bold">+ Nuevo Enlace</button>
         </div>
 
@@ -266,7 +266,7 @@ function renderProfileTab(profile, links) {
     <div class="grid lg:grid-cols-[1fr_320px] gap-6 items-start">
       <form id="social-profile-form" class="shadcn-card p-6 space-y-5">
         <div>
-          <h3 class="text-base font-bold">Identidad Pública de ig.felicoach.com</h3>
+          <h3 class="text-base font-bold">Identidad Pública de felicoach.com/instagram</h3>
           <p class="text-xs text-muted-foreground mt-0.5">Personaliza el perfil, avatar, WhatsApp y redes sociales que ven tus seguidores desde Instagram.</p>
         </div>
 
@@ -503,11 +503,11 @@ export async function renderSocialModule(host, ctx) {
       <div class="shadcn-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <p class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Módulo Social & Embudo IG</p>
-          <h2 class="text-xl font-bold tracking-tight mt-0.5">ig.felicoach.com · Linktree, Landing Pages SEO & SMTP Gmail</h2>
+          <h2 class="text-xl font-bold tracking-tight mt-0.5">felicoach.com/instagram · Linktree, Landing Pages SEO & SMTP Gmail</h2>
           <p class="text-xs text-muted-foreground mt-1">Administra tus botones públicos para Instagram, imágenes, redes sociales, Gmail SMTP y leads capturados.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <a href="/ig/index.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3.5 text-xs font-semibold">Ver ig.felicoach.com ↗</a>
+          <a href="/instagram/index.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3.5 text-xs font-semibold">Ver /instagram ↗</a>
           <a href="/lp/pack-videos.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">LP Videos</a>
           <a href="/lp/curso-ia.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">LP IA</a>
           <a href="/lp/libros.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">LP Libros</a>
@@ -645,7 +645,7 @@ export async function renderSocialModule(host, ctx) {
 
   host.querySelectorAll('[data-delete-link]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      if (!confirm('¿Eliminar este enlace de ig.felicoach.com?')) return;
+      if (!confirm('¿Eliminar este enlace de felicoach.com/instagram?')) return;
       await deleteSocialLink(btn.dataset.deleteLink, ctx.profile);
       ctx.socialLinks = await fetchSocialLinks({ includeInactive: true });
       showToast('Enlace eliminado.', 'success');
