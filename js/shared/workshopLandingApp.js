@@ -2,12 +2,20 @@
 // FeliCoach Workshop / Course Public Landing Page (/taller.html?slug=...)
 // Controlada desde Admin: solo visible si está activo y show_public_qr !== false
 // ============================================================================
-import { fetchPrograms, isProgramInActivePeriod } from './lmsService.js';
+import {
+  DELIVERY_MODE_META,
+  fetchPrograms,
+  getProgramDeliveryMode,
+  isProgramInActivePeriod,
+  isSelectOrWorkshopProgram
+} from './lmsService.js';
 import { getProgramRegistrationUrl, generateQrDataUrl, openQrDialogForProgram } from './qrHelper.js';
 import { esc, formatDateShort } from './dialogUtils.js';
 import { animateListEntrance } from './disruptiveMotion.js';
+import { initGlobalTheme } from './themeEngine.js';
 
 async function bootWorkshopLanding() {
+  initGlobalTheme();
   const root = document.getElementById('workshopLandingRoot');
   if (!root) return;
 
@@ -60,14 +68,25 @@ async function bootWorkshopLanding() {
   const regUrl = getProgramRegistrationUrl(program);
   const qrDataUrl = await generateQrDataUrl(regUrl);
   const sessions = Array.isArray(program.syllabus) ? program.syllabus : [];
+  const trainingDays = Array.isArray(program.training_days) ? program.training_days : [];
+  const isWorkshop = isSelectOrWorkshopProgram(program);
+  const modeMeta = DELIVERY_MODE_META[getProgramDeliveryMode(program)];
+  const pr = program.pricing_config || {};
+  const priceText =
+    pr.billing_type === 'corporate_code'
+      ? 'Convenio Corporativo B2B'
+      : pr.billing_type === 'free' || Number(pr.price_amount || 0) === 0
+        ? 'Acceso Gratuito (Free)'
+        : `${pr.currency || 'USD'} $${Number(pr.price_amount || 0)}${pr.billing_type === 'subscription' ? ' / mes' : isWorkshop ? ' (Taller Completo)' : ''}`;
 
   root.innerHTML = `
     <div class="space-y-8">
-      <!-- Hero Principal + QR de Registro Directo -->
+      <!-- Hero Principal Unificado + QR de Registro Directo -->
       <section class="relative overflow-hidden rounded-3xl bg-obsidian text-white p-6 sm:p-10 shadow-2xl border border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div class="lg:col-span-7 space-y-4">
           <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
-            <span class="px-3 py-1 rounded-full bg-vermilion text-white">${program.kind === 'workshop' ? 'Taller Oficial' : 'Curso Oficial'}</span>
+            ${program.is_flagship ? '<span class="px-3 py-1 rounded-full bg-champagne text-obsidian font-extrabold">🏆 Programa Insignia</span>' : ''}
+            <span class="px-3 py-1 rounded-full bg-vermilion text-white">${esc(modeMeta.shortLabel)}</span>
             <span class="px-3 py-1 rounded-full bg-white/10 text-champagne-light">${esc(program.client_name)} · ${esc(program.version_folder)}</span>
             <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300">Inscripciones Abiertas ✓</span>
           </div>
@@ -78,14 +97,21 @@ async function bootWorkshopLanding() {
           <div class="flex flex-wrap gap-2.5 text-xs text-white/85 pt-1">
             <span class="px-3 py-1.5 rounded-xl bg-white/10">📅 ${formatDateShort(program.start_date)} — ${formatDateShort(program.end_date)}</span>
             <span class="px-3 py-1.5 rounded-xl bg-white/10">⏱ ${program.duration_hours} horas</span>
+            <span class="px-3 py-1.5 rounded-xl bg-white/10">💳 ${esc(priceText)}</span>
+            ${program.max_capacity ? `<span class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200">👥 Cupo selecto: ${program.max_capacity} personas</span>` : ''}
             <span class="px-3 py-1.5 rounded-xl bg-white/10">🔑 Código: <strong>${esc(program.access_code || '—')}</strong></span>
             ${program.has_certificate ? '<span class="px-3 py-1.5 rounded-xl bg-champagne/20 text-champagne-light">🎓 Certificado Oficial PDF</span>' : ''}
           </div>
 
           <div class="pt-3 flex flex-wrap gap-3">
             <a href="${esc(regUrl)}" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full px-6 py-3 text-xs sm:text-sm">
-              Registrarme al ${program.kind === 'workshop' ? 'Taller' : 'Curso'} →
+              Registrarme ${isWorkshop ? 'al Taller' : 'al Curso'} →
             </a>
+            ${
+              program.slug === 'ai-nextgen-2026'
+                ? `<a href="/cursos/ai-academy/ai-nextgen/index.html" class="shadcn-btn bg-white/15 hover:bg-white/25 text-white rounded-full px-5 py-3 text-xs">Ver Currículo Completo (120h) →</a>`
+                : ''
+            }
             <button type="button" id="landingProjectQrBtn" class="shadcn-btn bg-white/10 hover:bg-white/20 text-white rounded-full px-5 py-3 text-xs cursor-pointer">
               🖥 Proyectar QR en Pantalla
             </button>
@@ -109,20 +135,46 @@ async function bootWorkshopLanding() {
       </section>
 
       ${
-        sessions.length > 0
+        isWorkshop && trainingDays.length > 0
           ? `
         <section class="space-y-4">
           <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-vermilion">Entrenamiento Presencial &amp; Ejercicios en Vivo</span>
+            <h2 class="font-display font-bold text-2xl text-obsidian mt-0.5">Jornadas del Taller (${trainingDays.length} días · ${program.duration_hours} horas)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${trainingDays
+              .map(
+                (d, idx) => `
+              <article class="shadcn-card p-5 space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-vermilion">
+                  <span>Jornada ${idx + 1}</span>
+                  <span class="text-obsidian/55">${esc(d.hours || '8h')} · ${(d.exercises || []).length} ejercicios en plataforma</span>
+                </div>
+                <h3 class="font-display font-bold text-base text-obsidian">${esc(d.title)}</h3>
+                ${d.focus ? `<p class="text-xs text-obsidian/70">${esc(d.focus)}</p>` : ''}
+              </article>
+            `
+              )
+              .join('')}
+          </div>
+        </section>
+      `
+          : sessions.length > 0
+            ? `
+        <section class="space-y-4">
+          <div>
             <span class="text-xs font-bold uppercase tracking-widest text-vermilion">Estructura Académica</span>
-            <h2 class="font-display font-bold text-2xl text-obsidian mt-0.5">Contenido del Programa (${sessions.length} módulos)</h2>
+            <h2 class="font-display font-bold text-2xl text-obsidian mt-0.5">Contenido del Programa (${sessions.length} ${sessions.length > 10 ? 'semanas' : 'módulos'})</h2>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${sessions
+              .slice(0, 12)
               .map(
                 (s, idx) => `
               <article class="shadcn-card p-5 space-y-1.5">
                 <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-vermilion">
-                  <span>Unidad ${idx + 1}</span>
+                  <span>${s.month_label ? esc(s.month_label) : `Unidad ${idx + 1}`}</span>
                   <span class="text-obsidian/55">${esc(s.duration || '2h')}</span>
                 </div>
                 <h3 class="font-display font-bold text-base text-obsidian">${esc(s.title)}</h3>
@@ -134,7 +186,7 @@ async function bootWorkshopLanding() {
           </div>
         </section>
       `
-          : ''
+            : ''
       }
     </div>
   `;

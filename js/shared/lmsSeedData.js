@@ -134,7 +134,7 @@ export const SEED_SIGNERS = [
     full_name: 'Carlos Molano',
     role_title: 'Master Coach & Director General',
     institution: 'FeliCoach Executive Academy',
-    signature_url: '/images/signatures/carlos-molano-sign.svg',
+    signature_url: '/images/signatures/firma-carlos-molano.jpg',
     is_active: true,
     sort_order: 1
   }
@@ -259,11 +259,133 @@ export const SEED_TEMPLATES = [
   }
 ];
 
+export const LIDERAZGO_BASICO_TRAINING_DAYS = [
+  {
+    id: 'day_1',
+    day_number: 1,
+    title: 'Día 1 · Despertar, Consciencia y Responsabilidad Radical',
+    hours: '8h',
+    focus: 'Identificación de conversaciones limitantes, ruptura del rol de víctima y contrato personal de compromiso.',
+    exercises: [
+      { id: 'd1_e1', label: '¿Cuál es el resultado principal que vienes a transformar en estas 32 horas?', placeholder: 'Describe tu meta concreta personal, familiar o empresarial...' },
+      { id: 'd1_e2', label: 'Diagnóstico de excusas: ¿qué conversación repetitiva has usado para postergar tu siguiente nivel?', placeholder: 'Escribe con total honestidad el patrón que hoy decides soltar...' },
+      { id: 'd1_e3', label: 'Mi declaración de Responsabilidad Radical al cierre del Día 1:', placeholder: 'Desde hoy me hago 100% responsable de...' }
+    ]
+  },
+  {
+    id: 'day_2',
+    day_number: 2,
+    title: 'Día 2 · Inteligencia Emocional y Conversaciones Difíciles',
+    hours: '8h',
+    focus: 'Regulación emocional bajo presión, escucha generativa, gestión de quiebres y acuerdos claros.',
+    exercises: [
+      { id: 'd2_e1', label: 'Mapa de quiebre: ¿con qué persona o área necesitas tener una conversación pendiente y honesta?', placeholder: 'Persona / área y tema central del acuerdo...' },
+      { id: 'd2_e2', label: 'Diseño de conversación: Hecho observable + Impacto + Pedido concreto', placeholder: 'Redacta el guion de tu conversación sin juicios ni ataques...' },
+      { id: 'd2_e3', label: 'Aprendizaje emocional clave de las dinámicas del Día 2:', placeholder: '¿Qué descubriste sobre tu reacción ante la presión?' }
+    ]
+  },
+  {
+    id: 'day_3',
+    day_number: 3,
+    title: 'Día 3 · Visión, Enrollamiento y Trabajo en Equipo',
+    hours: '8h',
+    focus: 'Construcción de confianza activa, liderazgo de servicio, enrollamiento y resultados colectivos.',
+    exercises: [
+      { id: 'd3_e1', label: 'Declaración de Visión a 1 año (¿qué quieres ver materializado y con quiénes?):', placeholder: 'Describe tu visión con claridad medible...' },
+      { id: 'd3_e2', label: 'Feedback de alto impacto recibido o entregado hoy en equipo:', placeholder: 'Anota el insight más poderoso que te dejó tu equipo...' }
+    ]
+  },
+  {
+    id: 'day_4',
+    day_number: 4,
+    title: 'Día 4 · Integración y Plan de Acción 30-60-90 Días',
+    hours: '8h',
+    focus: 'Consolidación de hábitos, compromisos públicos medibles y cierre certificable del Nivel Básico.',
+    exercises: [
+      { id: 'd4_e1', label: '3 Compromisos innegociables para los próximos 30 días (con fecha y métrica):', placeholder: '1) ... 2) ... 3) ...' },
+      { id: 'd4_e2', label: 'Carta de cierre: ¿quién eres hoy al completar las 32 horas de Nivel Básico?', placeholder: 'Tu declaración final de liderazgo transformacional...' }
+    ]
+  }
+];
+
+export const AI_NEXTGEN_PRODUCTION_PLAN = {
+  hub: 'AI Content Hub',
+  levels: ['AI Start (Comprender)', 'AI Boost (Potenciar)', 'AI Master (Construir)'],
+  phases: [
+    { phase: 'Fase 1 (Meses 1–2)', detail: 'Grabar y publicar Mes 1 (AI Discovery) y Mes 2 (AI Learning) — primeros 40 videos para cohorte beta.' },
+    { phase: 'Fase 2 (Meses 3–4)', detail: 'Completar Mes 3 (AI Logic) y Mes 4 (AI Creator) — videos 41–80 + suscripciones activas.' },
+    { phase: 'Fase 3 (Meses 5–6)', detail: 'Completar Mes 5 (AI Innovator), Mes 6 (AI Builder) y Demo Day — videos 81–120 + Certificado 120h.' },
+    { phase: 'Fase 4 (Expansión)', detail: 'Escalar a 12 especializaciones: AI Business, AI Clinics, AI MedTech, AI Leadership y AI for Parents.' }
+  ]
+};
+
 export const SEED_PROGRAMS = [
+  {
+    id: 'prog-liderazgo-basico-32h',
+    slug: 'liderazgo-transformacional-basico-32h',
+    kind: 'workshop',
+    delivery_mode: 'select_workshop',
+    is_flagship: true,
+    max_capacity: 25,
+    client_name: 'FeliCoach · Cohorte Selecta',
+    client_slug: 'liderazgo-transformacional',
+    version_folder: 'NIVEL-BASICO',
+    content_path: '/classroom.html?slug=liderazgo-transformacional-basico-32h',
+    presentation_path: '',
+    access_code: '3201',
+    show_public_qr: true,
+    title: 'Taller de Liderazgo Transformacional · Nivel Básico (32h)',
+    subtitle: 'Entrenamiento presencial intensivo de 4 jornadas (32 horas) con ejercicios vivenciales diarios y certificación oficial.',
+    description:
+      'Taller insignia conducido por Carlos Molano. Registro individual para cupo selecto con pago por el taller completo de 32 horas, control dinámico de asistencia, ejercicios diarios en plataforma y certificación oficial.',
+    category: 'liderazgo',
+    duration_hours: 32,
+    is_public: true,
+    has_certificate: true,
+    start_date: '2026-12-15T08:00:00-05:00',
+    end_date: '2027-02-28T20:00:00-05:00',
+    enrollment_start: '2026-12-01T00:00:00-05:00',
+    enrollment_end: '2027-02-28T20:00:00-05:00',
+    content_visible_until: null,
+    pricing_config: {
+      billing_type: 'one_time',
+      price_amount: 450,
+      currency: 'USD',
+      billing_interval: 'once',
+      label: 'Taller Completo (32 Horas · Cupo Selecto)'
+    },
+    cert_grace_days: 15,
+    ally_ids: ['ally-felicoach'],
+    signer_ids: ['signer-carlos-molano'],
+    template_id: 'tpl-editorial-gold',
+    certificate_config: {
+      design_key: 'warm_terracotta',
+      layout_mode: 'double_seal',
+      section_order: 'standard',
+      header_kicker: 'CERTIFICADO DE LIDERAZGO TRANSFORMACIONAL',
+      academic_legend:
+        'Por haber completado las 32 horas presenciales y los ejercicios vivenciales del Taller de Liderazgo Transformacional — Nivel Básico.',
+      required_profile_fields: ['full_name', 'document_id', 'phone', 'city', 'profession'],
+      mail_connection_id: 'conn-smtp-principal',
+      auto_send_email: true
+    },
+    status: 'active',
+    cover_url: '/images/gallery/Entrenamientos/felicoach_01.jpg',
+    training_days: LIDERAZGO_BASICO_TRAINING_DAYS,
+    syllabus: [
+      { id: 's1', title: 'Jornada 1 · Despertar y Responsabilidad Radical', duration: '8h', release_during_enrollment: true, summary: 'Contrato personal, ruptura de paradigmas limitantes y toma de responsabilidad.' },
+      { id: 's2', title: 'Jornada 2 · Inteligencia Emocional y Quiebres', duration: '8h', release_during_enrollment: true, summary: 'Gestión emocional bajo presión, escucha profunda y conversaciones difíciles.' },
+      { id: 's3', title: 'Jornada 3 · Visión, Confianza y Equipos', duration: '8h', release_during_enrollment: true, summary: 'Dinámicas vivenciales de enrollamiento, feedback y liderazgo colectivo.' },
+      { id: 's4', title: 'Jornada 4 · Integración y Plan 30-60-90', duration: '8h', release_during_enrollment: true, summary: 'Declaración final de propósito, compromisos medibles y ceremonia de cierre.' }
+    ]
+  },
   {
     id: 'prog-starmedica-09dic',
     slug: 'taller-starmedica-09-diciembre',
     kind: 'workshop',
+    delivery_mode: 'select_corporate',
+    is_flagship: false,
+    max_capacity: 15,
     client_name: 'Starmedica',
     client_slug: 'starmedica',
     version_folder: '09-DICIEMBRE',
@@ -308,6 +430,29 @@ export const SEED_PROGRAMS = [
     },
     status: 'active',
     cover_url: '/images/gallery/Entrenamientos/felicoach_01.jpg',
+    training_days: [
+      {
+        id: 'day_1',
+        day_number: 1,
+        title: 'Día 1 · Diagnóstico, Foco–Prueba–Decisión e IA',
+        hours: '4h',
+        focus: 'Diagnóstico en escena y reestructuración ejecutiva de informe para Junta.',
+        exercises: [
+          { id: 'sm_d1_e1', label: 'Frase Foco en 15 segundos de tu informe ejecutivo:', placeholder: '¿Cuál es el titular estratégico que abre tu informe?' },
+          { id: 'sm_d1_e2', label: 'Decisión concreta que solicitas a Junta Directiva:', placeholder: '¿Qué aprobación o recurso necesitas exactamente?' }
+        ]
+      },
+      {
+        id: 'day_2',
+        day_number: 2,
+        title: 'Día 2 · Presencia Escénica y Blindaje ante Preguntas',
+        hours: '4h',
+        focus: 'Anclaje postural, pausas de 2 segundos y ronda evolucionada.',
+        exercises: [
+          { id: 'sm_d2_e1', label: 'Pregunta difícil anticipada del Cuerpo Médico y tu respuesta en 20s:', placeholder: 'Anticipa la objeción crítica y responde con evidencia...' }
+        ]
+      }
+    ],
     syllabus: [
       {
         id: 's1',
@@ -382,6 +527,9 @@ export const SEED_PROGRAMS = [
     id: 'prog-arquitectura-2026',
     slug: 'curso-arquitectura-empresarial-2026',
     kind: 'course',
+    delivery_mode: 'virtual_course',
+    is_flagship: false,
+    max_capacity: null,
     client_name: 'FeliCoach Executive',
     client_slug: 'felicoach-ejecutivo',
     version_folder: '2026-DICIEMBRE',
@@ -439,6 +587,9 @@ export const SEED_PROGRAMS = [
     id: 'prog-ai-nextgen-2026',
     slug: 'ai-nextgen-2026',
     kind: 'course',
+    delivery_mode: 'virtual_course',
+    is_flagship: true,
+    max_capacity: null,
     client_name: 'FeliCoach AI Academy',
     client_slug: 'ai-academy',
     version_folder: 'ai-nextgen',
@@ -483,6 +634,65 @@ export const SEED_PROGRAMS = [
     },
     status: 'draft',
     cover_url: '/images/gallery/Entrenamientos/felicoach_08.jpg',
+    production_plan: AI_NEXTGEN_PRODUCTION_PLAN,
     syllabus: buildAiNextGenSyllabus('2026-12-15T07:00:00-05:00')
+  },
+  {
+    id: 'prog-automatizaciones-ia-2026',
+    slug: 'curso-automatizaciones-ia-2026',
+    kind: 'course',
+    delivery_mode: 'virtual_course',
+    is_flagship: false,
+    max_capacity: null,
+    client_name: 'FeliCoach IA Lab',
+    client_slug: 'felicoach-ia',
+    version_folder: '2026-DICIEMBRE',
+    content_path: '/cursos/felicoach-ia/2026-DICIEMBRE/index.html',
+    presentation_path: '',
+    access_code: '2027',
+    show_public_qr: true,
+    title: 'Automatizaciones con IA para Dueños de Negocio',
+    subtitle: 'Track empresarial práctico: agentes, flujos n8n/Make, atención WhatsApp y productividad ejecutiva con IA.',
+    description:
+      'Curso virtual práctico de 14 horas diseñado para dueños de negocio y equipos que desean automatizar ventas, soporte y reportes con Inteligencia Artificial.',
+    category: 'ia',
+    duration_hours: 14,
+    is_public: true,
+    has_certificate: true,
+    start_date: '2026-12-01T00:00:00-05:00',
+    end_date: '2027-06-30T23:59:59-05:00',
+    enrollment_start: '2026-12-01T00:00:00-05:00',
+    enrollment_end: '2027-06-30T23:59:59-05:00',
+    content_visible_until: null,
+    pricing_config: {
+      billing_type: 'one_time',
+      price_amount: 197,
+      currency: 'USD',
+      billing_interval: 'once',
+      label: 'Curso Virtual · Pago Único 1-a-1'
+    },
+    cert_grace_days: 7,
+    ally_ids: ['ally-felicoach'],
+    signer_ids: ['signer-carlos-molano'],
+    template_id: 'tpl-navy-gold',
+    certificate_config: {
+      design_key: 'aurora_tech',
+      layout_mode: 'double_seal',
+      section_order: 'standard',
+      header_kicker: 'FELICOACH IA LAB · AUTOMATIZACIONES',
+      academic_legend:
+        'Por haber completado y aprobado el curso aplicado de Automatizaciones con Inteligencia Artificial para Dueños de Negocio.',
+      required_profile_fields: ['full_name', 'document_id', 'phone', 'city', 'profession'],
+      mail_connection_id: 'conn-smtp-principal',
+      auto_send_email: true
+    },
+    status: 'active',
+    cover_url: '/images/gallery/Entrenamientos/felicoach_02.jpg',
+    syllabus: [
+      { id: 'ia1', title: 'Módulo 1 · Auditoría de Procesos y Prompts Maestros', duration: '3.5h', release_during_enrollment: true, summary: 'Detecta cuellos de botella automatizables y diseña prompts empresariales.' },
+      { id: 'ia2', title: 'Módulo 2 · Asistentes con Datos del Negocio', duration: '3.5h', release_during_enrollment: true, summary: 'Entrena asistentes sobre tus catálogos, políticas y guiones de venta.' },
+      { id: 'ia3', title: 'Módulo 3 · Flujos Automatizados (Email, CRM y WhatsApp)', duration: '3.5h', release_during_enrollment: true, summary: 'Conecta formularios, webhooks y seguimiento automático de leads.' },
+      { id: 'ia4', title: 'Módulo 4 · Despliegue, Control de Calidad y ROI', duration: '3.5h', release_during_enrollment: true, summary: 'Métricas de ahorro semanal, seguridad y gobernanza de IA.' }
+    ]
   }
 ];

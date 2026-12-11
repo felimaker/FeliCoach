@@ -14,10 +14,12 @@ import { fetchPrograms } from '/js/shared/lmsService.js';
 import { esc } from '/js/shared/dialogUtils.js';
 import { animateListEntrance } from '/js/shared/disruptiveMotion.js';
 import { openQrDialogForProgram } from '/js/shared/qrHelper.js';
+import { initGlobalTheme } from '/js/shared/themeEngine.js';
 
 let activeMonthFilter = 0; // 0 = todos
 
 async function bootAiNextGen() {
+  initGlobalTheme();
   const root = document.getElementById('ai-academy-root');
   if (!root) return;
 

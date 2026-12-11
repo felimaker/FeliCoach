@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>try{var t=localStorage.getItem('fc_active_theme');if(t)document.documentElement.setAttribute('data-fc-theme',t);}catch(e){}</script>
   <title>FeliCoach Store · Libros Publicados y Herramientas Oficiales</title>
   <link rel="stylesheet" href="/src/styles/main.css" />
 </head>
@@ -30,7 +31,9 @@
   </main>
 
   <script type="module">
+    import { initGlobalTheme } from '/js/shared/themeEngine.js';
     import { mountStorefront } from '/js/shared/storefrontWidget.js';
+    initGlobalTheme();
     mountStorefront('fc-storefront-root');
   </script>
 </body>

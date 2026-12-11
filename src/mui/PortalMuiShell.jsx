@@ -36,7 +36,31 @@ import {
   ExternalLink,
   CheckCircle2
 } from 'lucide-react';
-import { feliCoachMuiTheme } from './FeliCoachMuiTheme.js';
+import { createFeliCoachMuiTheme } from './FeliCoachMuiTheme.js';
+import { getStoredThemeKey, getThemeMeta } from '/js/shared/themeEngine.js';
+import { MASTER_ADMIN_EMAILS } from '/js/portal/config.js';
+
+function readStoredPortalHint() {
+  try {
+    const raw = localStorage.getItem('felicoach_supabase_auth');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const session = parsed?.currentSession || parsed;
+    if (!session?.access_token || !session?.user) return null;
+    const u = session.user;
+    const email = String(u.email || '').trim();
+    const meta = u.user_metadata || {};
+    const appMeta = u.app_metadata || {};
+    const name = meta.full_name || meta.name || email.split('@')[0] || 'Participante';
+    const isAdmin =
+      MASTER_ADMIN_EMAILS.includes(email.toLowerCase()) ||
+      meta.role === 'admin' ||
+      appMeta.role === 'admin';
+    return { loggedIn: true, isAdmin, userName: name, userEmail: email };
+  } catch {
+    return null;
+  }
+}
 
 const SIDEBAR_WIDTH = 260;
 
@@ -49,17 +73,33 @@ const PORTAL_TABS = [
 ];
 
 function PortalMuiApp() {
-  const [uiState, setUiState] = useState({
-    loggedIn: false,
-    isAdmin: false,
-    activeTab: 'my-programs',
-    userName: 'Participante',
-    userEmail: '',
-    searchQuery: ''
+  const [uiState, setUiState] = useState(() => {
+    const cached = typeof window !== 'undefined' ? window.__fcPortalLastMuiState : null;
+    if (cached) return { activeTab: 'my-programs', searchQuery: '', ...cached };
+    const hint = readStoredPortalHint();
+    return {
+      loggedIn: Boolean(hint?.loggedIn),
+      isAdmin: Boolean(hint?.isAdmin),
+      activeTab: 'my-programs',
+      userName: hint?.userName || 'Participante',
+      userEmail: hint?.userEmail || '',
+      searchQuery: ''
+    };
   });
   const [desktopOpen, setDesktopOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [themeKey, setThemeKey] = useState(() => getStoredThemeKey());
   const isDesktop = useMediaQuery('(min-width:1024px)');
+  const activeTheme = React.useMemo(() => createFeliCoachMuiTheme(themeKey), [themeKey]);
+  const themeColors = React.useMemo(() => getThemeMeta(themeKey).colors, [themeKey]);
+
+  useEffect(() => {
+    const onTheme = (e) => {
+      if (e.detail?.key) setThemeKey(e.detail.key);
+    };
+    window.addEventListener('fc-theme-changed', onTheme);
+    return () => window.removeEventListener('fc-theme-changed', onTheme);
+  }, []);
 
   useEffect(() => {
     document.body.classList.toggle('fc-portal-sidebar-open', Boolean(uiState.loggedIn && isDesktop && desktopOpen));
@@ -107,8 +147,8 @@ function PortalMuiApp() {
               width: 36,
               height: 36,
               borderRadius: '10px',
-              bgcolor: '#09090B',
-              color: '#DFBA52',
+              bgcolor: themeColors.primary,
+              color: themeColors.goldLight,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -156,10 +196,10 @@ function PortalMuiApp() {
                   borderRadius: '10px',
                   mb: 0.5,
                   py: 1.1,
-                  bgcolor: selected ? '#09090B' : 'transparent',
+                  bgcolor: selected ? themeColors.primary : 'transparent',
                   color: selected ? '#FAFAFA' : '#3F3F46',
-                  '&.Mui-selected': { bgcolor: '#09090B', color: '#FAFAFA' },
-                  '&.Mui-selected:hover': { bgcolor: '#18181B' },
+                  '&.Mui-selected': { bgcolor: themeColors.primary, color: '#FAFAFA' },
+                  '&.Mui-selected:hover': { bgcolor: themeColors.charcoal },
                   '&:hover': { bgcolor: selected ? '#18181B' : '#F4F4F5' }
                 }}
               >
@@ -200,7 +240,7 @@ function PortalMuiApp() {
 
       <Box sx={{ mt: 'auto', p: 2, borderTop: '1px solid #E4E4E7', bgcolor: '#FAFAFA' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.5 }}>
-          <Avatar sx={{ width: 34, height: 34, bgcolor: '#09090B', color: '#DFBA52', fontSize: '0.78rem', fontWeight: 700 }}>
+          <Avatar sx={{ width: 34, height: 34, bgcolor: themeColors.primary, color: themeColors.goldLight, fontSize: '0.78rem', fontWeight: 700 }}>
             {initials}
           </Avatar>
           <Box sx={{ minWidth: 0 }}>
@@ -244,7 +284,7 @@ function PortalMuiApp() {
   const sidebarVisibleDesktop = uiState.loggedIn && isDesktop && desktopOpen;
 
   return (
-    <ThemeProvider theme={feliCoachMuiTheme}>
+    <ThemeProvider theme={activeTheme}>
       {uiState.loggedIn && isDesktop && (
         <Drawer
           variant="persistent"
@@ -324,7 +364,7 @@ function PortalMuiApp() {
 
             {!uiState.loggedIn && (
               <Box component="a" href="/" sx={{ display: 'flex', alignItems: 'center', gap: 1.25, textDecoration: 'none', color: 'inherit' }}>
-                <Box sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: '#09090B', color: '#DFBA52', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.82rem' }}>
+                <Box sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: themeColors.primary, color: themeColors.goldLight, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '0.82rem' }}>
                   FC
                 </Box>
                 <Box sx={{ fontFamily: '"Plus Jakarta Sans", sans-serif', fontWeight: 700, fontSize: '0.95rem' }}>
@@ -387,12 +427,21 @@ function PortalMuiApp() {
               </Button>
             )}
             {uiState.loggedIn && (
-              <Chip
-                avatar={<Avatar sx={{ bgcolor: '#09090B', color: '#DFBA52' }}>{initials}</Avatar>}
-                label={isDesktop ? uiState.userName || 'Participante' : initials}
-                variant="outlined"
-                sx={{ borderColor: '#E4E4E7', fontWeight: 600, fontSize: '0.76rem' }}
-              />
+              isDesktop ? (
+                <Chip
+                  avatar={<Avatar sx={{ bgcolor: themeColors.primary, color: themeColors.goldLight }}>{initials}</Avatar>}
+                  label={uiState.userName || 'Participante'}
+                  variant="outlined"
+                  sx={{ borderColor: '#E4E4E7', fontWeight: 600, fontSize: '0.76rem' }}
+                />
+              ) : (
+                <Avatar
+                  aria-label={uiState.userName || 'Participante'}
+                  sx={{ width: 32, height: 32, bgcolor: themeColors.primary, color: themeColors.goldLight, fontSize: '0.74rem', fontWeight: 700 }}
+                >
+                  {initials}
+                </Avatar>
+              )
             )}
           </Box>
         </Toolbar>
@@ -429,7 +478,7 @@ function PortalMuiApp() {
                     minWidth: 0,
                     px: 0.5,
                     '& .MuiBottomNavigationAction-label': { fontSize: '0.68rem', fontWeight: 600, mt: 0.4 },
-                    '&.Mui-selected': { color: '#E63926' }
+                    '&.Mui-selected': { color: themeColors.accent }
                   }}
                 />
               );

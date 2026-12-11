@@ -38,6 +38,22 @@ import {
   fetchStoreOrders,
   updateStoreOrderStatus
 } from '/js/shared/storeService.js';
+import { fetchBillingDocuments } from '/js/shared/billingDocsService.js';
+import { renderDocumentsModule } from './documentsModule.js';
+import { initGlobalTheme, fetchSiteTheme } from '/js/shared/themeEngine.js';
+import {
+  fetchSocialLeads,
+  fetchSocialLinks,
+  fetchSocialProfile
+} from '/js/shared/socialService.js';
+import { renderSocialModule } from './socialModule.js';
+import { renderThemeModule } from './themeModule.js';
+import { renderOverviewModule } from './overviewModule.js';
+import {
+  openCourseDetailWorkspace,
+  renderProgramsWorkspaceModule,
+  resetCourseDetailWorkspace
+} from './programsModule.js';
 import {
   fetchPrograms,
   saveProgram,
@@ -70,7 +86,8 @@ import {
   uploadAcademyAsset,
   fetchProgramOrders,
   updateOrderStatus,
-  generateProgramFromJson
+  generateProgramFromJson,
+  fetchWorkshopParticipantLogs
 } from '/js/shared/lmsService.js';
 import {
   renderMultiDesignCertificate,
@@ -100,7 +117,7 @@ import {
 const state = {
   session: null,
   profile: null,
-  activeModule: 'programs',
+  activeModule: 'overview',
   searchQuery: '',
   programs: [],
   accessRequests: [],
@@ -113,6 +130,14 @@ const state = {
   users: [],
   auditLogs: [],
   orders: [],
+  billingDocuments: [],
+  workshopLogs: [],
+  socialProfile: null,
+  socialLinks: [],
+  socialLeads: [],
+  siteTheme: null,
+  selectedCrmUserId: null,
+  billingStatusFilter: 'all',
   selectedAccessReq: null,
   selectedCertReq: null,
   activeStudioProgramId: null,
@@ -136,7 +161,13 @@ async function loadAllAdminData() {
     orders,
     storeProducts,
     storeSettings,
-    storeOrders
+    storeOrders,
+    billingDocuments,
+    socialProfile,
+    socialLinks,
+    socialLeads,
+    siteTheme,
+    workshopLogs
   ] = await Promise.all([
     fetchPrograms({ includeHidden: true }),
     fetchAccessRequests(),
@@ -151,7 +182,13 @@ async function loadAllAdminData() {
     fetchProgramOrders(),
     fetchStoreProducts({ includeInactive: true }),
     fetchStoreSettings(),
-    fetchStoreOrders()
+    fetchStoreOrders(),
+    fetchBillingDocuments(),
+    fetchSocialProfile().catch(() => null),
+    fetchSocialLinks({ includeInactive: true }).catch(() => []),
+    fetchSocialLeads().catch(() => []),
+    fetchSiteTheme().catch(() => null),
+    fetchWorkshopParticipantLogs().catch(() => [])
   ]);
 
   state.programs = programs;
@@ -168,7 +205,12 @@ async function loadAllAdminData() {
   state.storeProducts = storeProducts;
   state.storeSettings = storeSettings;
   state.storeOrders = storeOrders;
-  state.orders = orders;
+  state.billingDocuments = billingDocuments;
+  state.socialProfile = socialProfile;
+  state.socialLinks = socialLinks;
+  state.socialLeads = socialLeads;
+  state.siteTheme = siteTheme;
+  state.workshopLogs = workshopLogs;
 
   if (!state.activeStudioProgramId && programs.length > 0) {
     state.activeStudioProgramId = programs[0].id;
@@ -189,21 +231,19 @@ function matchesAdminSearch(...fields) {
 function syncAdminMui(overrides = {}) {
   const pendingAccess = state.accessRequests.filter((r) => r.status === 'pending').length;
   const pendingCerts = state.certRequests.filter((c) => c.status === 'pending').length;
-  window.dispatchEvent(
-    new CustomEvent('fc-admin-mui-sync', {
-      detail: {
-        loggedIn: Boolean(state.session?.user && isAdminUser(state.profile, state.session.user)),
-        identity: state.profile
-          ? `Master: ${state.profile.full_name || state.profile.email}`
-          : 'Sesión no iniciada',
-        activeModule: state.activeModule,
-        pendingAccess,
-        pendingCerts,
-        searchQuery: state.searchQuery,
-        ...overrides
-      }
-    })
-  );
+  const detail = {
+    loggedIn: Boolean(state.session?.user && isAdminUser(state.profile, state.session.user)),
+    identity: state.profile
+      ? `Master: ${state.profile.full_name || state.profile.email}`
+      : 'Sesión no iniciada',
+    activeModule: state.activeModule,
+    pendingAccess,
+    pendingCerts,
+    searchQuery: state.searchQuery,
+    ...overrides
+  };
+  window.__fcAdminLastMuiState = detail;
+  window.dispatchEvent(new CustomEvent('fc-admin-mui-sync', { detail }));
 }
 
 function renderKpisAndBadges() {
@@ -254,6 +294,7 @@ function renderKpisAndBadges() {
 
 function setModule(mod) {
   state.activeModule = mod;
+  if (mod === 'programs') resetCourseDetailWorkspace();
   syncAdminMui({ activeModule: mod });
   renderActiveModule();
 }
@@ -307,6 +348,9 @@ function openProgramModal(program = null) {
 
   if (program) {
     form.elements.id.value = program.id;
+    if (form.elements.delivery_mode) {
+      form.elements.delivery_mode.value = program.delivery_mode || (program.kind === 'course' ? 'virtual_course' : 'select_workshop');
+    }
     form.elements.kind.value = program.kind || 'workshop';
     form.elements.client_name.value = program.client_name || '';
     form.elements.version_folder.value = program.version_folder || '';
@@ -315,6 +359,9 @@ function openProgramModal(program = null) {
     form.elements.description.value = program.description || '';
     form.elements.content_path.value = program.content_path || '';
     form.elements.presentation_path.value = program.presentation_path || '';
+    if (form.elements.cover_url) form.elements.cover_url.value = program.cover_url || '';
+    if (form.elements.max_capacity) form.elements.max_capacity.value = program.max_capacity ?? '';
+    if (form.elements.is_flagship) form.elements.is_flagship.checked = Boolean(program.is_flagship);
     form.elements.start_date.value = toDateInputValue(program.start_date);
     form.elements.end_date.value = toDateInputValue(program.end_date);
     form.elements.duration_hours.value = program.duration_hours || 8;
@@ -322,7 +369,6 @@ function openProgramModal(program = null) {
     form.elements.is_public.checked = program.is_public !== false;
     form.elements.has_certificate.checked = program.has_certificate !== false;
     if (form.elements.show_public_qr) form.elements.show_public_qr.checked = program.show_public_qr !== false;
-    if (program.template_id) tplSelect.value = program.template_id;
   } else {
     const today = new Date();
     const nextWeek = new Date(Date.now() + 7 * 86400000);
@@ -330,9 +376,19 @@ function openProgramModal(program = null) {
     form.elements.end_date.value = toDateInputValue(nextWeek.toISOString());
   }
 
+  const modeSelect = document.getElementById('progDeliveryMode');
+  if (modeSelect) {
+    modeSelect.onchange = () => {
+      form.elements.kind.value = modeSelect.value === 'virtual_course' ? 'course' : 'workshop';
+    };
+  }
+
   presetSelect.onchange = () => {
     const found = AVAILABLE_CONTENT_FOLDERS.find((f) => f.slug === presetSelect.value);
     if (!found) return;
+    if (form.elements.delivery_mode && found.delivery_mode) {
+      form.elements.delivery_mode.value = found.delivery_mode;
+    }
     form.elements.kind.value = found.kind;
     form.elements.client_name.value = found.client_name;
     form.elements.version_folder.value = found.version_folder;
@@ -1448,54 +1504,133 @@ function renderConnectionsModule(host) {
 // MÓDULOS 6 Y 7: DIRECTORIO DE USUARIOS / ROLES Y BITÁCORA DE AUDITORÍA
 // ============================================================================
 function renderUsersModule(host) {
-  const list = (state.users.length ? state.users : state.profile ? [state.profile] : [])
-    .filter((u) => matchesAdminSearch(u.full_name, u.email, u.city, u.profession, u.company, u.document_id));
+  const allUsers = state.users.length ? state.users : state.profile ? [state.profile] : [];
+  const list = allUsers.filter((u) =>
+    matchesAdminSearch(u.full_name, u.email, u.city, u.profession, u.company, u.document_id)
+  );
+  const crmUser = state.selectedCrmUserId ? allUsers.find((u) => u.id === state.selectedCrmUserId) : null;
+
+  const crmPanelHtml = crmUser
+    ? (() => {
+        const uAccess = state.accessRequests.filter((r) => r.user_id === crmUser.id || (r.invited_email && r.invited_email.toLowerCase() === String(crmUser.email).toLowerCase()));
+        const uCerts = state.certRequests.filter((c) => c.user_id === crmUser.id);
+        const uOrders = state.orders.filter((o) => o.user_id === crmUser.id);
+        const uLogs = state.workshopLogs.filter((l) => l.user_id === crmUser.id);
+        const uLeads = state.socialLeads.filter((l) => l.email?.toLowerCase() === String(crmUser.email).toLowerCase());
+        const cleanWa = String(crmUser.phone || '').replace(/\D/g, '');
+        return `
+          <section class="shadcn-card p-5 border-2 border-vermilion/40 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-obsidian/10 pb-3">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-widest text-vermilion">Ficha CRM 360° del Participante / Cliente</span>
+                <h2 class="font-display font-bold text-lg text-obsidian mt-0.5">${esc(crmUser.full_name || 'Sin nombre')}</h2>
+                <p class="text-xs text-obsidian/65">${esc(crmUser.email)} · ${esc(crmUser.phone || 'Sin teléfono')} · ${esc(crmUser.city || 'Sin ciudad')} ${crmUser.company ? `· ${esc(crmUser.company)}` : ''}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${cleanWa ? `<a href="https://wa.me/${cleanWa}" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline rounded-full text-xs text-emerald-700 border-emerald-300">WhatsApp ↗</a>` : ''}
+                <button type="button" id="btnCloseCrmUser" class="shadcn-btn shadcn-btn-outline rounded-full text-xs cursor-pointer">Cerrar Ficha</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="p-3 rounded-2xl bg-alabaster"><span class="text-obsidian/55 block">Cursos / Talleres</span><strong class="text-lg">${uAccess.length}</strong></div>
+              <div class="p-3 rounded-2xl bg-alabaster"><span class="text-obsidian/55 block">Ejercicios Taller</span><strong class="text-lg">${uLogs.reduce((a, b) => a + Number(b.exercises_completed_count || 0), 0)}</strong></div>
+              <div class="p-3 rounded-2xl bg-alabaster"><span class="text-obsidian/55 block">Órdenes / Pagos</span><strong class="text-lg">${uOrders.length}</strong></div>
+              <div class="p-3 rounded-2xl bg-alabaster"><span class="text-obsidian/55 block">Certificados</span><strong class="text-lg">${uCerts.length}</strong></div>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4 text-xs">
+              <div class="space-y-1.5">
+                <strong class="block text-obsidian">Programas Inscritos</strong>
+                ${
+                  uAccess.length === 0
+                    ? '<p class="text-obsidian/55">Sin programas aún.</p>'
+                    : uAccess
+                        .map((r) => {
+                          const p = r.programs || state.programs.find((x) => x.id === r.program_id) || {};
+                          return `<div class="p-2.5 rounded-xl bg-alabaster flex justify-between gap-2"><span>${esc(p.title || r.program_slug)}</span><strong class="text-vermilion">${esc(r.status)}</strong></div>`;
+                        })
+                        .join('')
+                }
+              </div>
+              <div class="space-y-1.5">
+                <strong class="block text-obsidian">Leads &amp; Certificados</strong>
+                ${uCerts.map((c) => `<div class="p-2.5 rounded-xl bg-emerald-50 flex justify-between"><span>🎓 ${esc(c.program_title)}</span><strong>${esc(c.certificate_code || c.status)}</strong></div>`).join('')}
+                ${uLeads.map((l) => `<div class="p-2.5 rounded-xl bg-sky-50 flex justify-between"><span>📩 Lead: ${esc(l.interest)}</span><strong>${esc(l.status)}</strong></div>`).join('')}
+                ${uCerts.length === 0 && uLeads.length === 0 ? '<p class="text-obsidian/55">Sin certificados ni leads previos.</p>' : ''}
+              </div>
+            </div>
+          </section>
+        `;
+      })()
+    : '';
+
   host.innerHTML = `
-    <section class="bg-white rounded-3xl border border-obsidian/10 p-5 sm:p-6 shadow-sm">
-      <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Módulo 6 · Gobernanza de Cuentas</span>
-      <h1 class="font-display font-bold text-xl text-obsidian mt-0.5">Directorio de Usuarios y Roles</h1>
-      <p class="text-xs text-obsidian/65 mt-0.5">Consulta los datos registrados de cada participante y asigna permisos de Administrador Master.</p>
+    <section class="shadcn-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Módulo CRM · Gobernanza 360°</span>
+        <h1 class="font-display font-bold text-xl text-obsidian mt-0.5">Directorio CRM de Usuarios y Roles (${list.length})</h1>
+        <p class="text-xs text-obsidian/65 mt-0.5">Consulta el historial completo de cada participante (talleres, ejercicios, pagos, certificados) y asigna permisos Master.</p>
+      </div>
     </section>
 
-    <section class="bg-white rounded-3xl border border-obsidian/10 p-4 sm:p-6 shadow-sm">
+    ${crmPanelHtml}
+
+    <section class="shadcn-card p-4 sm:p-6">
       <div tabindex="0" role="region" aria-label="Directorio de usuarios" class="fc-table-region">
         <table class="fc-table">
           <thead class="bg-alabaster">
             <tr>
               <th>Nombre y Correo</th>
-              <th>Teléfono / Ciudad</th>
-              <th>Profesión / Empresa</th>
+              <th>Contacto</th>
+              <th>Actividad CRM</th>
               <th>Rol</th>
+              <th>Ficha 360°</th>
             </tr>
           </thead>
           <tbody>
             ${list
-              .map(
-                (u) => `
-              <tr>
-                <td data-label="Usuario">
-                  <div>
-                    <strong class="block">${esc(u.full_name || 'Sin nombre')}</strong>
-                    <span class="text-xs text-obsidian/60">${esc(u.email)} ${u.document_id ? `· ID: ${esc(u.document_id)}` : ''}</span>
-                  </div>
-                </td>
-                <td data-label="Contacto"><span class="text-xs">${esc(u.phone || '—')} · ${esc(u.city || '—')}</span></td>
-                <td data-label="Profesión"><span class="text-xs">${esc(u.profession || '—')} ${u.company ? `(${esc(u.company)})` : ''}</span></td>
-                <td data-label="Rol">
-                  <select data-role-user="${esc(u.id)}" class="px-2.5 py-1.5 rounded-xl border border-obsidian/15 bg-alabaster text-xs font-bold">
-                    <option value="student" ${u.role !== 'admin' ? 'selected' : ''}>Participante</option>
-                    <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin Master</option>
-                  </select>
-                </td>
-              </tr>
-            `
-              )
+              .map((u) => {
+                const enrolledCount = state.accessRequests.filter((r) => r.user_id === u.id && r.status === 'approved').length;
+                const certCount = state.certRequests.filter((c) => c.user_id === u.id && c.status === 'approved_signed').length;
+                return `
+                  <tr>
+                    <td data-label="Usuario">
+                      <div>
+                        <strong class="block">${esc(u.full_name || 'Sin nombre')}</strong>
+                        <span class="text-xs text-obsidian/60">${esc(u.email)} ${u.document_id ? `· ID: ${esc(u.document_id)}` : ''}</span>
+                      </div>
+                    </td>
+                    <td data-label="Contacto"><span class="text-xs">${esc(u.phone || '—')} · ${esc(u.city || '—')}</span></td>
+                    <td data-label="Actividad CRM"><span class="text-xs font-semibold">${enrolledCount} prog · ${certCount} cert</span></td>
+                    <td data-label="Rol">
+                      <select data-role-user="${esc(u.id)}" class="px-2.5 py-1.5 rounded-xl border border-obsidian/15 bg-alabaster text-xs font-bold">
+                        <option value="student" ${u.role !== 'admin' ? 'selected' : ''}>Participante</option>
+                        <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin Master</option>
+                      </select>
+                    </td>
+                    <td data-label="Ficha">
+                      <button type="button" data-open-crm-user="${esc(u.id)}" class="px-3 py-1.5 rounded-full bg-obsidian hover:bg-vermilion text-white text-xs font-bold cursor-pointer">Ver 360° →</button>
+                    </td>
+                  </tr>
+                `;
+              })
               .join('')}
           </tbody>
         </table>
       </div>
     </section>
   `;
+
+  host.querySelector('#btnCloseCrmUser')?.addEventListener('click', () => {
+    state.selectedCrmUserId = null;
+    renderUsersModule(host);
+  });
+
+  host.querySelectorAll('[data-open-crm-user]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.selectedCrmUserId = btn.dataset.openCrmUser;
+      renderUsersModule(host);
+    });
+  });
 
   host.querySelectorAll('[data-role-user]').forEach((sel) => {
     sel.addEventListener('change', async () => {
@@ -1507,11 +1642,14 @@ function renderUsersModule(host) {
 }
 
 function renderAuditModule(host) {
+  const filtered = state.auditLogs.filter((log) =>
+    matchesAdminSearch(log.summary, log.actor_email, log.action, log.entity_type, log.entity_id)
+  );
   host.innerHTML = `
-    <section class="bg-white rounded-3xl border border-obsidian/10 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <section class="shadcn-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Módulo 7 · Trazabilidad</span>
-        <h1 class="font-display font-bold text-xl text-obsidian mt-0.5">Bitácora de Auditoría y Verificador</h1>
+        <h1 class="font-display font-bold text-xl text-obsidian mt-0.5">Bitácora de Auditoría y Verificador (${filtered.length})</h1>
         <p class="text-xs text-obsidian/65 mt-0.5">Registro cronológico de aprobaciones, firmas digitales y cambios administrativos.</p>
       </div>
       <a href="/verificar.html" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-full bg-obsidian text-alabaster font-display font-bold text-xs shrink-0">
@@ -1519,11 +1657,11 @@ function renderAuditModule(host) {
       </a>
     </section>
 
-    <section class="bg-white rounded-3xl border border-obsidian/10 p-5 sm:p-6 shadow-sm space-y-2.5">
+    <section class="shadcn-card p-5 sm:p-6 space-y-2.5">
       ${
-        state.auditLogs.length === 0
-          ? `<p class="text-xs text-obsidian/60 py-6 text-center">Las aprobaciones, firmas y cambios de configuración quedarán registrados aquí.</p>`
-          : state.auditLogs
+        filtered.length === 0
+          ? `<p class="text-xs text-obsidian/60 py-6 text-center">No hay eventos registrados que coincidan con tu búsqueda.</p>`
+          : filtered
               .map(
                 (log) => `
             <div class="p-3.5 rounded-2xl bg-alabaster/70 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1898,15 +2036,31 @@ function renderGeneratedModule(host) {
 // MÓDULO PAGOS Y SUSCRIPCIONES (Configurable por cada Curso/Taller + Free)
 // ============================================================================
 function renderBillingModule(host) {
+  const paidOrders = state.orders.filter((o) => o.status === 'paid' || o.status === 'active_subscription');
+  const pendingOrders = state.orders.filter((o) => o.status === 'pending');
+  const totalPaidUsd = paidOrders.filter((o) => (o.currency || 'USD') === 'USD').reduce((a, o) => a + Number(o.amount || 0), 0);
+  const filteredProgs = state.programs.filter((p) => matchesAdminSearch(p.title, p.client_name, p.slug));
+  const filteredOrders = state.orders.filter((o) => {
+    if (state.billingStatusFilter === 'paid' && !(o.status === 'paid' || o.status === 'active_subscription')) return false;
+    if (state.billingStatusFilter === 'pending' && o.status !== 'pending') return false;
+    return matchesAdminSearch(o.program_slug, o.profiles?.full_name, o.profiles?.email, o.reference_code);
+  });
+
   host.innerHTML = `
-    <section class="shadcn-card p-5 sm:p-6">
-      <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Módulo Monetización · Pagos y Suscripciones</span>
-      <h1 class="font-display font-bold text-xl text-obsidian mt-0.5">Pagos y Suscripciones Configurables por Curso / Taller (Incluye Free)</h1>
-      <p class="text-xs text-obsidian/65 mt-0.5">Define si cada curso o taller es Gratuito (Free), Pago Único, Suscripción Recurrente o Convenio Corporativo, y gestiona las órdenes de los participantes.</p>
+    <section class="shadcn-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Módulo Monetización · Pagos y Suscripciones</span>
+        <h1 class="font-display font-bold text-xl text-obsidian mt-0.5">Pagos, Tarifas por Curso / Taller y Órdenes</h1>
+        <p class="text-xs text-obsidian/65 mt-0.5">Control de tarifas de Cursos Virtuales (1-a-1 / suscripción) y Talleres completos, más órdenes de plataforma.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs shrink-0">
+        <div class="px-3.5 py-2 rounded-2xl bg-emerald-50 border border-emerald-200"><span class="text-emerald-800 block text-[10px] font-bold">COBRADO USD</span><strong>$${totalPaidUsd.toLocaleString('en-US')}</strong></div>
+        <div class="px-3.5 py-2 rounded-2xl bg-amber-50 border border-amber-200"><span class="text-amber-800 block text-[10px] font-bold">PENDIENTES</span><strong>${pendingOrders.length} orden(es)</strong></div>
+      </div>
     </section>
 
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      ${state.programs
+      ${filteredProgs
         .map((p) => {
           const pr = p.pricing_config || { billing_type: 'free', price_amount: 0, currency: 'USD', billing_interval: 'once' };
           return `
@@ -1953,10 +2107,21 @@ function renderBillingModule(host) {
     </section>
 
     <section class="shadcn-card p-5 sm:p-6 space-y-4">
-      <h2 class="font-display font-bold text-base text-obsidian">Órdenes de Pago y Suscripciones Registradas</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-display font-bold text-base text-obsidian">Órdenes de Pago y Suscripciones (${filteredOrders.length})</h2>
+        <div class="flex gap-1.5 text-xs">
+          ${[
+            { id: 'all', label: 'Todas' },
+            { id: 'paid', label: 'Pagadas' },
+            { id: 'pending', label: 'Pendientes' }
+          ]
+            .map((f) => `<button type="button" data-bill-filter="${f.id}" class="px-3 py-1 rounded-full font-bold cursor-pointer ${state.billingStatusFilter === f.id ? 'bg-obsidian text-white' : 'bg-alabaster border border-obsidian/15'}">${f.label}</button>`)
+            .join('')}
+        </div>
+      </div>
       ${
-        state.orders.length === 0
-          ? `<p class="text-xs text-obsidian/60 py-4 text-center">Cuando los participantes se inscriban en cursos Free o de Pago, sus órdenes aparecerán aquí.</p>`
+        filteredOrders.length === 0
+          ? `<p class="text-xs text-obsidian/60 py-4 text-center">Sin órdenes que coincidan con el filtro.</p>`
           : `
         <div tabindex="0" role="region" aria-label="Órdenes y suscripciones" class="fc-table-region">
           <table class="fc-table">
@@ -1970,7 +2135,7 @@ function renderBillingModule(host) {
               </tr>
             </thead>
             <tbody>
-              ${state.orders
+              ${filteredOrders
                 .map(
                   (o) => `
                 <tr>
@@ -2031,6 +2196,13 @@ function renderBillingModule(host) {
     });
   });
 
+  host.querySelectorAll('[data-bill-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.billingStatusFilter = btn.dataset.billFilter;
+      renderBillingModule(host);
+    });
+  });
+
   host.querySelectorAll('[data-ord-id]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       await updateOrderStatus(btn.dataset.ordId, btn.dataset.ordStatus, state.profile);
@@ -2043,8 +2215,12 @@ function renderBillingModule(host) {
 
 function renderStoreModule(host) {
   const settings = state.storeSettings || {};
-  const products = Array.isArray(state.storeProducts) ? state.storeProducts : [];
-  const orders = Array.isArray(state.storeOrders) ? state.storeOrders : [];
+  const products = (Array.isArray(state.storeProducts) ? state.storeProducts : []).filter((p) =>
+    matchesAdminSearch(p.title, p.subtitle, p.category, p.slug)
+  );
+  const orders = (Array.isArray(state.storeOrders) ? state.storeOrders : []).filter((o) =>
+    matchesAdminSearch(o.order_code, o.customer_name, o.customer_email, o.status)
+  );
   const editing = state.editingStoreProduct || null;
 
   host.innerHTML = `
@@ -2343,16 +2519,104 @@ function renderStoreModule(host) {
 function renderActiveModule() {
   const host = document.getElementById('adminModuleHost');
   if (!host) return;
-  if (state.activeModule === 'generated') renderGeneratedModule(host);
+  if (state.activeModule === 'overview') {
+    renderOverviewModule(host, {
+      programs: state.programs,
+      accessRequests: state.accessRequests,
+      certRequests: state.certRequests,
+      orders: state.orders,
+      storeOrders: state.storeOrders,
+      billingDocuments: state.billingDocuments,
+      socialLeads: state.socialLeads,
+      workshopLogs: state.workshopLogs,
+      auditLogs: state.auditLogs,
+      users: state.users,
+      onNewProgram: () => openProgramModal(null),
+      onNavigate: (mod) => setModule(mod),
+      onOpenProgramDetail: (progId, tab) => {
+        openCourseDetailWorkspace(progId, tab || 'resumen');
+        state.activeModule = 'programs';
+        syncAdminMui({ activeModule: 'programs' });
+        renderActiveModule();
+      }
+    });
+  } else if (state.activeModule === 'generated') renderGeneratedModule(host);
   else if (state.activeModule === 'billing') renderBillingModule(host);
-  else if (state.activeModule === 'store') renderStoreModule(host);
+  else if (state.activeModule === 'documents') {
+    renderDocumentsModule(host, {
+      documents: state.billingDocuments,
+      signers: state.signers,
+      profile: state.profile,
+      searchQuery: state.searchQuery,
+      onRefresh: async () => {
+        await loadAllAdminData();
+        renderActiveModule();
+      }
+    });
+  } else if (state.activeModule === 'social') {
+    renderSocialModule(host, {
+      socialProfile: state.socialProfile,
+      socialLinks: state.socialLinks,
+      socialLeads: state.socialLeads,
+      profile: state.profile,
+      searchQuery: state.searchQuery,
+      onRefresh: async () => {
+        await loadAllAdminData();
+        renderActiveModule();
+      }
+    });
+  } else if (state.activeModule === 'theme') {
+    renderThemeModule(host, {
+      siteTheme: state.siteTheme,
+      profile: state.profile
+    });
+  } else if (state.activeModule === 'store') renderStoreModule(host);
   else if (state.activeModule === 'access') renderAccessModule(host);
   else if (state.activeModule === 'cert-requests') renderCertRequestsModule(host);
   else if (state.activeModule === 'cert-studio') renderCertStudioModule(host);
   else if (state.activeModule === 'connections') renderConnectionsModule(host);
   else if (state.activeModule === 'users') renderUsersModule(host);
   else if (state.activeModule === 'audit') renderAuditModule(host);
-  else renderProgramsModule(host);
+  else {
+    renderProgramsWorkspaceModule(host, {
+      programs: state.programs,
+      accessRequests: state.accessRequests,
+      certRequests: state.certRequests,
+      orders: state.orders,
+      workshopLogs: state.workshopLogs,
+      allies: state.allies,
+      signers: state.signers,
+      profile: state.profile,
+      searchQuery: state.searchQuery,
+      onNewProgramModal: () => openProgramModal(null),
+      onOpenActivatePeriod: (prog) => {
+        state.activatingProgram = prog;
+        const titleEl = document.getElementById('activatePeriodTitle');
+        if (titleEl) titleEl.textContent = `Activar: ${prog.title}`;
+        const customInp = document.getElementById('activateCustomEnd');
+        if (customInp) {
+          const plus7 = new Date(Date.now() + 7 * 86400000);
+          customInp.value = toDateTimeLocal(plus7.toISOString());
+        }
+        const dlg = document.getElementById('activatePeriodDialog');
+        openModal(dlg);
+        animateModalOpen(dlg);
+      },
+      onRefresh: async () => {
+        await loadAllAdminData();
+        renderActiveModule();
+      },
+      onNavigate: (mod) => setModule(mod),
+      onOpenCertStudio: (progId) => {
+        state.activeStudioProgramId = progId;
+        setModule('cert-studio');
+      },
+      onOpenSignCertModal: (certId) => {
+        const req = state.certRequests.find((c) => c.id === certId);
+        if (req) openSignCertificateModal(req);
+      }
+    });
+  }
   animateListEntrance('#adminModuleHost');
 }
 
@@ -2427,7 +2691,11 @@ function bindModalForms() {
       await saveProgram(
         {
           id: fd.get('id') || undefined,
-          kind: fd.get('kind'),
+          delivery_mode: fd.get('delivery_mode') || (fd.get('kind') === 'course' ? 'virtual_course' : 'select_workshop'),
+          kind: fd.get('delivery_mode') === 'virtual_course' ? 'course' : fd.get('kind'),
+          max_capacity: fd.get('max_capacity') ? Number(fd.get('max_capacity')) : null,
+          cover_url: fd.get('cover_url') || existingProg?.cover_url || undefined,
+          is_flagship: fd.get('is_flagship') === 'on',
           client_name: clientName,
           client_slug: clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
           version_folder: fd.get('version_folder'),
@@ -2715,6 +2983,7 @@ async function evaluateAdminAuth() {
     return;
   }
 
+  syncAdminMui({ loggedIn: true });
   await loadAllAdminData();
   if (seq !== adminEvalSeq) return;
   syncAdminMui({ loggedIn: true });
@@ -2725,6 +2994,7 @@ async function evaluateAdminAuth() {
 }
 
 async function initAdmin() {
+  initGlobalTheme();
   window.__fcAdminSetModule = setModule;
   window.__fcAdminSearch = (q) => {
     state.searchQuery = q || '';

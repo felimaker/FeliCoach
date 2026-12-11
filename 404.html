@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>try{var t=localStorage.getItem('fc_active_theme');if(t)document.documentElement.setAttribute('data-fc-theme',t);}catch(e){}</script>
   <title>404 · Página no encontrada | FeliCoach · Carlos Molano</title>
   <meta name="robots" content="noindex, follow" />
   <link rel="icon" href="/images/ico/favicon.ico" />
@@ -21,5 +22,9 @@
       <a href="https://wa.me/14695596166" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-full bg-paper hover:bg-obsidian hover:text-white font-display font-bold text-xs transition-colors">WhatsApp Directo</a>
     </div>
   </main>
+  <script type="module">
+    import { initGlobalTheme } from '/js/shared/themeEngine.js';
+    initGlobalTheme();
+  </script>
 </body>
 </html>

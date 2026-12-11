@@ -19,6 +19,7 @@ import {
   useMediaQuery
 } from '@mui/material';
 import {
+  BarChart3,
   LayoutGrid,
   Sparkles,
   CreditCard,
@@ -28,6 +29,9 @@ import {
   Plug,
   Users,
   ShoppingBag,
+  FileText,
+  Share2,
+  Paintbrush,
   History,
   Menu,
   X,
@@ -37,17 +41,42 @@ import {
   LogOut,
   ExternalLink
 } from 'lucide-react';
-import { feliCoachMuiTheme } from './FeliCoachMuiTheme.js';
+import { createFeliCoachMuiTheme } from './FeliCoachMuiTheme.js';
+import { getStoredThemeKey, getThemeMeta } from '/js/shared/themeEngine.js';
+import { MASTER_ADMIN_EMAILS } from '/js/portal/config.js';
+
+function readStoredAdminHint() {
+  try {
+    const raw = localStorage.getItem('felicoach_supabase_auth');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const session = parsed?.currentSession || parsed;
+    if (!session?.access_token || !session?.user) return null;
+    const u = session.user;
+    const email = String(u.email || '').trim();
+    const meta = u.user_metadata || {};
+    const appMeta = u.app_metadata || {};
+    const isAdmin =
+      MASTER_ADMIN_EMAILS.includes(email.toLowerCase()) ||
+      meta.role === 'admin' ||
+      appMeta.role === 'admin';
+    return { isAdmin, identity: email || 'Master' };
+  } catch {
+    return null;
+  }
+}
 
 const SIDEBAR_WIDTH = 264;
 
 const ADMIN_MODULE_GROUPS = [
   {
-    title: 'Académico & Ventas',
+    title: 'CRM & Comando',
     items: [
+      { id: 'overview', label: 'Inicio CRM', icon: BarChart3 },
       { id: 'programs', label: 'Cursos y Talleres', icon: LayoutGrid },
       { id: 'generated', label: 'Generados (JSON + Horarios)', icon: Sparkles },
       { id: 'billing', label: 'Pagos y Suscripciones', icon: CreditCard },
+      { id: 'documents', label: 'Documentos y Cobros', icon: FileText },
       { id: 'store', label: 'Tienda / Store (Shopify)', icon: ShoppingBag }
     ]
   },
@@ -62,6 +91,8 @@ const ADMIN_MODULE_GROUPS = [
   {
     title: 'Sistema & Seguridad',
     items: [
+      { id: 'social', label: 'Social (Linktree & SMTP)', icon: Share2 },
+      { id: 'theme', label: 'Theme (5 Diseños)', icon: Paintbrush },
       { id: 'connections', label: 'Conexiones (SMTP/IA)', icon: Plug },
       { id: 'users', label: 'Usuarios y Roles', icon: Users },
       { id: 'audit', label: 'Bitácora y Auditoría', icon: History }
@@ -72,17 +103,33 @@ const ADMIN_MODULE_GROUPS = [
 const ADMIN_MODULES = ADMIN_MODULE_GROUPS.flatMap((g) => g.items);
 
 function AdminMuiApp() {
-  const [uiState, setUiState] = useState({
-    loggedIn: false,
-    identity: 'Verificando credenciales...',
-    activeModule: 'programs',
-    pendingAccess: 0,
-    pendingCerts: 0,
-    searchQuery: ''
+  const [uiState, setUiState] = useState(() => {
+    const cached = typeof window !== 'undefined' ? window.__fcAdminLastMuiState : null;
+    if (cached) return { activeModule: 'overview', pendingAccess: 0, pendingCerts: 0, searchQuery: '', ...cached };
+    const hint = readStoredAdminHint();
+    return {
+      loggedIn: Boolean(hint?.isAdmin),
+      identity: hint?.identity || 'Verificando credenciales...',
+      activeModule: 'overview',
+      pendingAccess: 0,
+      pendingCerts: 0,
+      searchQuery: ''
+    };
   });
   const [desktopOpen, setDesktopOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [themeKey, setThemeKey] = useState(() => getStoredThemeKey());
   const isDesktop = useMediaQuery('(min-width:1024px)');
+  const activeTheme = React.useMemo(() => createFeliCoachMuiTheme(themeKey), [themeKey]);
+  const themeColors = React.useMemo(() => getThemeMeta(themeKey).colors, [themeKey]);
+
+  useEffect(() => {
+    const onTheme = (e) => {
+      if (e.detail?.key) setThemeKey(e.detail.key);
+    };
+    window.addEventListener('fc-theme-changed', onTheme);
+    return () => window.removeEventListener('fc-theme-changed', onTheme);
+  }, []);
 
   useEffect(() => {
     document.body.classList.toggle('fc-admin-sidebar-open', Boolean(uiState.loggedIn && isDesktop && desktopOpen));
@@ -113,17 +160,17 @@ function AdminMuiApp() {
   };
 
   const sidebarContent = (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: '#09090B', color: '#FAFAFA' }}>
+    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: themeColors.primary, color: '#FAFAFA' }}>
       <Box sx={{ p: 2.25, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
         <Box component="a" href="/" sx={{ display: 'flex', alignItems: 'center', gap: 1.25, textDecoration: 'none', color: 'inherit' }}>
-          <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#E63926', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: '"Plus Jakarta Sans", sans-serif', fontWeight: 800, fontSize: '0.85rem' }}>
+          <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: themeColors.accent, color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: '"Plus Jakarta Sans", sans-serif', fontWeight: 800, fontSize: '0.85rem' }}>
             FC
           </Box>
           <Box>
             <Box sx={{ fontFamily: '"Plus Jakarta Sans", sans-serif', fontWeight: 800, fontSize: '0.92rem', lineHeight: 1.1 }}>
               Admin Master
             </Box>
-            <Box sx={{ fontSize: '0.68rem', color: '#DFBA52', fontWeight: 600 }}>Control Total LMS</Box>
+            <Box sx={{ fontSize: '0.68rem', color: themeColors.goldLight, fontWeight: 600 }}>Control Total LMS</Box>
           </Box>
         </Box>
         {!isDesktop && (
@@ -159,11 +206,11 @@ function AdminMuiApp() {
                       borderRadius: '10px',
                       mb: 0.4,
                       py: 0.95,
-                      bgcolor: selected ? '#E63926' : 'transparent',
+                      bgcolor: selected ? themeColors.accent : 'transparent',
                       color: selected ? '#FFFFFF' : 'rgba(250,250,250,0.72)',
-                      '&.Mui-selected': { bgcolor: '#E63926', color: '#FFFFFF' },
-                      '&.Mui-selected:hover': { bgcolor: '#C52817' },
-                      '&:hover': { bgcolor: selected ? '#C52817' : 'rgba(255,255,255,0.08)', color: '#FFFFFF' }
+                      '&.Mui-selected': { bgcolor: themeColors.accent, color: '#FFFFFF' },
+                      '&.Mui-selected:hover': { bgcolor: themeColors.accent },
+                      '&:hover': { bgcolor: selected ? themeColors.accent : 'rgba(255,255,255,0.08)', color: '#FFFFFF' }
                     }}
                   >
                     <ListItemIcon sx={{ minWidth: 34, color: 'inherit' }}>
@@ -242,7 +289,7 @@ function AdminMuiApp() {
   const sidebarVisibleDesktop = uiState.loggedIn && isDesktop && desktopOpen;
 
   return (
-    <ThemeProvider theme={feliCoachMuiTheme}>
+    <ThemeProvider theme={activeTheme}>
       {uiState.loggedIn && isDesktop && (
         <Drawer
           variant="persistent"
@@ -254,7 +301,7 @@ function AdminMuiApp() {
               sx: {
                 width: SIDEBAR_WIDTH,
                 borderRight: 'none',
-                bgcolor: '#09090B',
+                bgcolor: themeColors.primary,
                 transition: 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1) !important'
               }
             }

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>try{var t=localStorage.getItem('fc_active_theme');if(t)document.documentElement.setAttribute('data-fc-theme',t);}catch(e){}</script>
   <title>Verificador Oficial de Certificados | FeliCoach Academy</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -38,7 +39,9 @@
   </main>
 
   <script type="module">
+    import { initGlobalTheme } from '/js/shared/themeEngine.js';
     import { verifyCertificateByCode, buildCertificateRenderPayload } from '/js/shared/lmsService.js';
+    initGlobalTheme();
     import { renderMultiDesignCertificate, downloadCanvasAsPdf } from '/js/shared/certificateEngine.js';
     import { esc, formatDateShort } from '/js/shared/dialogUtils.js';
 

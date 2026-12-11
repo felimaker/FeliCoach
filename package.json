@@ -3,10 +3,10 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "FeliCoach & FeliCoach Academy \u2014 Portal de Cursos Online, Auth con Supabase, Certificados y Marca Personal de Carlos Molano",
+  "description": "FeliCoach & FeliCoach Academy — Portal de Cursos Online, Auth con Supabase, Certificados y Marca Personal de Carlos Molano",
   "scripts": {
-    "dev": "node init && vite",
-    "build": "node init && vite build",
+    "dev": "vite",
+    "build": "vite build",
     "preview": "vite preview --port 8000"
   },
   "dependencies": {
@@ -19,6 +19,7 @@
     "lottie-web": "^5.13.0",
     "lucide-react": "^1.89.0",
     "motion": "^12.4.7",
+    "nodemailer": "^10.6.6",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

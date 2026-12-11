@@ -245,6 +245,76 @@ export function getCertificateWindowState(program, now = new Date()) {
   };
 }
 
+export const DELIVERY_MODE_META = {
+  select_workshop: {
+    key: 'select_workshop',
+    label: 'Taller Selecto / Presencial',
+    shortLabel: 'Taller Selecto',
+    groupLabel: 'Estructura A · Selectos & Talleres',
+    badgeClass: 'bg-amber-500/15 text-amber-800 border-amber-300',
+    paymentRule: 'Registro 1-a-1 · Pago por taller completo'
+  },
+  select_corporate: {
+    key: 'select_corporate',
+    label: 'Grupo Selecto / Corporativo B2B',
+    shortLabel: 'Corporativo B2B',
+    groupLabel: 'Estructura A · Selectos & Talleres',
+    badgeClass: 'bg-sky-500/15 text-sky-800 border-sky-300',
+    paymentRule: 'Vendido completo a empresa o grupo cerrado'
+  },
+  virtual_course: {
+    key: 'virtual_course',
+    label: 'Curso Virtual (1 a 1)',
+    shortLabel: 'Curso Virtual',
+    groupLabel: 'Estructura B · Cursos Virtuales',
+    badgeClass: 'bg-indigo-500/15 text-indigo-800 border-indigo-300',
+    paymentRule: 'Venta 1-a-1 · Pagos y suscripción en plataforma'
+  }
+};
+
+export function getProgramDeliveryMode(program) {
+  if (!program) return 'virtual_course';
+  if (program.delivery_mode && DELIVERY_MODE_META[program.delivery_mode]) {
+    return program.delivery_mode;
+  }
+  if (program.pricing_config?.billing_type === 'corporate_code') return 'select_corporate';
+  return program.kind === 'workshop' ? 'select_workshop' : 'virtual_course';
+}
+
+export function isSelectOrWorkshopProgram(program) {
+  const mode = getProgramDeliveryMode(program);
+  return mode === 'select_workshop' || mode === 'select_corporate';
+}
+
+function hydrateProgramWithSeed(row) {
+  const seed = SEED_PROGRAMS.find((s) => s.slug === row.slug);
+  const mode =
+    row.delivery_mode ||
+    seed?.delivery_mode ||
+    (row.pricing_config?.billing_type === 'corporate_code'
+      ? 'select_corporate'
+      : row.kind === 'workshop'
+        ? 'select_workshop'
+        : 'virtual_course');
+
+  return {
+    ...seed,
+    ...row,
+    delivery_mode: mode,
+    is_flagship: typeof row.is_flagship === 'boolean' ? row.is_flagship : Boolean(seed?.is_flagship),
+    max_capacity: row.max_capacity ?? seed?.max_capacity ?? null,
+    training_days:
+      Array.isArray(row.training_days) && row.training_days.length > 0
+        ? row.training_days
+        : seed?.training_days || [],
+    production_plan:
+      row.production_plan && Object.keys(row.production_plan).length > 0
+        ? row.production_plan
+        : seed?.production_plan || {},
+    syllabus: Array.isArray(row.syllabus) && row.syllabus.length > 0 ? row.syllabus : seed?.syllabus || []
+  };
+}
+
 export async function fetchPrograms({ includeHidden = false } = {}) {
   const store = loadLocalStore();
   try {
@@ -254,7 +324,7 @@ export async function fetchPrograms({ includeHidden = false } = {}) {
     }
     const { data, error } = await query;
     if (!error && Array.isArray(data) && data.length > 0) {
-      const merged = [...data];
+      const merged = data.map(hydrateProgramWithSeed);
       if (includeHidden) {
         SEED_PROGRAMS.forEach((seed) => {
           if (!merged.some((m) => m.slug === seed.slug)) {
@@ -269,9 +339,15 @@ export async function fetchPrograms({ includeHidden = false } = {}) {
   } catch {
     // fallback local
   }
+  const hydratedLocal = (store.programs || []).map(hydrateProgramWithSeed);
+  SEED_PROGRAMS.forEach((seed) => {
+    if (!hydratedLocal.some((m) => m.slug === seed.slug)) {
+      hydratedLocal.push(seed);
+    }
+  });
   return includeHidden
-    ? store.programs
-    : store.programs.filter((p) => p.is_public !== false);
+    ? hydratedLocal
+    : hydratedLocal.filter((p) => p.is_public !== false);
 }
 
 export async function saveProgram(payload, actor) {
@@ -292,10 +368,14 @@ export async function saveProgram(payload, actor) {
     );
   }
 
+  const deliveryMode = getProgramDeliveryMode(payload);
   const record = {
     id: payload.id || makeId('prog'),
     slug,
-    kind: payload.kind === 'course' ? 'course' : 'workshop',
+    kind: deliveryMode === 'virtual_course' ? 'course' : 'workshop',
+    delivery_mode: deliveryMode,
+    is_flagship: Boolean(payload.is_flagship),
+    max_capacity: payload.max_capacity ? Number(payload.max_capacity) : null,
     client_name: (payload.client_name || 'FeliCoach').trim(),
     client_slug: (payload.client_slug || 'felicoach').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
     version_folder: (payload.version_folder || '2026').trim(),
@@ -329,6 +409,8 @@ export async function saveProgram(payload, actor) {
     template_id: payload.template_id || null,
     status: payload.status || 'active',
     cover_url: payload.cover_url || '/images/gallery/Entrenamientos/felicoach_01.jpg',
+    training_days: Array.isArray(payload.training_days) ? payload.training_days : [],
+    production_plan: payload.production_plan && typeof payload.production_plan === 'object' ? payload.production_plan : {},
     syllabus: Array.isArray(payload.syllabus) ? payload.syllabus : []
   };
 
@@ -336,13 +418,28 @@ export async function saveProgram(payload, actor) {
     const dbPayload = { ...record };
     if (!isUuid(dbPayload.id)) delete dbPayload.id;
     if (!isUuid(dbPayload.template_id)) dbPayload.template_id = null;
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('programs')
       .upsert(dbPayload, { onConflict: 'slug' })
       .select('*')
       .maybeSingle();
+    if (error && (error.code === 'PGRST204' || error.code === '42703' || error.message?.includes('column'))) {
+      // Compatibilidad antes de ejecutar migración 005
+      const legacyPayload = { ...dbPayload };
+      delete legacyPayload.delivery_mode;
+      delete legacyPayload.is_flagship;
+      delete legacyPayload.max_capacity;
+      delete legacyPayload.training_days;
+      delete legacyPayload.production_plan;
+      delete legacyPayload.show_public_qr;
+      ({ data, error } = await supabase
+        .from('programs')
+        .upsert(legacyPayload, { onConflict: 'slug' })
+        .select('*')
+        .maybeSingle());
+    }
     if (!error && data) {
-      Object.assign(record, data);
+      Object.assign(record, hydrateProgramWithSeed({ ...record, ...data }));
     }
   } catch {
     // fallback local
@@ -1740,5 +1837,110 @@ export async function generateProgramFromJson(jsonInput, actor) {
       has_certificate: parsed.has_certificate !== false
     },
     actor
+  );
+}
+
+// ----------------------------------------------------------------------------
+// 7. CONTROL DINÁMICO DE TALLERES PRESENCIALES (Asistencia, Ejercicios, Pagos)
+// ----------------------------------------------------------------------------
+const WPL_LS_KEY = 'felicoach_workshop_logs_v1';
+
+function readWplStore() {
+  try {
+    return JSON.parse(localStorage.getItem(WPL_LS_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function writeWplStore(list) {
+  try {
+    localStorage.setItem(WPL_LS_KEY, JSON.stringify(list));
+  } catch {
+    // ignore
+  }
+}
+
+export async function fetchWorkshopParticipantLogs({ programId = null, userId = null } = {}) {
+  const local = readWplStore();
+  try {
+    let query = supabase.from('workshop_participant_logs').select('*').order('updated_at', { ascending: false });
+    if (programId && isUuid(programId)) query = query.eq('program_id', programId);
+    if (userId && isUuid(userId)) query = query.eq('user_id', userId);
+    const { data, error } = await query;
+    if (!error && Array.isArray(data)) {
+      if (!programId && !userId) writeWplStore(data);
+      return data;
+    }
+  } catch {
+    // fallback local
+  }
+  return local.filter(
+    (item) => (!programId || item.program_id === programId) && (!userId || item.user_id === userId)
+  );
+}
+
+export async function upsertWorkshopParticipantLog(payload, actor) {
+  const list = readWplStore();
+  const idx = list.findIndex((x) => x.program_id === payload.program_id && x.user_id === payload.user_id);
+  const prev = idx >= 0 ? list[idx] : {};
+
+  const exerciseResponses = { ...(prev.exercise_responses || {}), ...(payload.exercise_responses || {}) };
+  const completedCount = Object.values(exerciseResponses).filter((v) => String(v || '').trim().length > 0).length;
+
+  const record = {
+    id: prev.id || payload.id || makeId('wpl'),
+    program_id: payload.program_id,
+    user_id: payload.user_id,
+    attendance_by_day: { ...(prev.attendance_by_day || {}), ...(payload.attendance_by_day || {}) },
+    exercise_responses: exerciseResponses,
+    exercises_completed_count: completedCount,
+    payment_status: payload.payment_status ?? prev.payment_status ?? 'pending',
+    amount_paid: payload.amount_paid !== undefined ? Number(payload.amount_paid || 0) : Number(prev.amount_paid || 0),
+    facilitator_notes: payload.facilitator_notes ?? prev.facilitator_notes ?? '',
+    certificate_eligible:
+      payload.certificate_eligible !== undefined ? Boolean(payload.certificate_eligible) : Boolean(prev.certificate_eligible),
+    updated_at: new Date().toISOString()
+  };
+
+  if (isUuid(record.program_id) && isUuid(record.user_id)) {
+    try {
+      const dbPayload = { ...record };
+      if (!isUuid(dbPayload.id)) delete dbPayload.id;
+      const { data, error } = await supabase
+        .from('workshop_participant_logs')
+        .upsert(dbPayload, { onConflict: 'program_id,user_id' })
+        .select('*')
+        .maybeSingle();
+      if (!error && data) Object.assign(record, data);
+    } catch {
+      // fallback local
+    }
+  }
+
+  if (idx >= 0) list[idx] = record;
+  else list.unshift(record);
+  writeWplStore(list);
+
+  if (actor) {
+    await logAudit(
+      actor,
+      'update_workshop_log',
+      'workshop_participant_log',
+      record.id,
+      `Control dinámico actualizado (Pago: ${record.payment_status} · Ejercicios: ${completedCount})`
+    );
+  }
+  return record;
+}
+
+export async function saveParticipantDayExercises({ program, userId, dayExercisesMap, profile }) {
+  return upsertWorkshopParticipantLog(
+    {
+      program_id: program.id,
+      user_id: userId,
+      exercise_responses: dayExercisesMap
+    },
+    profile
   );
 }

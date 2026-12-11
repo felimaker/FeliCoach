@@ -3,9 +3,22 @@
 @tailwind utilities;
 
 /* ============================================================================
-   FELICOACH UNIFIED DESIGN SYSTEM (shadcn/ui Tokens + MUI + Modern Web)
+   FELICOACH UNIFIED DESIGN SYSTEM (5 Temas Globales + shadcn/ui + MUI)
    ============================================================================ */
-:root {
+:root,
+[data-fc-theme="editorial-obsidian"] {
+  --fc-bg-rgb: 250 250 250;
+  --fc-ink-rgb: 9 9 11;
+  --fc-card-rgb: 255 255 255;
+  --fc-paper-rgb: 244 244 245;
+  --fc-obsidian-rgb: 9 9 11;
+  --fc-charcoal-rgb: 24 24 27;
+  --fc-accent-rgb: 230 57 38;
+  --fc-accent-dark-rgb: 197 40 23;
+  --fc-gold-rgb: 197 155 39;
+  --fc-gold-light-rgb: 223 186 82;
+  --fc-border-rgb: 228 228 231;
+
   --background: #FAFAFA;
   --foreground: #09090B;
   --card: #FFFFFF;
@@ -20,6 +33,126 @@
   --accent-foreground: #FFFFFF;
   --border: #E4E4E7;
   --ring: #09090B;
+  --radius: 0.75rem;
+}
+
+[data-fc-theme="executive-azure"] {
+  --fc-bg-rgb: 248 250 252;
+  --fc-ink-rgb: 15 41 66;
+  --fc-card-rgb: 255 255 255;
+  --fc-paper-rgb: 239 246 255;
+  --fc-obsidian-rgb: 15 41 66;
+  --fc-charcoal-rgb: 30 58 95;
+  --fc-accent-rgb: 29 78 216;
+  --fc-accent-dark-rgb: 30 64 175;
+  --fc-gold-rgb: 2 132 199;
+  --fc-gold-light-rgb: 56 189 248;
+  --fc-border-rgb: 203 213 225;
+
+  --background: #F8FAFC;
+  --foreground: #0F2942;
+  --card: #FFFFFF;
+  --card-foreground: #0F2942;
+  --primary: #0F2942;
+  --primary-foreground: #F8FAFC;
+  --secondary: #EFF6FF;
+  --secondary-foreground: #1E3A5F;
+  --muted: #EFF6FF;
+  --muted-foreground: #475569;
+  --accent: #1D4ED8;
+  --accent-foreground: #FFFFFF;
+  --border: #CBD5E1;
+  --ring: #1D4ED8;
+  --radius: 0.75rem;
+}
+
+[data-fc-theme="ivory-gold"] {
+  --fc-bg-rgb: 251 248 241;
+  --fc-ink-rgb: 28 25 23;
+  --fc-card-rgb: 255 253 249;
+  --fc-paper-rgb: 243 236 224;
+  --fc-obsidian-rgb: 28 25 23;
+  --fc-charcoal-rgb: 41 37 36;
+  --fc-accent-rgb: 180 83 9;
+  --fc-accent-dark-rgb: 146 64 14;
+  --fc-gold-rgb: 197 155 39;
+  --fc-gold-light-rgb: 234 179 8;
+  --fc-border-rgb: 231 223 209;
+
+  --background: #FBF8F1;
+  --foreground: #1C1917;
+  --card: #FFFDF9;
+  --card-foreground: #1C1917;
+  --primary: #1C1917;
+  --primary-foreground: #FBF8F1;
+  --secondary: #F3ECE0;
+  --secondary-foreground: #292524;
+  --muted: #F3ECE0;
+  --muted-foreground: #78716C;
+  --accent: #B45309;
+  --accent-foreground: #FFFFFF;
+  --border: #E7DFD1;
+  --ring: #B45309;
+  --radius: 0.75rem;
+}
+
+[data-fc-theme="emerald-slate"] {
+  --fc-bg-rgb: 246 250 248;
+  --fc-ink-rgb: 11 37 34;
+  --fc-card-rgb: 255 255 255;
+  --fc-paper-rgb: 236 253 245;
+  --fc-obsidian-rgb: 11 37 34;
+  --fc-charcoal-rgb: 19 56 51;
+  --fc-accent-rgb: 5 150 105;
+  --fc-accent-dark-rgb: 4 120 87;
+  --fc-gold-rgb: 13 148 136;
+  --fc-gold-light-rgb: 45 212 191;
+  --fc-border-rgb: 209 231 221;
+
+  --background: #F6FAF8;
+  --foreground: #0B2522;
+  --card: #FFFFFF;
+  --card-foreground: #0B2522;
+  --primary: #0B2522;
+  --primary-foreground: #F6FAF8;
+  --secondary: #ECFDF5;
+  --secondary-foreground: #133833;
+  --muted: #ECFDF5;
+  --muted-foreground: #475569;
+  --accent: #059669;
+  --accent-foreground: #FFFFFF;
+  --border: #D1E7DD;
+  --ring: #059669;
+  --radius: 0.75rem;
+}
+
+[data-fc-theme="cyber-indigo"] {
+  --fc-bg-rgb: 244 246 251;
+  --fc-ink-rgb: 11 16 38;
+  --fc-card-rgb: 255 255 255;
+  --fc-paper-rgb: 238 242 255;
+  --fc-obsidian-rgb: 11 16 38;
+  --fc-charcoal-rgb: 22 30 66;
+  --fc-accent-rgb: 79 70 229;
+  --fc-accent-dark-rgb: 67 56 202;
+  --fc-gold-rgb: 6 182 212;
+  --fc-gold-light-rgb: 56 189 248;
+  --fc-border-rgb: 215 222 240;
+
+  --background: #F4F6FB;
+  --foreground: #0B1026;
+  --card: #FFFFFF;
+  --card-foreground: #0B1026;
+  --primary: #0B1026;
+  --primary-foreground: #F4F6FB;
+  --secondary: #EEF2FF;
+  --secondary-foreground: #161E42;
+  --muted: #EEF2FF;
+  --muted-foreground: #475569;
+  --accent: #4F46E5;
+  --accent-foreground: #FFFFFF;
+  --border: #D7DEF0;
+  --ring: #4F46E5;
   --radius: 0.75rem;
 }
 
@@ -78,8 +211,8 @@ h1, h2, h3, h4, .font-display {
 }
 
 .shadcn-btn-primary:hover {
-  background-color: #E63926;
-  color: #FFFFFF;
+  background-color: var(--accent);
+  color: var(--accent-foreground);
 }
 
 .shadcn-btn-outline {
@@ -309,8 +442,8 @@ dialog::backdrop {
   max-width: 260px;
   padding: 0.6rem 0.75rem;
   border-radius: 0.75rem;
-  background: #09090B;
-  color: #FAFAFA;
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-size: 11px;
   line-height: 1.45;
   font-weight: 500;

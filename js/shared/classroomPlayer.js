@@ -10,11 +10,15 @@ import {
   isProgramContentVisibleToMember,
   evaluateSessionAvailability,
   fetchQuizSubmissions,
-  submitSessionQuiz
+  submitSessionQuiz,
+  isSelectOrWorkshopProgram,
+  fetchWorkshopParticipantLogs,
+  saveParticipantDayExercises
 } from './lmsService.js';
 import DOMPurify from 'dompurify';
 import { esc, safeUrl, formatDateShort, showToast } from './dialogUtils.js';
 import { animateListEntrance } from './disruptiveMotion.js';
+import { initGlobalTheme } from './themeEngine.js';
 
 function renderVideoEmbed(videoUrl, title) {
   const url = safeUrl(videoUrl, { allowRelative: true });
@@ -54,8 +58,11 @@ function renderVideoEmbed(videoUrl, title) {
 
 let activeSlug = '';
 let activeSessionIdx = 0;
+let activeDayIdx = 0;
+let activeClassroomMode = 'auto'; // 'auto' | 'workshop_days' | 'sessions'
 
 async function bootClassroom() {
+  initGlobalTheme();
   const root = document.getElementById('classroomRoot');
   const params = new URLSearchParams(window.location.search);
   activeSlug = params.get('slug') || 'taller-starmedica-09-diciembre';
@@ -114,15 +121,35 @@ async function bootClassroom() {
 
   let quizMap = await fetchQuizSubmissions(authSession.user.id, program.slug);
   const sessions = Array.isArray(program.syllabus) ? program.syllabus : [];
+  const trainingDays = Array.isArray(program.training_days) ? program.training_days : [];
+  const isWorkshopWithDays = isSelectOrWorkshopProgram(program) && trainingDays.length > 0;
+  let workshopLog = {};
+  if (isWorkshopWithDays) {
+    const logs = await fetchWorkshopParticipantLogs({ programId: program.id, userId: authSession.user.id }).catch(() => []);
+    workshopLog = logs[0] || {};
+  }
 
   const render = () => {
+    const modeToShow =
+      activeClassroomMode === 'auto'
+        ? isWorkshopWithDays
+          ? 'workshop_days'
+          : 'sessions'
+        : activeClassroomMode;
+
     const availabilities = sessions.map((s, idx) =>
       evaluateSessionAvailability(program, s, idx > 0 ? sessions[idx - 1] : null, quizMap, admin)
     );
     if (activeSessionIdx >= sessions.length) activeSessionIdx = 0;
+    if (activeDayIdx >= trainingDays.length) activeDayIdx = 0;
     const current = sessions[activeSessionIdx];
     const currentAvail = availabilities[activeSessionIdx];
     const currentQuizSub = current ? quizMap[current.id] : null;
+    const currentDay = trainingDays[activeDayIdx];
+    const attendanceMap = workshopLog.attendance_by_day || {};
+    const responsesMap = workshopLog.exercise_responses || {};
+    const totalDayExercises = trainingDays.reduce((a, d) => a + (d.exercises?.length || 0), 0);
+    const doneDayExercises = Object.values(responsesMap).filter((v) => String(v || '').trim().length > 0).length;
 
     root.innerHTML = `
       <header class="sticky top-0 z-30 bg-obsidian text-white border-b border-white/10">
@@ -151,6 +178,86 @@ async function bootClassroom() {
       </header>
 
       <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+        ${
+          isWorkshopWithDays
+            ? `<div class="flex flex-wrap items-center justify-between gap-3 shadcn-card p-3.5">
+                <div class="flex flex-wrap gap-2 text-xs">
+                  <button type="button" data-cl-mode="workshop_days" class="px-4 py-2 rounded-full font-bold cursor-pointer ${modeToShow === 'workshop_days' ? 'bg-obsidian text-white' : 'bg-alabaster text-obsidian'}">
+                    ✍ Ejercicios por Día (${doneDayExercises}/${totalDayExercises})
+                  </button>
+                  <button type="button" data-cl-mode="sessions" class="px-4 py-2 rounded-full font-bold cursor-pointer ${modeToShow === 'sessions' ? 'bg-obsidian text-white' : 'bg-alabaster text-obsidian'}">
+                    📚 Temario &amp; Quizzes (${sessions.length})
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="px-3 py-1 rounded-full font-bold ${
+                    workshopLog.payment_status === 'paid' || workshopLog.payment_status === 'corporate_covered'
+                      ? 'bg-emerald-100 text-emerald-900'
+                      : 'bg-amber-100 text-amber-900'
+                  }">Pago taller: ${esc(workshopLog.payment_status || 'pendiente')}</span>
+                </div>
+              </div>`
+            : ''
+        }
+
+        ${
+          modeToShow === 'workshop_days' && currentDay
+            ? `
+              <section class="shadcn-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-vermilion">Entrenamiento Presencial en Vivo · Control de Ejercicios</span>
+                  <strong class="block font-display text-base text-obsidian mt-0.5">${doneDayExercises} de ${totalDayExercises} ejercicios completados durante el taller</strong>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${trainingDays
+                    .map((d, idx) => {
+                      const attended = Boolean(attendanceMap[d.id || `day_${idx + 1}`]);
+                      return `<button type="button" data-select-day="${idx}" class="px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer border ${
+                        idx === activeDayIdx
+                          ? 'bg-obsidian text-white border-obsidian'
+                          : 'bg-white border-obsidian/15 text-obsidian hover:border-obsidian'
+                      }">Día ${idx + 1} ${attended ? '✓' : ''}</button>`;
+                    })
+                    .join('')}
+                </div>
+              </section>
+
+              <form id="workshopDayExercisesForm" class="shadcn-card p-6 sm:p-8 space-y-5">
+                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-obsidian/10 pb-4">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Jornada ${activeDayIdx + 1} de ${trainingDays.length} · ${esc(currentDay.hours || '8h')}</span>
+                    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-obsidian mt-0.5">${esc(currentDay.title)}</h1>
+                    <p class="text-sm text-obsidian/70 mt-1">${esc(currentDay.focus || '')}</p>
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold ${attendanceMap[currentDay.id || `day_${activeDayIdx + 1}`] ? 'bg-emerald-100 text-emerald-900' : 'bg-alabaster text-obsidian/65'}">
+                    ${attendanceMap[currentDay.id || `day_${activeDayIdx + 1}`] ? 'Asistencia Confirmada ✓' : 'Asistencia en sala'}
+                  </span>
+                </div>
+
+                <div class="space-y-4">
+                  ${(currentDay.exercises || [])
+                    .map(
+                      (ex, exIdx) => `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-alabaster/70 border border-obsidian/10 space-y-2">
+                      <label for="wex_${esc(ex.id)}" class="block font-display font-bold text-sm text-obsidian">
+                        ${exIdx + 1}. ${esc(ex.label)}
+                      </label>
+                      <textarea id="wex_${esc(ex.id)}" name="ex_${esc(ex.id)}" rows="3" placeholder="${esc(ex.placeholder || 'Escribe tu reflexión o compromiso aquí...')}" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-white text-sm focus:outline-none focus:border-obsidian">${esc(responsesMap[ex.id] || '')}</textarea>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <span class="text-xs text-obsidian/60">Tus respuestas quedan sincronizadas para tu seguimiento y certificado.</span>
+                  <button type="submit" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full px-6 py-3 text-xs font-bold cursor-pointer">
+                    Guardar Mis Ejercicios del Día ✓
+                  </button>
+                </div>
+              </form>
+            `
+            : `
         <!-- Barra Superior de Progreso del Aula -->
         <section class="shadcn-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3">
@@ -347,8 +454,41 @@ async function bootClassroom() {
           }
         </section>
         </div>
+        `
+        }
       </main>
     `;
+
+    root.querySelectorAll('[data-cl-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeClassroomMode = btn.dataset.clMode;
+        render();
+      });
+    });
+
+    root.querySelectorAll('[data-select-day]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeDayIdx = Number(btn.dataset.selectDay);
+        render();
+      });
+    });
+
+    document.getElementById('workshopDayExercisesForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      const dayExercisesMap = {};
+      (currentDay?.exercises || []).forEach((ex) => {
+        dayExercisesMap[ex.id] = String(fd.get(`ex_${ex.id}`) || '').trim();
+      });
+      workshopLog = await saveParticipantDayExercises({
+        program,
+        userId: authSession.user.id,
+        dayExercisesMap,
+        profile: { id: authSession.user.id, email: authSession.user.email }
+      });
+      showToast(`Ejercicios de ${currentDay.title} guardados ✓`, 'success');
+      render();
+    });
 
     root.querySelectorAll('[data-select-sess]').forEach((btn) => {
       btn.addEventListener('click', () => {

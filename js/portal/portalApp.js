@@ -25,10 +25,14 @@ import {
   consumeOAuthRedirectTarget,
   PROFILE_FIELD_LABELS
 } from './authService.js';
+import { initGlobalTheme } from '/js/shared/themeEngine.js';
 import {
+  DELIVERY_MODE_META,
   fetchPrograms,
+  getProgramDeliveryMode,
   isProgramInActivePeriod,
   isProgramContentVisibleToMember,
+  isSelectOrWorkshopProgram,
   getCertificateWindowState,
   fetchAccessRequests,
   requestProgramAccess,
@@ -139,19 +143,17 @@ async function loadDashboardData() {
 }
 
 function syncPortalMui(overrides = {}) {
-  window.dispatchEvent(
-    new CustomEvent('fc-portal-mui-sync', {
-      detail: {
-        loggedIn: Boolean(state.session?.user),
-        isAdmin: state.isAdmin,
-        activeTab: state.activeTab,
-        userName: state.profile?.full_name || 'Participante',
-        userEmail: state.profile?.email || state.session?.user?.email || '',
-        searchQuery: state.searchQuery,
-        ...overrides
-      }
-    })
-  );
+  const detail = {
+    loggedIn: Boolean(state.session?.user),
+    isAdmin: state.isAdmin,
+    activeTab: state.activeTab,
+    userName: state.profile?.full_name || 'Participante',
+    userEmail: state.profile?.email || state.session?.user?.email || '',
+    searchQuery: state.searchQuery,
+    ...overrides
+  };
+  window.__fcPortalLastMuiState = detail;
+  window.dispatchEvent(new CustomEvent('fc-portal-mui-sync', { detail }));
 }
 
 function matchesPortalSearch(prog) {
@@ -338,10 +340,11 @@ function renderMyProgramsTab(host) {
           ${myItems
         .map(({ program, access }) => {
           const status = access.status;
-          const isWorkshop = program.kind === 'workshop';
+          const isWorkshop = isSelectOrWorkshopProgram(program);
+          const modeMeta = DELIVERY_MODE_META[getProgramDeliveryMode(program)];
           const kindTag = isWorkshop
-            ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-obsidian/85 backdrop-blur text-champagne-light text-[10px] font-extrabold uppercase tracking-wider">🧩 Taller</span>'
-            : '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-vermilion text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">🎓 Curso</span>';
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-obsidian/85 backdrop-blur text-champagne-light text-[10px] font-extrabold uppercase tracking-wider">🧩 ${esc(modeMeta.shortLabel)}</span>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-vermilion text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">🎓 ${esc(modeMeta.shortLabel)}</span>`;
 
           const badgeHtml =
             status === 'approved'
@@ -400,7 +403,7 @@ function renderMyProgramsTab(host) {
                     ${status === 'approved' && isProgramContentVisibleToMember(program)
               ? `
                       <a href="/classroom.html?slug=${encodeURIComponent(program.slug)}" class="shadcn-btn shadcn-btn-primary rounded-full text-xs">
-                        ▶ Aula
+                        ${isWorkshop ? '✍ Ejercicios & Aula' : '▶ Aula Virtual'}
                       </a>
                       <div class="flex flex-wrap gap-1.5">
                         ${program.content_path && !program.content_path.includes('classroom.html')
@@ -1106,8 +1109,20 @@ async function renderAppView() {
     return;
   }
 
+  syncPortalMui({
+    loggedIn: true,
+    userName:
+      state.profile?.full_name ||
+      state.session.user.user_metadata?.full_name ||
+      state.session.user.user_metadata?.name ||
+      state.session.user.email ||
+      'Participante',
+    userEmail: state.session.user.email || ''
+  });
+
   await loadDashboardData();
   if (seq !== renderSeq) return;
+  syncPortalMui({ loggedIn: true });
 
   renderHeaderSummary();
   const requestedTab = params.get('tab');
@@ -1365,6 +1380,7 @@ function bindStaticEvents() {
 }
 
 async function init() {
+  initGlobalTheme();
   window.__fcPortalSetTab = setDashTab;
   window.__fcPortalSearch = (q) => {
     state.searchQuery = q || '';

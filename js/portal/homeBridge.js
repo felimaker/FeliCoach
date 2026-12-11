@@ -26,6 +26,7 @@ import {
   initAllLottieBadges,
   initGlobalScrollReveals
 } from '../shared/disruptiveMotion.js';
+import { initGlobalTheme } from '../shared/themeEngine.js';
 
 const isEn = document.documentElement.lang === 'en';
 const assetPrefix = window.location.pathname.includes('/en/') ? '../' : '';
@@ -362,6 +363,7 @@ async function handleHomeOAuthCallback() {
 }
 
 async function bootHomeBridge() {
+  initGlobalTheme();
   const redirected = await handleHomeOAuthCallback();
   if (redirected) return;
 

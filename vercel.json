@@ -1,4 +1,11 @@
 {
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "ig.felicoach.com" }],
+      "destination": "/ig/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
