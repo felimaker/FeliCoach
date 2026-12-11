@@ -20,6 +20,9 @@ import {
   getLinkedIdentities,
   linkSocialIdentity,
   saveSocialConnections,
+  inspectOAuthCallback,
+  cleanOAuthUrlParams,
+  consumeOAuthRedirectTarget,
   PROFILE_FIELD_LABELS
 } from './authService.js';
 import {
@@ -1378,7 +1381,19 @@ async function init() {
     mountThreeHeroCanvas(document.getElementById('portalThreeBackdrop'), { subtle: true });
     initAllLottieBadges();
     bindStaticEvents();
+    const oauthInfo = inspectOAuthCallback();
     state.session = await getCurrentSession().catch(() => null);
+
+    if (oauthInfo.hasTokenHash || oauthInfo.hasRecoveryHash || oauthInfo.errorMessage) {
+      cleanOAuthUrlParams();
+      consumeOAuthRedirectTarget();
+      if (oauthInfo.errorMessage) {
+        setAuthFeedback(oauthInfo.errorMessage, true);
+      }
+      if (oauthInfo.hasRecoveryHash && !new URLSearchParams(window.location.search).get('mode')) {
+        window.history.replaceState({}, '', '/portal.html?mode=update-password');
+      }
+    }
 
     onAuthChange(async (event, session) => {
       if (event === 'INITIAL_SESSION') return;

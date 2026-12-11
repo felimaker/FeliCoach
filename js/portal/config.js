@@ -13,7 +13,7 @@ export const SUPABASE_CONFIG = {
 
 export const MASTER_ADMIN_EMAILS = (
   import.meta.env.VITE_ADMIN_EMAILS ||
-  'felicoach@gmail.com,carlos@felicoach.com,info@felicoach.com'
+  'felicoach@gmail.com'
 )
   .split(',')
   .map((e) => e.trim().toLowerCase())

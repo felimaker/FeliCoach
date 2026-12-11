@@ -10,6 +10,9 @@ import {
   signOutUser,
   getUserProfile,
   isAdminUser,
+  inspectOAuthCallback,
+  cleanOAuthUrlParams,
+  consumeOAuthRedirectTarget,
   PROFILE_FIELD_LABELS
 } from '/js/portal/authService.js';
 import { getAdminUrl } from '/js/portal/config.js';
@@ -2772,7 +2775,20 @@ async function initAdmin() {
   });
 
   try {
+    const oauthInfo = inspectOAuthCallback();
     state.session = await getCurrentSession().catch(() => null);
+    if (oauthInfo.hasTokenHash || oauthInfo.errorMessage) {
+      cleanOAuthUrlParams();
+      consumeOAuthRedirectTarget();
+      if (oauthInfo.errorMessage) {
+        const fb = document.getElementById('adminGateFeedback');
+        if (fb) {
+          fb.hidden = false;
+          fb.className = 'px-4 py-3 rounded-2xl text-xs font-medium bg-red-50 text-red-900 border border-red-200';
+          fb.textContent = oauthInfo.errorMessage;
+        }
+      }
+    }
     onAuthChange(async (event, session) => {
       if (event === 'INITIAL_SESSION') return;
       state.session = session;

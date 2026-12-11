@@ -10,7 +10,10 @@ import {
   signUpWithEmail,
   signInWithEmail,
   sendPasswordReset,
-  getUserProfile
+  getUserProfile,
+  inspectOAuthCallback,
+  cleanOAuthUrlParams,
+  consumeOAuthRedirectTarget
 } from './authService.js';
 import { fetchCourses, subscribeToContent } from './coursesService.js';
 import { getPortalUrl } from './config.js';
@@ -327,7 +330,41 @@ async function syncNavAuthButtons(session) {
   });
 }
 
+async function handleHomeOAuthCallback() {
+  const { hasTokenHash, hasRecoveryHash, errorMessage } = inspectOAuthCallback();
+  if (!hasTokenHash && !hasRecoveryHash && !errorMessage) return false;
+
+  if (errorMessage) {
+    cleanOAuthUrlParams();
+    openAuthModal('signin');
+    setModalAlert(errorMessage, true);
+    return false;
+  }
+
+  try {
+    const session = await getCurrentSession();
+    cleanOAuthUrlParams();
+
+    if (hasRecoveryHash) {
+      window.location.replace(getPortalUrl('?mode=update-password'));
+      return true;
+    }
+
+    if (session?.user) {
+      const target = consumeOAuthRedirectTarget(getPortalUrl());
+      window.location.replace(target);
+      return true;
+    }
+  } catch {
+    cleanOAuthUrlParams();
+  }
+  return false;
+}
+
 async function bootHomeBridge() {
+  const redirected = await handleHomeOAuthCallback();
+  if (redirected) return;
+
   // Iniciar Stack 4D: Three.js Hero WebGL + Anime.js + Lottie Web + Motion Scroll Reveals
   const heroSection = document.getElementById('top') || document.querySelector('main > section, section');
   if (heroSection) {

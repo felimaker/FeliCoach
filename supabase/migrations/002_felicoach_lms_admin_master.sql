@@ -30,10 +30,11 @@ create table if not exists public.admin_emails (
 
 insert into public.admin_emails (email, note)
 values
-  ('felicoach@gmail.com', 'Cuenta Principal Git / Carlos Molano'),
-  ('carlos@felicoach.com', 'Dirección FeliCoach'),
-  ('info@felicoach.com', 'Administración FeliCoach')
+  ('felicoach@gmail.com', 'Cuenta Principal Master / Carlos Molano')
 on conflict (email) do nothing;
+
+delete from public.admin_emails
+where lower(email) in ('carlos@felicoach.com', 'info@felicoach.com');
 
 -- ----------------------------------------------------------------------------
 -- 1. PERFILES DE USUARIO (profiles) + AUTO-ASIGNACIÓN DE ROL ADMIN MASTER
@@ -1252,6 +1253,7 @@ create trigger trg_guard_profile_role
 
 -- Restringir SELECT de certificate_requests para evitar enumeración pública de PII
 drop policy if exists "Lectura de certificados propios, firmados o admin" on public.certificate_requests;
+drop policy if exists "Lectura de certificados propios o admin" on public.certificate_requests;
 create policy "Lectura de certificados propios o admin"
   on public.certificate_requests for select
   to authenticated

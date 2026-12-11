@@ -29,11 +29,72 @@ export function onAuthChange(callback) {
   });
 }
 
+const OAUTH_REDIRECT_KEY = 'fc_oauth_redirect_target';
+
+export function inspectOAuthCallback() {
+  if (typeof window === 'undefined') {
+    return { hasTokenHash: false, hasRecoveryHash: false, errorMessage: '' };
+  }
+  const hashRaw = window.location.hash ? window.location.hash.replace(/^#/, '') : '';
+  const hashParams = new URLSearchParams(hashRaw);
+  const searchParams = new URLSearchParams(window.location.search);
+
+  const hasTokenHash =
+    hashParams.has('access_token') ||
+    hashParams.has('refresh_token') ||
+    hashParams.has('provider_token');
+  const hasRecoveryHash = hashParams.get('type') === 'recovery';
+  const errorMessage =
+    hashParams.get('error_description') ||
+    hashParams.get('error') ||
+    searchParams.get('error_description') ||
+    searchParams.get('error') ||
+    '';
+
+  return { hasTokenHash, hasRecoveryHash, errorMessage };
+}
+
+export function cleanOAuthUrlParams() {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  ['error', 'error_code', 'error_description'].forEach((key) => url.searchParams.delete(key));
+  url.hash = '';
+  window.history.replaceState({}, document.title, `${url.pathname}${url.search}`);
+}
+
+export function consumeOAuthRedirectTarget(fallbackUrl = getPortalUrl()) {
+  if (typeof window === 'undefined') return fallbackUrl;
+  try {
+    const saved = sessionStorage.getItem(OAUTH_REDIRECT_KEY);
+    sessionStorage.removeItem(OAUTH_REDIRECT_KEY);
+    if (saved) {
+      const parsed = new URL(saved, window.location.origin);
+      if (parsed.origin === window.location.origin) {
+        return parsed.href;
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return fallbackUrl;
+}
+
 export async function signInWithGoogle(redirectUrl = getPortalUrl()) {
+  let targetUrl = redirectUrl;
+  if (typeof window !== 'undefined') {
+    try {
+      const parsed = new URL(redirectUrl, window.location.origin);
+      targetUrl = parsed.origin === window.location.origin ? parsed.href : getPortalUrl();
+      sessionStorage.setItem(OAUTH_REDIRECT_KEY, targetUrl);
+    } catch {
+      targetUrl = getPortalUrl();
+    }
+  }
+
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: redirectUrl,
+      redirectTo: targetUrl,
       queryParams: {
         access_type: 'offline',
         prompt: 'select_account'
