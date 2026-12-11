@@ -83,7 +83,7 @@ export const SEED_SOCIAL_LINKS = [
     id: 'sl-whatsapp',
     slug: 'whatsapp-directo',
     title: 'WhatsApp',
-    subtitle: 'Atención directa (+1 469-559-6166) para dudas, inscripciones o información.',
+    subtitle: 'Atención directa vía WhatsApp para dudas, inscripciones o información.',
     badge: 'Directo',
     url: 'https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20desde%20felicoach.com%2Finstagram%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n.',
     image_url: '',
@@ -194,6 +194,9 @@ function normalizeLegacySocialLinks(rows = []) {
     }
     if (next.slug === 'whatsapp-directo' && /Hablar por WhatsApp/i.test(next.title || '')) {
       next.title = 'WhatsApp';
+    }
+    if (next.subtitle && /469[-.\s]?559[-.\s]?6166/i.test(next.subtitle)) {
+      next.subtitle = next.subtitle.replace(/\(\+?1?\s*469[-.\s]?559[-.\s]?6166\)\s*/g, '').replace(/\+?1?\s*469[-.\s]?559[-.\s]?6166/g, 'WhatsApp');
     }
     if (shouldSwapFeatured && next.slug === 'pack-videos') {
       next.is_featured = false;

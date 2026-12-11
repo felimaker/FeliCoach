@@ -290,36 +290,88 @@ export function initGlobalScrollReveals(customSelector = '') {
   if (prefersReducedMotion()) return;
   const selector =
     customSelector ||
-    'section[id]:not(#top), [data-motion-reveal], [data-reveal], .bento-card, .shadcn-card, article';
+    'section[id]:not(#top), [data-motion-reveal], [data-reveal], [data-slide-left], [data-slide-right], [data-slide-up], .bento-card, .shadcn-card, .service-pillar-card, article';
 
   const elements = Array.from(document.querySelectorAll(selector));
   elements.forEach((el, idx) => {
     if (el.dataset.motionRevealBound) return;
     const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.85 && window.scrollY < 40) {
+    if (rect.top < window.innerHeight * 0.88 && window.scrollY < 40) {
       el.dataset.motionRevealBound = '1';
       return;
     }
 
+    const slideX = el.hasAttribute('data-slide-left')
+      ? -36
+      : el.hasAttribute('data-slide-right')
+        ? 36
+        : 0;
+    const slideY = slideX !== 0 ? 10 : 30;
+
     el.dataset.motionRevealBound = '1';
     el.style.opacity = '0';
-    el.style.transform = 'translateY(26px)';
+    el.style.transform = `translate3d(${slideX}px, ${slideY}px, 0) scale(0.985)`;
 
     inView(
       el,
       () => {
         motionAnimate(
           el,
-          { opacity: [0, 1], y: [26, 0] },
           {
-            duration: 0.6,
-            delay: Math.min((idx % 4) * 0.06, 0.2),
+            opacity: [0, 1],
+            x: [slideX, 0],
+            y: [slideY, 0],
+            scale: [0.985, 1]
+          },
+          {
+            duration: 0.68,
+            delay: Math.min((idx % 5) * 0.065, 0.26),
             ease: [0.22, 1, 0.36, 1]
           }
         );
       },
-      { amount: 0.1 }
+      { amount: 0.08 }
     );
+  });
+
+  initProInteractiveCards();
+}
+
+export function initProInteractiveCards() {
+  if (prefersReducedMotion() || typeof document === 'undefined') return;
+
+  // Flotación suave en badges y píldoras pro
+  document.querySelectorAll('[data-float-motion]').forEach((el, idx) => {
+    if (el.dataset.floatBound) return;
+    el.dataset.floatBound = '1';
+    try {
+      animeAnimate(el, {
+        translateY: [-4, 4],
+        duration: 2400 + (idx % 3) * 350,
+        delay: idx * 140,
+        direction: 'alternate',
+        loop: true,
+        ease: 'inOutSine'
+      });
+    } catch {
+      // fallback
+    }
+  });
+
+  // Micro-inclinación 3D sutil y sombra dinámica en tarjetas Pro
+  document.querySelectorAll('.bento-card, .service-pillar-card, .pro-depth-card').forEach((card) => {
+    if (card.dataset.tiltBound) return;
+    card.dataset.tiltBound = '1';
+    card.addEventListener('pointermove', (e) => {
+      if (window.innerWidth < 768) return;
+      const r = card.getBoundingClientRect();
+      const rx = ((e.clientY - r.top) / r.height - 0.5) * -3.5;
+      const ry = ((e.clientX - r.left) / r.width - 0.5) * 3.5;
+      card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-5px)`;
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.transform = '';
+    });
   });
 }
 

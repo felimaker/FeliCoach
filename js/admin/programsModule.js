@@ -180,9 +180,14 @@ function renderCatalogGrid(host, ctx) {
                               }
                               <span class="px-2.5 py-0.5 rounded-full bg-white/95 text-obsidian text-[10px] font-bold">${esc(meta.shortLabel)}</span>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                              activeNow ? 'bg-emerald-500 text-white' : 'bg-black/60 text-white/80'
-                            }">${activeNow ? '● Activo' : 'Borrador / Cerrado'}</span>
+                            <div class="flex items-center gap-1.5">
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                p.registration_open ? 'bg-sky-500 text-white' : 'bg-emerald-600 text-white'
+                              }">${p.registration_open ? 'Registro Web' : 'WhatsApp Info'}</span>
+                              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                activeNow ? 'bg-emerald-500 text-white' : 'bg-black/60 text-white/80'
+                              }">${activeNow ? '● Activo' : 'Borrador / Cerrado'}</span>
+                            </div>
                           </div>
                           <div class="absolute bottom-3 left-4 right-4 text-white">
                             <span class="text-[10px] font-mono uppercase tracking-wider text-champagne-light block">
@@ -503,9 +508,12 @@ function renderDetailTabConfig(prog, ctx) {
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-alabaster">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-alabaster">
         <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
           <input type="checkbox" name="is_public" ${prog.is_public ? 'checked' : ''} class="accent-obsidian" /> Visible en catálogo público
+        </label>
+        <label class="inline-flex items-center gap-2 font-semibold cursor-pointer text-emerald-900">
+          <input type="checkbox" name="registration_open" ${prog.registration_open ? 'checked' : ''} class="accent-emerald-600" /> Registro público activo ("Registrarse")
         </label>
         <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
           <input type="checkbox" name="show_public_qr" ${prog.show_public_qr !== false ? 'checked' : ''} class="accent-obsidian" /> Landing Pública + QR activos
@@ -1293,6 +1301,7 @@ function renderCourseDetailWorkspace(host, ctx, prog) {
           start_date: sd ? new Date(`${sd}T00:00:00-05:00`).toISOString() : prog.start_date,
           end_date: ed ? new Date(`${ed}T23:59:59-05:00`).toISOString() : prog.end_date,
           is_public: fd.get('is_public') === 'on',
+          registration_open: fd.get('registration_open') === 'on',
           show_public_qr: fd.get('show_public_qr') === 'on',
           has_certificate: fd.get('has_certificate') === 'on',
           ally_ids: allyIds.length ? allyIds : prog.ally_ids,

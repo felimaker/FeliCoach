@@ -210,6 +210,14 @@ function PortalMuiApp() {
                   primary={t.fullLabel}
                   slotProps={{ primary: { sx: { fontSize: '0.82rem', fontWeight: selected ? 700 : 600 } } }}
                 />
+                {t.id === 'profile' && Number(uiState.missingProfileCount || 0) > 0 && (
+                  <Chip
+                    label={uiState.missingProfileCount}
+                    size="small"
+                    color="warning"
+                    sx={{ height: 20, fontSize: '0.68rem', fontWeight: 800 }}
+                  />
+                )}
               </ListItemButton>
             );
           })}
@@ -407,6 +415,17 @@ function PortalMuiApp() {
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+            {uiState.loggedIn && Number(uiState.missingProfileCount || 0) > 0 && (
+              <Button
+                size="small"
+                variant="contained"
+                color="warning"
+                onClick={() => handleTabChange('profile')}
+                sx={{ fontSize: '0.72rem', fontWeight: 800, borderRadius: '999px', px: 1.5 }}
+              >
+                {isDesktop ? `Completa tu perfil (${uiState.missingProfileCount})` : 'Perfil !'}
+              </Button>
+            )}
             {uiState.loggedIn && uiState.isAdmin && (
               <Button
                 id="adminSwitchBtn"

@@ -143,6 +143,9 @@ async function loadDashboardData() {
 }
 
 function syncPortalMui(overrides = {}) {
+  const missing = state.profile
+    ? getMissingProfileFields(state.profile, ['full_name', 'document_id', 'phone', 'city', 'profession'])
+    : [];
   const detail = {
     loggedIn: Boolean(state.session?.user),
     isAdmin: state.isAdmin,
@@ -150,6 +153,7 @@ function syncPortalMui(overrides = {}) {
     userName: state.profile?.full_name || 'Participante',
     userEmail: state.profile?.email || state.session?.user?.email || '',
     searchQuery: state.searchQuery,
+    missingProfileCount: missing.length,
     ...overrides
   };
   window.__fcPortalLastMuiState = detail;
@@ -213,22 +217,55 @@ function renderHeaderSummary() {
     'city',
     'profession'
   ]);
+  const completedCount = 5 - missing.length;
+  const completePct = Math.round((completedCount / 5) * 100);
   const alertWrap = document.getElementById('profileAlertWrap');
+  const existingNotice = document.getElementById('fcProfileNoticeBanner');
+  if (existingNotice) existingNotice.remove();
+
   if (missing.length > 0) {
     const names = missing.map((m) => PROFILE_FIELD_LABELS[m]).join(', ');
     alertWrap.innerHTML = `
-      <button type="button" id="completeProfileBannerBtn" class="w-full sm:w-auto text-left px-4 py-3 rounded-2xl bg-amber-50 border border-amber-300/70 text-amber-950 text-xs cursor-pointer hover:bg-amber-100/70 transition-colors">
-        <strong class="block font-bold">Completa tu perfil para certificados</strong>
-        <span class="text-amber-900/80">Falta: ${esc(names)} →</span>
+      <button type="button" id="completeProfileBannerBtn" class="fc-profile-alert-pulse w-full sm:w-auto text-left px-4 py-3 rounded-2xl bg-amber-50 border-2 border-amber-400 text-amber-950 text-xs cursor-pointer hover:bg-amber-100 transition-colors shadow-md">
+        <strong class="block font-bold">⚠ Perfil ${completePct}% · Faltan datos</strong>
+        <span class="text-amber-900/85">Completa: ${esc(names)} →</span>
       </button>
     `;
     document.getElementById('completeProfileBannerBtn')?.addEventListener('click', () => {
       setDashTab('profile');
     });
+
+    const dashHost = document.getElementById('dashViewHost');
+    if (dashHost?.parentElement) {
+      const notice = document.createElement('div');
+      notice.id = 'fcProfileNoticeBanner';
+      notice.className = 'rounded-3xl bg-amber-50 border-2 border-amber-300 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md fc-profile-alert-pulse';
+      notice.innerHTML = `
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">Anuncio Importante</span>
+            <span class="text-xs font-bold text-amber-950">Tu perfil está al ${completePct}%</span>
+          </div>
+          <p class="text-xs sm:text-sm text-amber-950 font-medium">
+            Es obligatorio completar todos tus datos (<strong>${esc(names)}</strong>) para habilitar tus accesos, seguimiento personalizado y certificados oficiales.
+          </p>
+        </div>
+        <button type="button" id="btnGoFillProfileNow" class="shadcn-btn bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-full px-5 py-2.5 text-xs shrink-0 shadow cursor-pointer">
+          Completar Mi Perfil Ahora →
+        </button>
+      `;
+      dashHost.parentElement.insertBefore(notice, dashHost);
+      notice.querySelector('#btnGoFillProfileNow')?.addEventListener('click', () => setDashTab('profile'));
+    }
+
+    if (!sessionStorage.getItem('fc_profile_reminded') && state.activeTab !== 'profile') {
+      sessionStorage.setItem('fc_profile_reminded', '1');
+      showToast(`Anuncio: completa tu perfil (${names}) para habilitar certificados.`, 'error');
+    }
   } else {
     alertWrap.innerHTML = `
       <div class="px-4 py-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
-        ✓ Perfil completo para certificados
+        ✓ Perfil 100% completo y verificado
       </div>
     `;
   }
@@ -537,7 +574,9 @@ function renderAvailableTab(host) {
               ? `<a href="/classroom.html?slug=${encodeURIComponent(program.slug)}" class="shadcn-btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-xs">Acceso Aprobado · Abrir Aula →</a>`
               : access?.status === 'pending'
                 ? `<span class="px-4 py-2 rounded-full bg-amber-400/20 text-amber-200 font-bold text-xs">Solicitud en revisión</span>`
-                : `<button type="button" data-join-prog="${esc(program.id)}" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full text-xs">${pricing.billing_type === 'one_time' || pricing.billing_type === 'subscription' ? 'Inscribirme y Registrar Pago →' : 'Solicitar Inscripción →'}</button>`
+                : program.registration_open
+                  ? `<button type="button" data-join-prog="${esc(program.id)}" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full text-xs">${pricing.billing_type === 'one_time' || pricing.billing_type === 'subscription' ? 'Registrarse y Activar →' : 'Registrarse →'}</button>`
+                  : `<a href="https://wa.me/14695596166?text=${encodeURIComponent(`Hola Carlos, vengo desde Mi Portal y quiero más información sobre: ${program.title}.`)}" target="_blank" rel="noopener noreferrer" class="shadcn-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full text-xs font-bold shadow-md">Más información (WhatsApp) →</a>`
             }
                     </div>
                   </div>

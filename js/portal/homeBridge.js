@@ -16,6 +16,7 @@ import {
   consumeOAuthRedirectTarget
 } from './authService.js';
 import { fetchCourses, subscribeToContent } from './coursesService.js';
+import { fetchPrograms } from '../shared/lmsService.js';
 import { getPortalUrl } from './config.js';
 import { openQrDialogForProgram, generateQrDataUrl, getProgramRegistrationUrl } from '../shared/qrHelper.js';
 import { animateSectionScrollReveals, pulseSuccess } from './motionEffects.js';
@@ -24,7 +25,8 @@ import {
   runAnimeHeroSequence,
   initAnimeScrollCounters,
   initAllLottieBadges,
-  initGlobalScrollReveals
+  initGlobalScrollReveals,
+  initProInteractiveCards
 } from '../shared/disruptiveMotion.js';
 import { initGlobalTheme } from '../shared/themeEngine.js';
 
@@ -59,58 +61,96 @@ const t = isEn
 
 let activeSession = null;
 
-// 1. Renderizar Sección de Cursos Online en Landing (#homeCoursesGrid)
+const WA_SVG_ICON = '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.78 14.05c-.24.68-1.39 1.29-1.93 1.37-.5.07-1.13.1-1.83-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.83 2.02.9 2.17.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.35.07.12.07.72-.17 1.4Z"/></svg>';
+
+// 1. Renderizar Sección de Cursos y Talleres en Landing (#homeCoursesGrid)
+//    Solo muestra "Registrarse" si `registration_open === true` en Admin.
+//    De lo contrario muestra "Más información" directo a WhatsApp.
 async function initHomeCourses() {
   const grid = document.getElementById('homeCoursesGrid');
   if (!grid) return;
 
-  const courses = await fetchCourses();
-  grid.innerHTML = courses.map(c => {
-    const imgSrc = (c.cover_url.startsWith('http') || c.cover_url.startsWith('/'))
-      ? c.cover_url
-      : `${assetPrefix}${c.cover_url}`;
+  let programs = [];
+  try {
+    programs = await fetchPrograms({ includeHidden: false });
+  } catch {
+    programs = [];
+  }
+  if (!programs.length) {
+    programs = await fetchCourses().catch(() => []);
+  }
+
+  grid.innerHTML = programs.map((c, idx) => {
+    const rawCover = c.cover_url || '/images/gallery/Entrenamientos/felicoach_02.jpg';
+    const imgSrc = (rawCover.startsWith('http') || rawCover.startsWith('/'))
+      ? rawCover
+      : `${assetPrefix}${rawCover}`;
+    const regOpen = c.registration_open === true;
+    const isWorkshop = c.kind === 'workshop' || c.delivery_mode === 'select_workshop' || c.delivery_mode === 'select_corporate';
+    const typeLabel = isWorkshop
+      ? (isEn ? 'Workshop' : 'Taller')
+      : (isEn ? 'Course' : 'Curso');
+    const waText = encodeURIComponent(
+      isEn
+        ? `Hi Carlos, I'm on FeliCoach (${document.title}) and want more information about: ${c.title}.`
+        : `Hola Carlos, vengo desde FeliCoach (Cursos y Talleres) y quiero más información sobre: ${c.title}.`
+    );
+    const waHref = `https://wa.me/14695596166?text=${waText}`;
+    const detailUrl = c.presentation_path || c.content_path || c.premium_url || '';
+    const slideAttr = idx % 2 === 0 ? 'data-slide-left' : 'data-slide-right';
+
     return `
-      <article data-motion-reveal class="bento-card bg-white rounded-[2rem] overflow-hidden border ${c.is_premium ? 'border-vermilion/40 ring-2 ring-champagne/40' : 'border-obsidian/10'} flex flex-col justify-between shadow-sm">
+      <article ${slideAttr} data-motion-reveal class="pro-depth-card bento-card bg-white rounded-[2rem] overflow-hidden border ${c.is_flagship || c.is_premium ? 'border-vermilion/40 ring-2 ring-champagne/45' : 'border-obsidian/10'} flex flex-col justify-between">
         <div>
-          <div class="relative h-44 bg-charcoal overflow-hidden">
+          <div class="relative h-48 bg-charcoal overflow-hidden">
             <img src="${imgSrc}" alt="${c.title}" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-500" />
-            <span class="absolute top-3 left-3 px-3 py-1 rounded-full ${c.is_premium ? 'bg-vermilion text-white' : 'bg-obsidian/85 text-champagne'} backdrop-blur-md font-display text-[10px] font-bold uppercase tracking-wider">
-              ${c.badge || 'Certificable'}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20"></div>
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full ${c.is_flagship || c.is_premium ? 'bg-vermilion text-white' : 'bg-obsidian/85 text-champagne'} backdrop-blur-md font-display text-[10px] font-bold uppercase tracking-wider shadow">
+              ${c.badge || `${typeLabel} · ${c.duration_hours || 8}h`}
+            </span>
+            <span class="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full bg-white/90 text-obsidian font-display text-[10px] font-bold">
+              ${regOpen ? (isEn ? 'Open Registration' : 'Inscripción Abierta') : (isEn ? 'Info via WhatsApp' : 'Info vía WhatsApp')}
             </span>
           </div>
           <div class="p-6">
-            <div class="text-[11px] font-display font-bold uppercase tracking-wider text-vermilion">${c.categoryLabel || c.category}</div>
+            <div class="text-[11px] font-display font-bold uppercase tracking-wider text-vermilion">${c.categoryLabel || c.category || typeLabel}</div>
             <h3 class="font-display font-bold text-lg sm:text-xl text-obsidian mt-1 leading-snug">${c.title}</h3>
-            <p class="text-xs sm:text-sm text-obsidian/70 mt-2 leading-relaxed">${c.subtitle}</p>
+            <p class="text-xs sm:text-sm text-obsidian/70 mt-2 leading-relaxed line-clamp-2">${c.subtitle || c.description || ''}</p>
           </div>
         </div>
         <div class="px-6 pb-6 pt-3 border-t border-obsidian/10 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
             ${
-              c.show_public_qr !== false && c.access_code
-                ? `<button type="button" data-home-qr="${c.slug}" title="Proyectar QR de registro (${c.access_code})" class="w-12 h-12 rounded-xl border border-obsidian/15 bg-white p-1 shrink-0 hover:border-obsidian transition-colors cursor-pointer flex items-center justify-center">
+              regOpen && c.show_public_qr !== false && c.access_code
+                ? `<button type="button" data-home-qr="${c.slug}" title="Proyectar QR de registro" class="w-11 h-11 rounded-xl border border-obsidian/15 bg-white p-1 shrink-0 hover:border-obsidian transition-colors cursor-pointer flex items-center justify-center">
                     <img data-home-qr-img="${c.slug}" alt="QR ${c.access_code}" class="w-full h-full object-contain" />
                   </button>`
                 : ''
             }
             <div>
-              <span class="block text-xs text-obsidian/65 font-semibold">${c.modules_count || (c.syllabus || []).length} ${t.modules} · ${c.duration_hours}h</span>
-              ${c.show_public_qr !== false && c.access_code ? `<button type="button" data-home-qr="${c.slug}" class="text-[11px] font-bold text-vermilion hover:underline cursor-pointer">Proyectar QR (${c.access_code})</button>` : ''}
+              <span class="block text-xs text-obsidian/65 font-semibold">${c.modules_count || (c.syllabus || []).length || 4} ${t.modules} · ${c.duration_hours || 8}h</span>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            ${c.premium_url ? `<a href="${c.premium_url}" class="px-3.5 py-2 rounded-full border border-obsidian/20 hover:border-obsidian text-obsidian font-display font-bold text-xs transition-colors">Ver Currículo →</a>` : ''}
-            <a href="/portal.html?code=${encodeURIComponent(c.access_code || '')}&program=${encodeURIComponent(c.slug)}&mode=signup" class="px-4 py-2 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer">
-              Registrarme (${c.access_code || 'Curso'}) →
-            </a>
+            ${detailUrl ? `<a href="${detailUrl}" class="px-3.5 py-2 rounded-full border border-obsidian/20 hover:border-obsidian text-obsidian font-display font-bold text-xs transition-colors">${isEn ? 'View Details' : 'Ver detalles'}</a>` : ''}
+            ${
+              regOpen
+                ? `<a href="/portal.html?code=${encodeURIComponent(c.access_code || '')}&program=${encodeURIComponent(c.slug)}&mode=signup" class="px-4 py-2 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer shadow-md">
+                    ${isEn ? 'Register' : 'Registrarse'} →
+                  </a>`
+                : `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-xs transition-all shadow-md hover:shadow-lg cursor-pointer">
+                    ${WA_SVG_ICON}
+                    <span>${isEn ? 'More Info' : 'Más información'}</span>
+                  </a>`
+            }
           </div>
         </div>
       </article>
     `;
   }).join('');
 
-  courses.forEach(async c => {
-    if (c.show_public_qr === false || !c.access_code) return;
+  programs.forEach(async c => {
+    if (c.registration_open !== true || c.show_public_qr === false || !c.access_code) return;
     const img = grid.querySelector(`[data-home-qr-img="${c.slug}"]`);
     if (img) {
       img.src = await generateQrDataUrl(getProgramRegistrationUrl(c)).catch(() => '');
@@ -120,23 +160,13 @@ async function initHomeCourses() {
   grid.querySelectorAll('[data-home-qr]').forEach(btn => {
     btn.addEventListener('click', () => {
       const slug = btn.dataset.homeQr;
-      const found = courses.find(x => x.slug === slug);
+      const found = programs.find(x => x.slug === slug);
       if (found) openQrDialogForProgram(found);
     });
   });
 
-  grid.querySelectorAll('[data-home-course]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const slug = btn.dataset.homeCourse;
-      if (activeSession?.user) {
-        window.location.href = getPortalUrl(`?course=${encodeURIComponent(slug)}&view=classroom`);
-      } else {
-        openAuthModal('signup', slug);
-      }
-    });
-  });
-
   animateSectionScrollReveals('#homeCoursesGrid [data-motion-reveal]');
+  initProInteractiveCards();
 }
 
 // 2. Suscripción Directa a Contenido Estratégico (#homeSubForm)
@@ -324,10 +354,9 @@ async function syncNavAuthButtons(session) {
     btns.forEach(b => { b.textContent = t.enterAcademy; });
     return;
   }
-  const profile = await getUserProfile(session.user);
-  const shortName = (profile?.full_name || session.user.email || '').split(' ')[0];
+  await getUserProfile(session.user).catch(() => null);
   btns.forEach(b => {
-    b.textContent = shortName ? `${t.myPortal} · ${shortName}` : t.myPortal;
+    b.textContent = t.myPortal;
   });
 }
 

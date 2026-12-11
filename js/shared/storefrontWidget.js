@@ -296,26 +296,23 @@ export async function mountStorefront(containerId = 'fc-storefront-root') {
                         .join('')}
                     </div>
 
-                    <form id="fcStoreCheckoutForm" class="space-y-3 pt-3 border-t border-obsidian/10 text-xs">
-                      <h5 class="font-display font-bold text-sm text-obsidian">Datos de Envío y Facturación</h5>
-                      <input name="customer_name" type="text" required placeholder="Nombre completo *" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster" />
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <input name="customer_email" type="email" required placeholder="Correo electrónico *" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster" />
-                        <input name="customer_phone" type="tel" required placeholder="WhatsApp / Teléfono *" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster" />
-                      </div>
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <input name="customer_city" type="text" required placeholder="Ciudad / País *" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster" />
-                        <select name="payment_method" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster font-semibold">
-                          <option value="checkout_link">Pago Online / Enlace</option>
-                          <option value="zelle">Zelle / Transferencia</option>
-                          <option value="whatsapp">Coordinar por WhatsApp</option>
-                        </select>
-                      </div>
-                      <input name="shipping_address" type="text" placeholder="Dirección física (si incluye libro impreso)" class="w-full px-3.5 py-2.5 rounded-xl border border-obsidian/15 bg-alabaster" />
-                      <button type="submit" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full w-full text-xs cursor-pointer">
-                        Finalizar Pedido (${formatMoney(totalAmt, cur)}) →
-                      </button>
-                    </form>
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3 text-xs">
+                      <p class="font-bold text-emerald-950">Solicita tu pedido directamente por WhatsApp</p>
+                      <p class="text-emerald-900">Te enviaremos la disponibilidad, costo de envío o enlace de pago inmediato.</p>
+                      <a
+                        href="https://wa.me/${esc(String(settings.whatsapp_number || '14695596166').replace(/\D/g, ''))}?text=${encodeURIComponent(
+                          `Hola Carlos, vengo desde FeliCoach Store y quiero solicitar:\n${cart
+                            .map((i) => `- ${i.qty}x ${i.title} (${i.variant_label})`)
+                            .join('\n')}\nTotal estimado: ${formatMoney(totalAmt, cur)}`
+                        )}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="shadcn-btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-full w-full text-xs font-bold shadow-md"
+                      >
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.78 14.05c-.24.68-1.39 1.29-1.93 1.37-.5.07-1.13.1-1.83-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.83 2.02.9 2.17.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.35.07.12.07.72-.17 1.4Z"/></svg>
+                        <span>Solicitar por WhatsApp (${formatMoney(totalAmt, cur)}) →</span>
+                      </a>
+                    </div>
                   `
               }
             </div>

@@ -367,6 +367,7 @@ function openProgramModal(program = null) {
     form.elements.duration_hours.value = program.duration_hours || 8;
     form.elements.status.value = program.status || 'active';
     form.elements.is_public.checked = program.is_public !== false;
+    if (form.elements.registration_open) form.elements.registration_open.checked = Boolean(program.registration_open);
     form.elements.has_certificate.checked = program.has_certificate !== false;
     if (form.elements.show_public_qr) form.elements.show_public_qr.checked = program.show_public_qr !== false;
   } else {
@@ -2709,6 +2710,7 @@ function bindModalForms() {
           duration_hours: Number(fd.get('duration_hours') || 8),
           status: fd.get('status'),
           is_public: fd.get('is_public') === 'on',
+          registration_open: fd.get('registration_open') === 'on',
           has_certificate: hasCert,
           show_public_qr: fd.get('show_public_qr') === 'on',
           template_id: fd.get('template_id') || null,

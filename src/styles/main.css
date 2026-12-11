@@ -237,7 +237,19 @@ h1, h2, h3, h4, .font-display {
   color: var(--card-foreground);
   border: 1px solid var(--border);
   border-radius: 1.25rem;
-  box-shadow: 0 1px 3px rgba(9, 9, 11, 0.04), 0 8px 24px -12px rgba(9, 9, 11, 0.08);
+  box-shadow:
+    0 2px 6px -1px rgba(9, 9, 11, 0.05),
+    0 12px 28px -10px rgba(9, 9, 11, 0.10),
+    0 0 0 1px rgba(9, 9, 11, 0.02);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 220ms ease;
+}
+
+.shadcn-card:hover {
+  box-shadow:
+    0 10px 24px -6px rgba(9, 9, 11, 0.12),
+    0 24px 48px -14px rgba(9, 9, 11, 0.16);
 }
 
 .shadcn-input {
@@ -469,10 +481,38 @@ dialog::backdrop {
 }
 
 .fc-portal-card {
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, border-color 240ms ease;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease, border-color 260ms ease;
+  box-shadow: 0 4px 16px -6px rgba(9, 9, 11, 0.08), 0 14px 32px -14px rgba(9, 9, 11, 0.12);
 }
 
 .fc-portal-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 30px -12px rgba(9, 9, 11, 0.14);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px -10px rgba(9, 9, 11, 0.18), 0 28px 54px -18px rgba(9, 9, 11, 0.22);
+}
+
+.bento-card,
+.service-pillar-card,
+.pro-depth-card {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+  box-shadow:
+    0 4px 14px -4px rgba(9, 9, 11, 0.07),
+    0 16px 38px -14px rgba(9, 9, 11, 0.12);
+  will-change: transform;
+}
+
+.bento-card:hover,
+.service-pillar-card:hover,
+.pro-depth-card:hover {
+  box-shadow:
+    0 18px 40px -10px rgba(9, 9, 11, 0.16),
+    0 32px 64px -20px rgba(9, 9, 11, 0.22);
+}
+
+@keyframes fc-pulse-alert {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.35); }
+  50% { box-shadow: 0 0 0 8px rgba(217, 119, 6, 0); }
+}
+
+.fc-profile-alert-pulse {
+  animation: fc-pulse-alert 2.4s ease-in-out infinite;
 }

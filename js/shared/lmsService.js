@@ -302,6 +302,10 @@ function hydrateProgramWithSeed(row) {
     ...row,
     delivery_mode: mode,
     is_flagship: typeof row.is_flagship === 'boolean' ? row.is_flagship : Boolean(seed?.is_flagship),
+    registration_open:
+      typeof row.registration_open === 'boolean'
+        ? row.registration_open
+        : Boolean(seed?.registration_open),
     max_capacity: row.max_capacity ?? seed?.max_capacity ?? null,
     training_days:
       Array.isArray(row.training_days) && row.training_days.length > 0
@@ -389,6 +393,7 @@ export async function saveProgram(payload, actor) {
     category: payload.category || 'corporativo',
     duration_hours: Number(payload.duration_hours || 8),
     is_public: Boolean(payload.is_public),
+    registration_open: Boolean(payload.registration_open),
     has_certificate: hasCert,
     start_date: payload.start_date || new Date().toISOString(),
     end_date: payload.end_date || new Date(Date.now() + 7 * 86400000).toISOString(),
@@ -432,6 +437,7 @@ export async function saveProgram(payload, actor) {
       delete legacyPayload.training_days;
       delete legacyPayload.production_plan;
       delete legacyPayload.show_public_qr;
+      delete legacyPayload.registration_open;
       ({ data, error } = await supabase
         .from('programs')
         .upsert(legacyPayload, { onConflict: 'slug' })
