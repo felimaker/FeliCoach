@@ -1,7 +1,8 @@
 {
   "redirects": [
     { "source": "/instragram", "destination": "/instagram/", "permanent": true },
-    { "source": "/ig", "destination": "/instagram/", "permanent": true }
+    { "source": "/ig", "destination": "/instagram/", "permanent": true },
+    { "source": "/lp/:slug", "destination": "/instagram/:slug", "permanent": true }
   ],
   "headers": [
     {

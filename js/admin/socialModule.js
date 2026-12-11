@@ -24,10 +24,10 @@ let cachedSmtp = null;
 let loadedOnce = false;
 
 const URL_PRESETS = [
-  { label: 'Landing Pack Videos', url: '/lp/pack-videos.html' },
-  { label: 'Landing Curso IA', url: '/lp/curso-ia.html' },
-  { label: 'Landing Libros', url: '/lp/libros.html' },
-  { label: 'Landing Entrenamiento', url: '/lp/entrenamientos.html' },
+  { label: 'Landing Pack Videos', url: '/instagram/pack-videos.html' },
+  { label: 'Landing Curso IA', url: '/instagram/curso-ia.html' },
+  { label: 'Landing Libros', url: '/instagram/libros.html' },
+  { label: 'Landing Entrenamiento', url: '/instagram/entrenamientos.html' },
   { label: 'WhatsApp Oficial', url: 'https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20desde%20felicoach.com%2Finstagram' }
 ];
 
@@ -75,25 +75,23 @@ function renderMobilePreview(profile, links) {
           <div class="flex flex-col items-center text-center">
             <img src="${esc(profile.avatar_url || '/images/profile/carlos-molano.png')}" alt="${esc(profile.display_name || 'FeliCoach')}"
               class="w-16 h-16 rounded-full object-cover border-2 border-vermilion/80 shadow-lg" />
-            <p class="mt-2.5 text-sm font-bold tracking-tight">${esc(profile.display_name || 'Carlos Molano · FeliCoach')}</p>
+            <p class="mt-2.5 text-sm font-bold tracking-tight">${esc(profile.display_name || 'Carlos Molano')}</p>
             <p class="text-[11px] text-orange-400 font-semibold">${esc(profile.handle || '@felicoach')}</p>
             <p class="mt-1.5 text-[11px] text-slate-300 leading-relaxed">${esc(profile.bio || '')}</p>
           </div>
 
           <div class="mt-5 space-y-2.5">
             ${activeLinks
-              .map(
-                (l) => `
-              <div class="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 border ${
-                l.is_featured
-                  ? 'bg-gradient-to-r from-orange-500/25 to-amber-500/10 border-orange-400/50'
-                  : 'bg-white/10 border-white/15'
-              }">
-                ${
-                  l.image_url
-                    ? `<img src="${esc(l.image_url)}" alt="${esc(l.title)}" class="w-9 h-9 rounded-xl object-cover shrink-0 border border-white/20" />`
-                    : `<div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-xs font-bold shrink-0">★</div>`
-                }
+      .map(
+        (l) => `
+              <div class="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 border ${l.is_featured
+            ? 'bg-gradient-to-r from-orange-500/25 to-amber-500/10 border-orange-400/50'
+            : 'bg-white/10 border-white/15'
+          }">
+                ${l.image_url
+            ? `<img src="${esc(l.image_url)}" alt="${esc(l.title)}" class="w-9 h-9 rounded-xl object-cover shrink-0 border border-white/20" />`
+            : `<div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-xs font-bold shrink-0">★</div>`
+          }
                 <div class="min-w-0 flex-1 text-left">
                   ${l.badge ? `<span class="inline-block text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-orange-500 text-white mb-0.5">${esc(l.badge)}</span>` : ''}
                   <p class="text-xs font-bold leading-snug truncate">${esc(l.title)}</p>
@@ -102,21 +100,20 @@ function renderMobilePreview(profile, links) {
                 <span class="text-xs text-slate-300">→</span>
               </div>
             `
-              )
-              .join('')}
+      )
+      .join('')}
           </div>
 
-          ${
-            networks.length
-              ? `<div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap justify-center gap-2">
+          ${networks.length
+      ? `<div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap justify-center gap-2">
                   ${networks
-                    .map(
-                      (n) => `<span class="text-[10px] px-2.5 py-1 rounded-full bg-white/10 text-slate-200 font-medium">${esc(n.label)}</span>`
-                    )
-                    .join('')}
+        .map(
+          (n) => `<span class="text-[10px] px-2.5 py-1 rounded-full bg-white/10 text-slate-200 font-medium">${esc(n.label)}</span>`
+        )
+        .join('')}
                 </div>`
-              : ''
-          }
+      : ''
+    }
           <p class="mt-4 text-center text-[10px] text-slate-400">${esc(profile.footer_text || 'felicoach.com/instagram')}</p>
         </div>
       </div>
@@ -154,11 +151,11 @@ function renderLinkEditorCard(link, totalCount) {
         </div>
         <div class="sm:col-span-2">
           <label class="block text-xs font-semibold mb-1">URL de destino *</label>
-          <input name="url" required value="${esc(link.url || '')}" placeholder="/lp/pack-videos.html o https://..." class="shadcn-input w-full" />
+          <input name="url" required value="${esc(link.url || '')}" placeholder="/instagram/pack-videos.html o https://..." class="shadcn-input w-full" />
           <div class="mt-1.5 flex flex-wrap gap-1.5">
             ${URL_PRESETS.map(
-              (p) => `<button type="button" data-url-preset="${esc(p.url)}" class="text-[11px] px-2 py-0.5 rounded-md border border-border bg-muted/60 hover:bg-muted text-foreground">${esc(p.label)}</button>`
-            ).join('')}
+    (p) => `<button type="button" data-url-preset="${esc(p.url)}" class="text-[11px] px-2 py-0.5 rounded-md border border-border bg-muted/60 hover:bg-muted text-foreground">${esc(p.label)}</button>`
+  ).join('')}
           </div>
         </div>
         <div>
@@ -221,16 +218,15 @@ function renderLinksTab(profile, links) {
 
         <div class="space-y-3">
           ${sorted
-            .map(
-              (l, idx) => `
+      .map(
+        (l, idx) => `
             <div class="shadcn-card p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${l.is_active === false ? 'opacity-60' : ''}">
               <div class="flex items-center gap-3 flex-1 min-w-0">
                 <span class="w-7 h-7 rounded-lg bg-muted flex items-center justify-center text-xs font-bold shrink-0">#${idx + 1}</span>
-                ${
-                  l.image_url
-                    ? `<img src="${esc(l.image_url)}" alt="${esc(l.title)}" class="w-12 h-12 rounded-xl object-cover border border-border shrink-0" />`
-                    : `<div class="w-12 h-12 rounded-xl bg-muted flex items-center justify-center text-sm font-bold shrink-0">🔗</div>`
-                }
+                ${l.image_url
+            ? `<img src="${esc(l.image_url)}" alt="${esc(l.title)}" class="w-12 h-12 rounded-xl object-cover border border-border shrink-0" />`
+            : `<div class="w-12 h-12 rounded-xl bg-muted flex items-center justify-center text-sm font-bold shrink-0">🔗</div>`
+          }
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <p class="font-bold text-sm text-foreground truncate">${esc(l.title)}</p>
@@ -251,8 +247,8 @@ function renderLinksTab(profile, links) {
               </div>
             </div>
           `
-            )
-            .join('')}
+      )
+      .join('')}
         </div>
       </div>
       ${renderMobilePreview(profile, sorted)}
@@ -312,8 +308,8 @@ function renderProfileTab(profile, links) {
           </div>
           <div id="social-networks-rows" class="space-y-2">
             ${networks
-              .map(
-                (n, i) => `
+      .map(
+        (n, i) => `
               <div class="grid grid-cols-[120px_130px_1fr_auto] gap-2 items-center network-row" data-row-idx="${i}">
                 <input name="net_icon" value="${esc(n.icon || 'globe')}" placeholder="instagram/youtube" class="shadcn-input text-xs" />
                 <input name="net_label" value="${esc(n.label || '')}" placeholder="Etiqueta" class="shadcn-input text-xs" />
@@ -321,8 +317,8 @@ function renderProfileTab(profile, links) {
                 <button type="button" class="btn-remove-net shadcn-btn shadcn-btn-outline h-9 px-2.5 text-xs text-rose-600">✕</button>
               </div>
             `
-              )
-              .join('')}
+      )
+      .join('')}
           </div>
         </div>
 
@@ -342,11 +338,10 @@ function renderSmtpTab(smtp) {
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-base font-bold">Conexión SMTP Gmail para Formularios de Contacto</h3>
-            <p class="text-xs text-muted-foreground mt-0.5">Todos los formularios de tus Landing Pages (/lp/*.html) envían el lead aquí vía /api/send-contact.</p>
+            <p class="text-xs text-muted-foreground mt-0.5">Todos los formularios de tus Landing Pages (/instagram/*.html) guardan el lead aquí y abren WhatsApp.</p>
           </div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
-            smtp.hasAppPassword ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700'
-          }">${smtp.hasAppPassword ? 'App Password Guardado' : 'Pendiente App Password'}</span>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full ${smtp.hasAppPassword ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700'
+    }">${smtp.hasAppPassword ? 'App Password Guardado' : 'Pendiente App Password'}</span>
         </div>
 
         <div class="grid sm:grid-cols-2 gap-4">
@@ -371,7 +366,7 @@ function renderSmtpTab(smtp) {
           </div>
           <div>
             <label class="block text-xs font-semibold mb-1">Nombre del remitente</label>
-            <input name="senderName" value="${esc(smtp.senderName || 'Carlos Molano · FeliCoach')}" class="shadcn-input w-full" />
+            <input name="senderName" value="${esc(smtp.senderName || 'Carlos Molano')}" class="shadcn-input w-full" />
           </div>
           <div>
             <label class="block text-xs font-semibold mb-1">Correo receptor de leads</label>
@@ -411,11 +406,11 @@ function renderLeadsTab(leads, query) {
   const q = String(query || '').trim().toLowerCase();
   const filtered = q
     ? leads.filter((l) =>
-        [l.full_name, l.email, l.phone, l.interest, l.city_company, l.source_page, l.message]
-          .join(' ')
-          .toLowerCase()
-          .includes(q)
-      )
+      [l.full_name, l.email, l.phone, l.interest, l.city_company, l.source_page, l.message]
+        .join(' ')
+        .toLowerCase()
+        .includes(q)
+    )
     : leads;
 
   return `
@@ -428,28 +423,26 @@ function renderLeadsTab(leads, query) {
         <button type="button" id="btn-refresh-social-leads" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">Actualizar Leads</button>
       </div>
 
-      ${
-        filtered.length === 0
-          ? `<div class="shadcn-card p-10 text-center text-sm text-muted-foreground">No hay leads registrados todavía. Cuando alguien complete el formulario de cualquier landing (/lp/*.html), aparecerá aquí inmediatamente.</div>`
-          : `<div class="space-y-3">
+      ${filtered.length === 0
+      ? `<div class="shadcn-card p-10 text-center text-sm text-muted-foreground">No hay leads registrados todavía. Cuando alguien complete el formulario de cualquier landing (/instagram/*.html), aparecerá aquí inmediatamente.</div>`
+      : `<div class="space-y-3">
               ${filtered
-                .map((lead) => {
-                  const st = LEAD_STATUS_META[lead.status] || LEAD_STATUS_META.new;
-                  const cleanPhone = String(lead.phone || '').replace(/\D/g, '');
-                  const waHref = cleanPhone
-                    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-                        `Hola ${lead.full_name}, soy Carlos Molano de FeliCoach. Recibí tu consulta sobre "${lead.interest}".`
-                      )}`
-                    : '';
-                  return `
+        .map((lead) => {
+          const st = LEAD_STATUS_META[lead.status] || LEAD_STATUS_META.new;
+          const cleanPhone = String(lead.phone || '').replace(/\D/g, '');
+          const waHref = cleanPhone
+            ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+              `Hola ${lead.full_name}, soy Carlos Molano de FeliCoach. Recibí tu consulta sobre "${lead.interest}".`
+            )}`
+            : '';
+          return `
                     <div class="shadcn-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div class="space-y-1 min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                           <span class="font-bold text-sm">${esc(lead.full_name)}</span>
                           <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${st.cls}">${st.label}</span>
-                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                            lead.email_sent ? 'bg-emerald-500/15 text-emerald-700' : 'bg-slate-200 text-slate-700'
-                          }">${lead.email_sent ? 'Gmail Enviado ✓' : 'Guardado en CRM'}</span>
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${lead.email_sent ? 'bg-emerald-500/15 text-emerald-700' : 'bg-slate-200 text-slate-700'
+            }">${lead.email_sent ? 'Gmail Enviado ✓' : 'Guardado en CRM'}</span>
                           <span class="text-[11px] text-muted-foreground">${formatDateShort(lead.created_at)}</span>
                         </div>
                         <p class="text-xs font-semibold text-vermilion">${esc(lead.interest || 'Consulta General')} · <span class="text-muted-foreground font-normal">${esc(lead.source_page || '')}</span></p>
@@ -457,11 +450,10 @@ function renderLeadsTab(leads, query) {
                         ${lead.message ? `<p class="text-xs text-muted-foreground bg-muted/50 rounded-lg p-2.5 mt-1">${esc(lead.message)}</p>` : ''}
                       </div>
                       <div class="flex items-center gap-2 shrink-0">
-                        ${
-                          waHref
-                            ? `<a href="${esc(waHref)}" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-8 px-3 text-xs text-emerald-700 border-emerald-300">WhatsApp ↗</a>`
-                            : ''
-                        }
+                        ${waHref
+              ? `<a href="${esc(waHref)}" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-8 px-3 text-xs text-emerald-700 border-emerald-300">WhatsApp ↗</a>`
+              : ''
+            }
                         <select data-lead-status="${esc(lead.id)}" class="shadcn-input h-8 text-xs py-0">
                           <option value="new" ${lead.status === 'new' ? 'selected' : ''}>Nuevo</option>
                           <option value="contacted" ${lead.status === 'contacted' ? 'selected' : ''}>Contactado</option>
@@ -471,10 +463,10 @@ function renderLeadsTab(leads, query) {
                       </div>
                     </div>
                   `;
-                })
-                .join('')}
+        })
+        .join('')}
             </div>`
-      }
+    }
     </div>
   `;
 }
@@ -508,40 +500,38 @@ export async function renderSocialModule(host, ctx) {
         </div>
         <div class="flex flex-wrap gap-2">
           <a href="/instagram/index.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3.5 text-xs font-semibold">Ver /instagram ↗</a>
-          <a href="/lp/pack-videos.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">LP Videos</a>
-          <a href="/lp/curso-ia.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">LP IA</a>
-          <a href="/lp/libros.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">LP Libros</a>
-          <a href="/lp/entrenamientos.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">LP Entrenamientos</a>
+          <a href="/instagram/pack-videos.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">LP Videos</a>
+          <a href="/instagram/curso-ia.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">LP IA</a>
+          <a href="/instagram/libros.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">LP Libros</a>
+          <a href="/instagram/entrenamientos.html" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-3 text-xs">LP Entrenamientos</a>
         </div>
       </div>
 
       <div class="flex flex-wrap gap-2 border-b border-border pb-3">
         ${[
-          { id: 'links', label: `Linktree (${socialLinks.length})` },
-          { id: 'profile', label: 'Perfil & Conexiones' },
-          { id: 'smtp', label: 'SMTP Gmail' },
-          { id: 'leads', label: `Leads (${socialLeads.length})` }
-        ]
-          .map(
-            (t) => `
-          <button type="button" data-social-tab="${t.id}" class="shadcn-btn h-9 px-4 text-xs font-bold ${
-              activeTab === t.id ? 'shadcn-btn-primary' : 'shadcn-btn-outline'
-            }">${t.label}</button>
+      { id: 'links', label: `Linktree (${socialLinks.length})` },
+      { id: 'profile', label: 'Perfil & Conexiones' },
+      { id: 'smtp', label: 'SMTP Gmail' },
+      { id: 'leads', label: `Leads (${socialLeads.length})` }
+    ]
+      .map(
+        (t) => `
+          <button type="button" data-social-tab="${t.id}" class="shadcn-btn h-9 px-4 text-xs font-bold ${activeTab === t.id ? 'shadcn-btn-primary' : 'shadcn-btn-outline'
+          }">${t.label}</button>
         `
-          )
-          .join('')}
+      )
+      .join('')}
       </div>
 
       <div id="social-tab-content">
-        ${
-          activeTab === 'links'
-            ? renderLinksTab(socialProfile, socialLinks)
-            : activeTab === 'profile'
-              ? renderProfileTab(socialProfile, socialLinks)
-              : activeTab === 'smtp'
-                ? renderSmtpTab(cachedSmtp || {})
-                : renderLeadsTab(socialLeads, ctx.searchQuery)
-        }
+        ${activeTab === 'links'
+      ? renderLinksTab(socialProfile, socialLinks)
+      : activeTab === 'profile'
+        ? renderProfileTab(socialProfile, socialLinks)
+        : activeTab === 'smtp'
+          ? renderSmtpTab(cachedSmtp || {})
+          : renderLeadsTab(socialLeads, ctx.searchQuery)
+    }
       </div>
     </div>
   `;
@@ -560,7 +550,7 @@ export async function renderSocialModule(host, ctx) {
       title: '',
       subtitle: '',
       badge: '',
-      url: '/lp/',
+      url: '/instagram/',
       image_url: '',
       sort_order: socialLinks.length + 1,
       is_featured: false,

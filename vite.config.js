@@ -66,7 +66,6 @@ export default defineConfig({
         verificar: resolve(__dirname, 'verificar.html'),
         notfound: resolve(__dirname, '404.html'),
         ...collectHtmlEntries(resolve(__dirname, 'instagram'), __dirname),
-        ...collectHtmlEntries(resolve(__dirname, 'lp'), __dirname),
         ...collectHtmlEntries(resolve(__dirname, 'talleres'), __dirname),
         ...collectHtmlEntries(resolve(__dirname, 'cursos'), __dirname)
       }

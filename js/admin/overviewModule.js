@@ -200,7 +200,7 @@ export function renderOverviewModule(host, ctx) {
           </div>
           ${
             socialLeads.length === 0
-              ? `<p class="text-xs text-obsidian/60 py-4">Aún no hay leads registrados desde las landing pages (/lp/*.html).</p>`
+              ? `<p class="text-xs text-obsidian/60 py-4">Aún no hay leads registrados desde las landing pages (/instagram/*.html).</p>`
               : `<div class="space-y-2">
                   ${socialLeads
                     .slice(0, 5)

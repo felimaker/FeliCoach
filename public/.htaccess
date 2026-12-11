@@ -4,8 +4,9 @@ RewriteEngine On
 # Bloquear acceso directo por HTTP a archivos ocultos (dotfiles) excepto .well-known (AutoSSL)
 RewriteRule ^(?!\.well-known/)(.*/)?\. - [F,L]
 
-# Redirigir alias /ig o /instragram hacia /instagram/
+# Redirigir alias /ig o /instragram hacia /instagram/ y antiguas rutas /lp/* hacia /instagram/*
 RewriteRule ^(ig|instragram)/?$ /instagram/ [R=301,L,NC]
+RewriteRule ^lp/(.+)$ /instagram/$1 [R=301,L,NC]
 
 # Página 404 personalizada
 ErrorDocument 404 /404.html

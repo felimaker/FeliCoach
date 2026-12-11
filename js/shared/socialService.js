@@ -6,13 +6,13 @@
 import { supabase } from '/js/portal/supabaseClient.js';
 import { logAudit, fetchAdminConnections, saveAdminConnection } from './lmsService.js';
 
-const LS_PROFILE = 'fc_social_profile_v1';
-const LS_LINKS = 'fc_social_links_v1';
+const LS_PROFILE = 'fc_social_profile_v2';
+const LS_LINKS = 'fc_social_links_v2';
 const LS_LEADS = 'fc_social_leads_v1';
 
 export const SEED_SOCIAL_PROFILE = {
   id: 'default',
-  display_name: 'Carlos Molano · FeliCoach',
+  display_name: 'Carlos Molano',
   handle: '@felicoach',
   bio: 'Estructura empresarial, automatización con IA y liderazgo transformacional. Dallas–Fort Worth, TX · Cali, Colombia.',
   avatar_url: '/images/site/carlos_molano.jpg',
@@ -32,10 +32,10 @@ export const SEED_SOCIAL_LINKS = [
     slug: 'pack-videos',
     title: 'Quiero el pack para hacer videos',
     subtitle: 'Guiones con IA, flujo ágil de grabación y kit recomendado para crear videos de autoridad.',
-    badge: 'Popular',
-    url: '/lp/pack-videos.html',
-    image_url: '/images/gallery/Entrenamientos/felicoach_08.jpg',
-    is_featured: true,
+    badge: 'Pack Videos',
+    url: '/instagram/pack-videos.html',
+    image_url: '',
+    is_featured: false,
     sort_order: 1,
     is_active: true,
     click_count: 0
@@ -46,8 +46,8 @@ export const SEED_SOCIAL_LINKS = [
     title: 'Quiero el curso de IA',
     subtitle: 'FeliCoach AI Academy · Domina Inteligencia Artificial aplicada, automatizaciones y proyectos.',
     badge: 'Academia IA',
-    url: '/lp/curso-ia.html',
-    image_url: '/images/gallery/Entrenamientos/felicoach_02.jpg',
+    url: '/instagram/curso-ia.html',
+    image_url: '',
     is_featured: false,
     sort_order: 2,
     is_active: true,
@@ -59,8 +59,8 @@ export const SEED_SOCIAL_LINKS = [
     title: 'Quiero comprar un libro',
     subtitle: 'Emerge Hacia Tu Grandeza & Cuando Soltar Lo Cambia Todo (Físico, Digital y Audiolibro).',
     badge: 'Libros Oficiales',
-    url: '/lp/libros.html',
-    image_url: '/images/portfolio/offer/Emerge_Hacia_tu_Grandeza_Carlos_Molano.jpg',
+    url: '/instagram/libros.html',
+    image_url: '',
     is_featured: false,
     sort_order: 3,
     is_active: true,
@@ -70,11 +70,11 @@ export const SEED_SOCIAL_LINKS = [
     id: 'sl-entrenamiento',
     slug: 'entrenamiento',
     title: 'Quiero un entrenamiento',
-    subtitle: 'Liderazgo Transformacional, Talleres Corporativos y Mentoría Ejecutiva 1:1.',
-    badge: 'Ejecutivo',
-    url: '/lp/entrenamientos.html',
-    image_url: '/images/gallery/Entrenamientos/felicoach_01.jpg',
-    is_featured: false,
+    subtitle: 'Entrenamiento de Transformación · Liderazgo Transformacional (32h) y Mentoría Ejecutiva.',
+    badge: 'Más Popular',
+    url: '/instagram/entrenamientos.html',
+    image_url: '',
+    is_featured: true,
     sort_order: 4,
     is_active: true,
     click_count: 0
@@ -82,11 +82,11 @@ export const SEED_SOCIAL_LINKS = [
   {
     id: 'sl-whatsapp',
     slug: 'whatsapp-directo',
-    title: 'Hablar por WhatsApp (+1 469-559-6166)',
-    subtitle: 'Atención directa con Carlos y equipo para dudas, diagnósticos o cotizaciones.',
-    badge: 'WhatsApp',
-    url: 'https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20desde%20felicoach.com%2Finstagram%20y%20quiero%20informaci%C3%B3n.',
-    image_url: '/images/site/carlos_molano.jpg',
+    title: 'WhatsApp',
+    subtitle: 'Atención directa (+1 469-559-6166) para dudas, inscripciones o información.',
+    badge: 'Directo',
+    url: 'https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20desde%20felicoach.com%2Finstagram%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n.',
+    image_url: '',
     is_featured: false,
     sort_order: 5,
     is_active: true,
@@ -121,7 +121,7 @@ function makeId(prefix = 'id') {
 }
 
 // ----------------------------------------------------------------------------
-// 1. Perfil Social (ig.felicoach.com)
+// 1. Perfil Social (felicoach.com/instagram)
 // ----------------------------------------------------------------------------
 export async function fetchSocialProfile() {
   const local = readLS(LS_PROFILE, SEED_SOCIAL_PROFILE);
@@ -167,15 +167,59 @@ export async function saveSocialProfile(payload, actor) {
 // ----------------------------------------------------------------------------
 // 2. Enlaces Linktree
 // ----------------------------------------------------------------------------
+function normalizeLegacySocialLinks(rows = []) {
+  const hasOldPackFeatured = rows.some((r) => r.slug === 'pack-videos' && r.is_featured === true && r.badge === 'Popular');
+  const hasOldEntrUnfeatured = rows.some((r) => r.slug === 'entrenamiento' && r.is_featured === false && r.badge === 'Ejecutivo');
+  const shouldSwapFeatured = hasOldPackFeatured && hasOldEntrUnfeatured;
+
+  return rows.map((item) => {
+    const next = { ...item };
+    if (next.url) {
+      next.url = String(next.url)
+        .replace(/^\/lp\//i, '/instagram/')
+        .replace(/^https:\/\/felicoach\.com\/lp\//i, '/instagram/')
+        .replace(/ig\.felicoach\.com/gi, 'felicoach.com/instagram')
+        .replace(/ig\.felicoach\.com/gi, 'felicoach.com%2Finstagram');
+      if (next.url.includes('wa.me/') && next.url.includes('felicoach.com/instagram')) {
+        next.url = next.url.replace('felicoach.com/instagram', 'felicoach.com%2Finstagram');
+      }
+    }
+    if (
+      next.image_url &&
+      (/\/images\/gallery\/Entrenamientos\//i.test(next.image_url) ||
+        (next.slug === 'whatsapp-directo' && /carlos_molano\.jpg/i.test(next.image_url)) ||
+        (next.slug === 'comprar-libro' && /Emerge_Hacia_tu_Grandeza_Carlos_Molano\.jpg/i.test(next.image_url)))
+    ) {
+      next.image_url = '';
+    }
+    if (next.slug === 'whatsapp-directo' && /Hablar por WhatsApp/i.test(next.title || '')) {
+      next.title = 'WhatsApp';
+    }
+    if (shouldSwapFeatured && next.slug === 'pack-videos') {
+      next.is_featured = false;
+      next.badge = 'Pack Videos';
+    }
+    if (shouldSwapFeatured && next.slug === 'entrenamiento') {
+      next.is_featured = true;
+      next.badge = 'Más Popular';
+      if (!next.subtitle || /Liderazgo Transformacional, Talleres/i.test(next.subtitle)) {
+        next.subtitle = 'Entrenamiento de Transformación y Liderazgo · Talleres Corporativos y Mentoría 1:1.';
+      }
+    }
+    return next;
+  });
+}
+
 export async function fetchSocialLinks({ includeInactive = false } = {}) {
-  const local = readLS(LS_LINKS, SEED_SOCIAL_LINKS);
+  const local = normalizeLegacySocialLinks(readLS(LS_LINKS, SEED_SOCIAL_LINKS));
   try {
     let query = supabase.from('social_links').select('*').order('sort_order', { ascending: true });
     if (!includeInactive) query = query.eq('is_active', true);
     const { data, error } = await query;
     if (!error && Array.isArray(data) && data.length > 0) {
-      if (includeInactive) writeLS(LS_LINKS, data);
-      return data;
+      const normalized = normalizeLegacySocialLinks(data);
+      if (includeInactive) writeLS(LS_LINKS, normalized);
+      return normalized;
     }
   } catch {
     // fallback
@@ -284,7 +328,7 @@ export async function fetchGmailSmtpConfig() {
     smtpHost: pub.smtpHost || 'smtp.gmail.com',
     smtpPort: String(pub.smtpPort || '465'),
     gmailUser: pub.gmailUser || pub.senderEmail || 'felicoach@gmail.com',
-    senderName: pub.senderName || 'Carlos Molano · FeliCoach',
+    senderName: pub.senderName || 'Carlos Molano',
     recipientEmail: pub.recipientEmail || pub.replyTo || 'felicoach@gmail.com',
     relayWebhookUrl: pub.relayWebhookUrl || '',
     hasAppPassword: Boolean(gmail?.secret_config?.apiKey || gmail?.secret_config?.appPassword),
@@ -312,7 +356,7 @@ export async function saveGmailSmtpConfig(cfg, actor) {
         smtpPort: String(cfg.smtpPort || '465').trim(),
         gmailUser: String(cfg.gmailUser || '').trim(),
         senderEmail: String(cfg.gmailUser || '').trim(),
-        senderName: String(cfg.senderName || 'Carlos Molano · FeliCoach').trim(),
+        senderName: String(cfg.senderName || 'Carlos Molano').trim(),
         recipientEmail: String(cfg.recipientEmail || cfg.gmailUser || '').trim(),
         replyTo: String(cfg.recipientEmail || cfg.gmailUser || '').trim(),
         relayWebhookUrl: String(cfg.relayWebhookUrl || '').trim()

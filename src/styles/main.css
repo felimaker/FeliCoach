@@ -17,6 +17,7 @@
   --fc-accent-dark-rgb: 197 40 23;
   --fc-gold-rgb: 197 155 39;
   --fc-gold-light-rgb: 223 186 82;
+  --fc-muted-rgb: 113 113 122;
   --fc-border-rgb: 228 228 231;
 
   --background: #FAFAFA;
@@ -47,6 +48,7 @@
   --fc-accent-dark-rgb: 30 64 175;
   --fc-gold-rgb: 2 132 199;
   --fc-gold-light-rgb: 56 189 248;
+  --fc-muted-rgb: 71 85 105;
   --fc-border-rgb: 203 213 225;
 
   --background: #F8FAFC;
@@ -77,6 +79,7 @@
   --fc-accent-dark-rgb: 146 64 14;
   --fc-gold-rgb: 197 155 39;
   --fc-gold-light-rgb: 234 179 8;
+  --fc-muted-rgb: 120 113 108;
   --fc-border-rgb: 231 223 209;
 
   --background: #FBF8F1;
@@ -107,6 +110,7 @@
   --fc-accent-dark-rgb: 4 120 87;
   --fc-gold-rgb: 13 148 136;
   --fc-gold-light-rgb: 45 212 191;
+  --fc-muted-rgb: 71 85 105;
   --fc-border-rgb: 209 231 221;
 
   --background: #F6FAF8;
@@ -137,6 +141,7 @@
   --fc-accent-dark-rgb: 67 56 202;
   --fc-gold-rgb: 6 182 212;
   --fc-gold-light-rgb: 56 189 248;
+  --fc-muted-rgb: 71 85 105;
   --fc-border-rgb: 215 222 240;
 
   --background: #F4F6FB;

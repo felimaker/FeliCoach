@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,8 +17,13 @@
       --accent: #2dd4bf;
       --gold: #fbbf24;
     }
-    * { box-sizing: border-box; }
-    html, body {
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
       margin: 0;
       padding: 0;
       height: 100%;
@@ -27,6 +33,7 @@
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
+
     .ambient-orb {
       position: fixed;
       width: 420px;
@@ -37,11 +44,24 @@
       pointer-events: none;
       z-index: 0;
     }
-    .orb-1 { background: var(--primary); top: -120px; left: -100px; }
-    .orb-2 { background: var(--accent); bottom: -140px; right: -100px; }
+
+    .orb-1 {
+      background: var(--primary);
+      top: -120px;
+      left: -100px;
+    }
+
+    .orb-2 {
+      background: var(--accent);
+      bottom: -140px;
+      right: -100px;
+    }
+
     .hud-top {
       position: fixed;
-      top: 0; left: 0; right: 0;
+      top: 0;
+      left: 0;
+      right: 0;
       z-index: 20;
       padding: 14px 24px;
       display: flex;
@@ -51,6 +71,7 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       backdrop-filter: blur(10px);
     }
+
     .hud-brand {
       font-size: 0.76rem;
       font-weight: 800;
@@ -58,12 +79,14 @@
       text-transform: uppercase;
       color: var(--primary);
     }
+
     .hud-actions {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
     }
+
     .hud-link {
       color: var(--muted);
       text-decoration: none;
@@ -74,28 +97,35 @@
       border: 1px solid var(--border);
       transition: all 0.2s ease;
     }
+
     .hud-link:hover {
       color: var(--text);
       border-color: var(--primary);
     }
+
     .slide-counter {
       font-size: 0.84rem;
       font-weight: 700;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
+
     .progress-track {
       position: fixed;
-      top: 0; left: 0; right: 0;
+      top: 0;
+      left: 0;
+      right: 0;
       height: 3px;
       background: rgba(255, 255, 255, 0.06);
       z-index: 30;
     }
+
     .progress-fill {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, var(--primary), var(--accent));
     }
+
     .stage {
       position: relative;
       z-index: 10;
@@ -105,12 +135,17 @@
       justify-content: center;
       padding: 84px 24px 90px;
     }
+
     .slide {
       max-width: 1020px;
       width: 100%;
       display: none;
     }
-    .slide.active { display: block; }
+
+    .slide.active {
+      display: block;
+    }
+
     .kicker {
       display: inline-block;
       font-size: 0.8rem;
@@ -120,6 +155,7 @@
       color: var(--accent);
       margin-bottom: 12px;
     }
+
     h1.hero-title {
       margin: 0 0 16px;
       font-size: clamp(2rem, 5vw, 4rem);
@@ -130,6 +166,7 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
+
     h2.slide-title {
       margin: 0 0 10px;
       font-size: clamp(1.55rem, 3.5vw, 2.7rem);
@@ -137,6 +174,7 @@
       letter-spacing: -0.02em;
       line-height: 1.15;
     }
+
     .lead {
       margin: 0 0 28px;
       font-size: clamp(0.98rem, 1.8vw, 1.25rem);
@@ -144,16 +182,19 @@
       max-width: 720px;
       line-height: 1.6;
     }
+
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 16px;
     }
+
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 16px;
     }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -161,6 +202,7 @@
       padding: 22px;
       backdrop-filter: blur(12px);
     }
+
     .card-num {
       display: inline-flex;
       align-items: center;
@@ -174,24 +216,28 @@
       font-size: 0.9rem;
       margin-bottom: 12px;
     }
+
     .card h3 {
       margin: 0 0 8px;
       font-size: 1.12rem;
       font-weight: 700;
       color: var(--text);
     }
+
     .card p {
       margin: 0;
       font-size: 0.94rem;
       color: var(--muted);
       line-height: 1.55;
     }
+
     .pill-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       margin-top: 20px;
     }
+
     .pill {
       padding: 8px 16px;
       border-radius: 999px;
@@ -201,20 +247,25 @@
       font-weight: 600;
       color: var(--primary);
     }
+
     .gold-badge {
       color: var(--gold);
       background: rgba(251, 191, 36, 0.12);
       border-color: rgba(251, 191, 36, 0.3);
     }
+
     .hud-bottom {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
       z-index: 20;
       padding: 16px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
+
     .nav-btn {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -227,21 +278,29 @@
       backdrop-filter: blur(10px);
       transition: background 0.15s ease, border-color 0.15s ease;
     }
+
     .nav-btn:hover:not(:disabled) {
       background: var(--surface-hover);
       border-color: var(--primary);
     }
+
     .nav-btn:disabled {
       opacity: 0.35;
       cursor: not-allowed;
     }
+
     .nav-btn.primary {
       background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #03060c;
       border: none;
       font-weight: 700;
     }
-    .dots { display: flex; gap: 8px; }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
     .dot {
       width: 8px;
       height: 8px;
@@ -250,7 +309,12 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .dot.active { width: 24px; background: var(--primary); }
+
+    .dot.active {
+      width: 24px;
+      background: var(--primary);
+    }
+
     .gate-box {
       max-width: 480px;
       background: var(--surface);
@@ -260,17 +324,26 @@
       text-align: center;
       backdrop-filter: blur(14px);
     }
+
     @media (max-width: 640px) {
       .stage {
         padding: 74px 16px 80px;
         overflow-y: auto;
         align-items: flex-start;
       }
-      .hud-top, .hud-bottom { padding: 12px 14px; }
-      .dots { display: none; }
+
+      .hud-top,
+      .hud-bottom {
+        padding: 12px 14px;
+      }
+
+      .dots {
+        display: none;
+      }
     }
   </style>
 </head>
+
 <body>
   <div class="progress-track">
     <div class="progress-fill" id="progress-fill"></div>
@@ -291,9 +364,10 @@
     <section class="slide active">
       <span class="kicker anim-item">Programa Ejecutivo · 2 Días · 09-DICIEMBRE</span>
       <h1 class="hero-title anim-item">Comunica. Conecta. Impacta.</h1>
-      <p class="lead anim-item">Entrenamiento en Presentación Ejecutiva de Informes, Lenguaje Corporal e Inteligencia Artificial Aplicada.</p>
+      <p class="lead anim-item">Entrenamiento en Presentación Ejecutiva de Informes, Lenguaje Corporal e Inteligencia
+        Artificial Aplicada.</p>
       <div class="pill-row">
-        <span class="pill anim-item">Carlos Molano · FeliCoach</span>
+        <span class="pill anim-item">Carlos Molano</span>
         <span class="pill anim-item">Equipo Líder Starmedica</span>
         <span class="pill anim-item">08:15 a. m. – 10:15 a. m.</span>
       </div>
@@ -302,12 +376,14 @@
     <section class="slide">
       <span class="kicker anim-item">El Desafío Real</span>
       <h2 class="slide-title anim-item">No se pierde por falta de datos</h2>
-      <p class="lead anim-item">En una sala con Junta Directiva y médicos, tienes los datos correctos pero pierdes la atención cuando saturas la lámina o das rodeos.</p>
+      <p class="lead anim-item">En una sala con Junta Directiva y médicos, tienes los datos correctos pero pierdes la
+        atención cuando saturas la lámina o das rodeos.</p>
       <div class="grid-2">
         <div class="card anim-item">
           <div class="card-num">1</div>
           <h3>Junta Directiva</h3>
-          <p>Busca claridad estratégica, impacto financiero/operativo y decisiones firmes en los primeros 30 segundos.</p>
+          <p>Busca claridad estratégica, impacto financiero/operativo y decisiones firmes en los primeros 30 segundos.
+          </p>
         </div>
         <div class="card anim-item">
           <div class="card-num">2</div>
@@ -320,7 +396,8 @@
     <section class="slide">
       <span class="kicker anim-item">Método Central</span>
       <h2 class="slide-title anim-item">Foco – Prueba – Decisión</h2>
-      <p class="lead anim-item">La estructura ejecutiva de 3 pasos para que tu mensaje entre limpio y convincente en máximo 5 minutos.</p>
+      <p class="lead anim-item">La estructura ejecutiva de 3 pasos para que tu mensaje entre limpio y convincente en
+        máximo 5 minutos.</p>
       <div class="grid-3">
         <div class="card anim-item">
           <div class="card-num">01</div>
@@ -330,7 +407,8 @@
         <div class="card anim-item">
           <div class="card-num">02</div>
           <h3>Prueba (Cuerpo)</h3>
-          <p>Muestra únicamente la evidencia o indicadores clave que sostienen tu punto (máx. 3 pilares), sin leer tablas saturadas.</p>
+          <p>Muestra únicamente la evidencia o indicadores clave que sostienen tu punto (máx. 3 pilares), sin leer
+            tablas saturadas.</p>
         </div>
         <div class="card anim-item">
           <div class="card-num">03</div>
@@ -343,7 +421,8 @@
     <section class="slide">
       <span class="kicker anim-item">Presencia Escénica</span>
       <h2 class="slide-title anim-item">Tu cuerpo habla antes que tus láminas</h2>
-      <p class="lead anim-item">La confianza se transmite en los primeros 30 segundos por cómo te paras, miras y haces pausas.</p>
+      <p class="lead anim-item">La confianza se transmite en los primeros 30 segundos por cómo te paras, miras y haces
+        pausas.</p>
       <div class="grid-2">
         <div class="card anim-item">
           <div class="card-num">A</div>
@@ -353,7 +432,8 @@
         <div class="card anim-item">
           <div class="card-num">B</div>
           <h3>Mirada, Ritmo y Pausas</h3>
-          <p>Alterna contacto visual entre directivos y médicos; usa frases cortas y 2 segundos de silencio tras un dato clave.</p>
+          <p>Alterna contacto visual entre directivos y médicos; usa frases cortas y 2 segundos de silencio tras un dato
+            clave.</p>
         </div>
       </div>
     </section>
@@ -361,7 +441,8 @@
     <section class="slide">
       <span class="kicker anim-item">Caja de Herramientas Digital</span>
       <h2 class="slide-title anim-item">IA para Diapositivas y Animaciones</h2>
-      <p class="lead anim-item">Usa la inteligencia artificial para depurar textos, sintetizar tablas en gráficos de 5 segundos y diseñar láminas limpias.</p>
+      <p class="lead anim-item">Usa la inteligencia artificial para depurar textos, sintetizar tablas en gráficos de 5
+        segundos y diseñar láminas limpias.</p>
       <div class="grid-3">
         <div class="card anim-item">
           <div class="card-num">IA</div>
@@ -384,7 +465,8 @@
     <section class="slide">
       <span class="kicker anim-item">Evaluación en Sala</span>
       <h2 class="slide-title anim-item">Rúbrica de Impacto (1–5)</h2>
-      <p class="lead anim-item">Cuatro criterios concretos para contrastar tu auto-puntaje con el feedback del equipo.</p>
+      <p class="lead anim-item">Cuatro criterios concretos para contrastar tu auto-puntaje con el feedback del equipo.
+      </p>
       <div class="grid-2">
         <div class="card anim-item">
           <div class="card-num">1</div>
@@ -435,7 +517,8 @@
     <section class="slide">
       <span class="kicker anim-item">Cierre Proactivo</span>
       <h1 class="hero-title anim-item">¡Mucho éxito en esa sala!</h1>
-      <p class="lead anim-item">Los resultados clínicos y administrativos sostienen la operación; la claridad y firmeza con la que los comunicas hacen que las decisiones sucedan.</p>
+      <p class="lead anim-item">Los resultados clínicos y administrativos sostienen la operación; la claridad y firmeza
+        con la que los comunicas hacen que las decisiones sucedan.</p>
       <div class="pill-row">
         <span class="pill gold-badge anim-item">FeliCoach · Carlos Molano</span>
         <span class="pill anim-item">Starmedica · 09-DICIEMBRE</span>
@@ -555,4 +638,5 @@
     initPresentation();
   </script>
 </body>
+
 </html>

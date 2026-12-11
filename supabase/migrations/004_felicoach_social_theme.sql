@@ -27,7 +27,7 @@ create trigger trg_site_settings_updated_at
 -- 2. PERFIL PÚBLICO SOCIAL (felicoach.com/instagram)
 create table if not exists public.social_profile (
   id text primary key default 'default',
-  display_name text not null default 'Carlos Molano · FeliCoach',
+  display_name text not null default 'Carlos Molano',
   handle text not null default '@felicoach',
   bio text not null default 'Mentor de Negocios, IA Aplicada & Liderazgo Transformacional. Dallas, TX · Cali, CO.',
   avatar_url text not null default '/images/site/carlos_molano.jpg',
@@ -175,7 +175,7 @@ on conflict (id) do nothing;
 insert into public.social_profile (id, display_name, handle, bio, avatar_url, whatsapp_number)
 values (
   'default',
-  'Carlos Molano · FeliCoach',
+  'Carlos Molano',
   '@felicoach',
   'Estructura empresarial, automatización con IA y liderazgo transformacional. Dallas–Fort Worth, TX · Cali, Colombia.',
   '/images/site/carlos_molano.jpg',
@@ -189,10 +189,10 @@ values
     'pack-videos',
     'Quiero el pack para hacer videos',
     'Sistema completo de guiones con IA, flujo de grabación y kit recomendado para crear contenido profesional.',
-    'Popular',
-    '/lp/pack-videos.html',
-    '/images/gallery/Entrenamientos/felicoach_08.jpg',
-    true,
+    'Pack Videos',
+    '/instagram/pack-videos.html',
+    '',
+    false,
     1,
     true
   ),
@@ -201,8 +201,8 @@ values
     'Quiero el curso de IA',
     'FeliCoach AI Academy · Domina la Inteligencia Artificial aplicada, automatizaciones y proyectos reales.',
     'Academia IA',
-    '/lp/curso-ia.html',
-    '/images/gallery/Entrenamientos/felicoach_02.jpg',
+    '/instagram/curso-ia.html',
+    '',
     false,
     2,
     true
@@ -212,8 +212,8 @@ values
     'Quiero comprar un libro',
     'Emerge Hacia Tu Grandeza & Cuando Soltar Lo Cambia Todo (Físico, Digital y Audiolibro).',
     'Libros Oficiales',
-    '/lp/libros.html',
-    '/images/portfolio/offer/Emerge_Hacia_tu_Grandeza_Carlos_Molano.jpg',
+    '/instagram/libros.html',
+    '',
     false,
     3,
     true
@@ -221,21 +221,21 @@ values
   (
     'entrenamiento',
     'Quiero un entrenamiento',
-    'Liderazgo Transformacional, Talleres Corporativos y Mentoría 1:1 para empresas y equipos.',
-    'Ejecutivo',
-    '/lp/entrenamientos.html',
-    '/images/gallery/Entrenamientos/felicoach_01.jpg',
-    false,
+    'Entrenamiento de Transformación y Liderazgo · Talleres Corporativos y Mentoría 1:1.',
+    'Más Popular',
+    '/instagram/entrenamientos.html',
+    '',
+    true,
     4,
     true
   ),
   (
     'whatsapp-directo',
-    'Hablar por WhatsApp (+1 469-559-6166)',
+    'WhatsApp',
     'Escríbenos directamente para resolver dudas, agendar diagnóstico o solicitar cotización.',
     'Directo',
     'https://wa.me/14695596166?text=Hola%20Carlos%2C%20vengo%20desde%20felicoach.com%2Finstagram%20y%20quiero%20informaci%C3%B3n.',
-    '/images/site/carlos_molano.jpg',
+    '',
     false,
     5,
     true

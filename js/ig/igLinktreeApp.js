@@ -12,6 +12,38 @@ import { esc, safeUrl, openModal } from '/js/shared/dialogUtils.js';
 import { generateQrDataUrl } from '/js/shared/qrHelper.js';
 import { mountThreeHeroCanvas, animateListEntrance, initAllLottieBadges } from '/js/shared/disruptiveMotion.js';
 
+function normalizeIgLinkUrl(rawUrl) {
+  const safe = safeUrl(rawUrl, { allowRelative: true }) || '#';
+  return safe.replace(/^\/lp\//i, '/instagram/').replace(/^https:\/\/felicoach\.com\/lp\//i, '/instagram/');
+}
+
+function resolveIgThumbUrl(rawImgUrl) {
+  const safe = safeUrl(rawImgUrl, { allowRelative: true }) || '';
+  if (!safe || /\/images\/gallery\/Entrenamientos\//i.test(safe)) return '';
+  return safe;
+}
+
+function getLinkIconBadge(item, isFeatured) {
+  const key = `${item.slug || ''} ${item.title || ''} ${item.url || ''}`.toLowerCase();
+  const baseClass = isFeatured
+    ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-md shadow-amber-500/20'
+    : 'bg-slate-950/5 text-slate-900 border border-slate-900/10 group-hover:bg-vermilion group-hover:text-white group-hover:border-vermilion transition-colors';
+
+  let svg = `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+  if (key.includes('video') || key.includes('pack')) {
+    svg = `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`;
+  } else if (key.includes('ia') || key.includes('curso') || key.includes('academy')) {
+    svg = `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/><path d="M16 10v1a4 4 0 0 1-8 0v-1"/><path d="M12 15v7"/><path d="M8 19h8"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="5" r="2"/></svg>`;
+  } else if (key.includes('libro') || key.includes('book')) {
+    svg = `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`;
+  } else if (key.includes('entrenamiento') || key.includes('liderazgo') || key.includes('transform')) {
+    svg = `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`;
+  } else if (key.includes('whatsapp') || key.includes('wa.me')) {
+    svg = `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
+  }
+  return `<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shrink-0 ${baseClass}">${svg}</div>`;
+}
+
 async function bootIgHub() {
   initGlobalTheme();
   const root = document.getElementById('igLinktreeRoot');
@@ -32,10 +64,11 @@ async function bootIgHub() {
 
       <!-- Barra superior minimalista -->
       <div class="max-w-xl mx-auto px-4 pt-5 flex items-center justify-between text-xs">
-        <a href="https://felicoach.com/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-obsidian/10 font-display font-bold text-obsidian hover:border-obsidian transition-colors shadow-sm">
+        <a href="https://felicoach.com/" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-900/15 font-display font-bold text-slate-900 hover:border-slate-900 transition-colors shadow-sm">
           <span>← felicoach.com</span>
         </a>
-        <button id="igShareBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian text-alabaster font-display font-bold hover:bg-vermilion transition-colors cursor-pointer shadow-sm">
+        <button id="igShareBtn" type="button" style="background-color:#0f172a;color:#ffffff;" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 font-display font-bold hover:opacity-90 transition-all cursor-pointer shadow-md">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3h-1M14 20h6"/></svg>
           <span>Compartir / QR</span>
         </button>
       </div>
@@ -64,84 +97,72 @@ async function bootIgHub() {
             </p>
           </div>
 
-          ${
-            networks.length > 0
-              ? `<div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          ${networks.length > 0
+      ? `<div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                   ${networks
-                    .map((net) => {
-                      const href = safeUrl(net.url, { allowRelative: true });
-                      if (!href) return '';
-                      return `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-white border border-obsidian/15 hover:border-obsidian text-[11px] font-display font-bold text-obsidian transition-colors shadow-sm">${esc(net.label)}</a>`;
-                    })
-                    .join('')}
+        .map((net) => {
+          const href = safeUrl(net.url, { allowRelative: true });
+          if (!href) return '';
+          return `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-white border border-obsidian/15 hover:border-obsidian text-[11px] font-display font-bold text-obsidian transition-colors shadow-sm">${esc(net.label)}</a>`;
+        })
+        .join('')}
                 </div>`
-              : ''
-          }
+      : ''
+    }
         </header>
 
         <!-- Lista Dinámica de Enlaces (Linktree) -->
         <section id="igLinksStack" class="space-y-3.5" aria-label="Enlaces oficiales de Carlos Molano">
           ${orderedLinks
-            .map((item) => {
-              const href = safeUrl(item.url, { allowRelative: true }) || '#';
-              const isExternal = href.startsWith('http');
-              const imgUrl = safeUrl(item.image_url, { allowRelative: true });
-              const isFeatured = Boolean(item.is_featured);
+      .map((item) => {
+        const href = normalizeIgLinkUrl(item.url);
+        const isExternal = href.startsWith('http');
+        const imgUrl = resolveIgThumbUrl(item.image_url);
+        const isFeatured = Boolean(item.is_featured);
 
-              return `
+        return `
                 <a
                   href="${esc(href)}"
                   ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''}
                   data-ig-link-id="${esc(item.id)}"
-                  class="ig-link-card group block rounded-2xl p-3.5 sm:p-4 transition-all duration-200 border shadow-sm hover:-translate-y-0.5 hover:shadow-lg ${
-                    isFeatured
-                      ? 'bg-obsidian text-white border-obsidian ring-2 ring-champagne/50'
-                      : 'bg-white text-obsidian border-obsidian/15 hover:border-vermilion/60'
-                  }"
+                  class="ig-link-card group block rounded-2xl p-3.5 sm:p-4 transition-all duration-200 border shadow-sm hover:-translate-y-0.5 hover:shadow-lg ${isFeatured
+            ? 'bg-obsidian text-white border-obsidian ring-2 ring-champagne/60 shadow-lg'
+            : 'bg-white text-obsidian border-obsidian/15 hover:border-vermilion/60'
+          }"
                 >
                   <div class="flex items-center gap-3.5">
-                    ${
-                      imgUrl
-                        ? `<img src="${esc(imgUrl)}" alt="${esc(item.title)}" loading="lazy" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover shrink-0 border ${
-                            isFeatured ? 'border-white/20' : 'border-obsidian/10'
-                          }" />`
-                        : `<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl flex items-center justify-center font-display font-extrabold text-base shrink-0 ${
-                            isFeatured ? 'bg-vermilion text-white' : 'bg-paper text-obsidian'
-                          }">FC</div>`
-                    }
+                    ${imgUrl
+            ? `<img src="${esc(imgUrl)}" alt="${esc(item.title)}" loading="lazy" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover shrink-0 border ${isFeatured ? 'border-white/20' : 'border-obsidian/10'
+            }" />`
+            : getLinkIconBadge(item, isFeatured)
+          }
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
-                        ${
-                          item.badge
-                            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                                isFeatured
-                                  ? 'bg-vermilion text-white'
-                                  : 'bg-paper text-vermilion border border-vermilion/20'
-                              }">${esc(item.badge)}</span>`
-                            : ''
-                        }
+                        ${item.badge
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${isFeatured
+              ? 'bg-vermilion text-white'
+              : 'bg-paper text-vermilion border border-vermilion/20'
+            }">${esc(item.badge)}</span>`
+            : ''
+          }
                       </div>
-                      <h2 class="font-display font-bold text-sm sm:text-base leading-snug ${
-                        isFeatured ? 'text-white' : 'text-obsidian group-hover:text-vermilion transition-colors'
-                      }">
+                      <h2 class="font-display font-bold text-sm sm:text-base leading-snug ${isFeatured ? 'text-white' : 'text-obsidian group-hover:text-vermilion transition-colors'
+          }">
                         ${esc(item.title)}
                       </h2>
-                      ${
-                        item.subtitle
-                          ? `<p class="text-[11px] sm:text-xs mt-0.5 line-clamp-2 ${
-                              isFeatured ? 'text-white/75' : 'text-obsidian/65'
-                            }">${esc(item.subtitle)}</p>`
-                          : ''
-                      }
+                      ${item.subtitle
+            ? `<p class="text-[11px] sm:text-xs mt-0.5 line-clamp-2 ${isFeatured ? 'text-white/75' : 'text-obsidian/65'
+            }">${esc(item.subtitle)}</p>`
+            : ''
+          }
                     </div>
-                    <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5 ${
-                      isFeatured ? 'bg-white/15 text-champagne-light' : 'bg-paper text-obsidian group-hover:bg-obsidian group-hover:text-white'
-                    }">→</span>
+                    <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5 ${isFeatured ? 'bg-white/15 text-champagne-light' : 'bg-paper text-obsidian group-hover:bg-obsidian group-hover:text-white'
+          }">→</span>
                   </div>
                 </a>
               `;
-            })
-            .join('')}
+      })
+      .join('')}
         </section>
 
         <!-- Footer limpio -->
@@ -153,7 +174,7 @@ async function bootIgHub() {
             <span>·</span>
             <a href="/verificar.html" class="hover:text-vermilion">Verificar Certificado</a>
           </div>
-          <p>© ${new Date().getFullYear()} FeliCoach · Carlos Molano · felicoach.com/instagram</p>
+          <p>© ${new Date().getFullYear()} FeliCoach · Carlos Molano.com/instagram</p>
         </footer>
       </main>
     </div>
@@ -194,7 +215,7 @@ async function bootIgHub() {
       </div>
     `;
     dialog.querySelector('#igCopyShareUrl')?.addEventListener('click', async () => {
-      await navigator.clipboard?.writeText(shareUrl).catch(() => {});
+      await navigator.clipboard?.writeText(shareUrl).catch(() => { });
       dialog.querySelector('#igCopyShareUrl').textContent = '¡Copiado! ✓';
     });
     openModal(dialog);
