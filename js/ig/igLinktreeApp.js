@@ -534,7 +534,49 @@ async function bootIgHub() {
             </div>
             <div class="rounded-2xl bg-white/[0.06] border border-white/10 py-2 px-2 shadow-inner">
               <strong data-ig-count="3" class="block font-display text-sm sm:text-base text-emerald-300">3</strong>
-              <span class="block text-[10px] text-white/60 uppercase tracking-wider">US · CO · MX</span>
+              <span class="mt-0.5 flex items-center justify-center gap-1.5" aria-label="Estados Unidos, Colombia y México">
+                <span title="Estados Unidos" class="inline-flex w-[18px] h-[18px] rounded-full shadow-[0_3px_8px_rgba(0,0,0,0.65)] ring-1 ring-white/30 overflow-hidden hover:scale-110 transition-transform">
+                  <svg viewBox="0 0 24 24" class="w-full h-full" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="igFlagShine" cx="30%" cy="25%" r="75%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+                        <stop offset="45%" stop-color="#ffffff" stop-opacity="0.06"/>
+                        <stop offset="100%" stop-color="#000000" stop-opacity="0.34"/>
+                      </radialGradient>
+                    </defs>
+                    <rect width="24" height="24" fill="#ffffff"/>
+                    <rect y="0" width="24" height="3.5" fill="#DC2626"/>
+                    <rect y="7" width="24" height="3.5" fill="#DC2626"/>
+                    <rect y="14" width="24" height="3.5" fill="#DC2626"/>
+                    <rect y="20.5" width="24" height="3.5" fill="#DC2626"/>
+                    <rect width="12.5" height="12.5" fill="#1E3A8A"/>
+                    <circle cx="4" cy="3.8" r="1" fill="#ffffff"/>
+                    <circle cx="8.5" cy="3.8" r="1" fill="#ffffff"/>
+                    <circle cx="6.25" cy="6.4" r="1" fill="#ffffff"/>
+                    <circle cx="4" cy="9" r="1" fill="#ffffff"/>
+                    <circle cx="8.5" cy="9" r="1" fill="#ffffff"/>
+                    <rect width="24" height="24" fill="url(#igFlagShine)"/>
+                  </svg>
+                </span>
+                <span title="Colombia" class="inline-flex w-[18px] h-[18px] rounded-full shadow-[0_3px_8px_rgba(0,0,0,0.65)] ring-1 ring-white/30 overflow-hidden hover:scale-110 transition-transform">
+                  <svg viewBox="0 0 24 24" class="w-full h-full" aria-hidden="true">
+                    <rect y="0" width="24" height="12" fill="#FACC15"/>
+                    <rect y="12" width="24" height="6" fill="#1D4ED8"/>
+                    <rect y="18" width="24" height="6" fill="#DC2626"/>
+                    <rect width="24" height="24" fill="url(#igFlagShine)"/>
+                  </svg>
+                </span>
+                <span title="México" class="inline-flex w-[18px] h-[18px] rounded-full shadow-[0_3px_8px_rgba(0,0,0,0.65)] ring-1 ring-white/30 overflow-hidden hover:scale-110 transition-transform">
+                  <svg viewBox="0 0 24 24" class="w-full h-full" aria-hidden="true">
+                    <rect x="0" width="8" height="24" fill="#15803D"/>
+                    <rect x="8" width="8" height="24" fill="#F8FAFC"/>
+                    <rect x="16" width="8" height="24" fill="#DC2626"/>
+                    <circle cx="12" cy="12" r="2.2" fill="#92400E"/>
+                    <circle cx="12" cy="11.6" r="1.1" fill="#D97706"/>
+                    <rect width="24" height="24" fill="url(#igFlagShine)"/>
+                  </svg>
+                </span>
+              </span>
             </div>
           </div>
 
