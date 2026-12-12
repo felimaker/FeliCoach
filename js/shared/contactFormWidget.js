@@ -73,10 +73,10 @@ export function mountContactFormWidget(
                 href="${esc(waHref)}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/25"
+                class="inline-flex items-center justify-center whitespace-nowrap gap-2 px-5 sm:px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/25 shrink-0"
               >
                 ${WA_ICON}
-                <span>Contactar por WhatsApp →</span>
+                <span class="sm:hidden">WhatsApp</span><span class="hidden sm:inline">Contactar por WhatsApp →</span>
               </a>
             </div>
           </div>

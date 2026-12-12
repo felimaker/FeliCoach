@@ -63,13 +63,13 @@ async function bootIgHub() {
       <div id="igThreeBg" class="pointer-events-none fixed inset-0 -z-10 opacity-25"></div>
 
       <!-- Barra superior minimalista -->
-      <div class="max-w-xl mx-auto px-4 pt-5 flex items-center justify-between text-xs">
-        <a href="https://felicoach.com/" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-900/15 font-display font-bold text-slate-900 hover:border-slate-900 transition-colors shadow-sm">
-          <span>← felicoach.com</span>
+      <div class="max-w-xl mx-auto px-4 pt-5 flex items-center justify-between text-xs gap-2">
+        <a href="https://felicoach.com/" class="inline-flex items-center justify-center whitespace-nowrap gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-900/15 font-display font-bold text-slate-900 hover:border-slate-900 transition-colors shadow-sm shrink-0">
+          <span class="sm:hidden">Volver</span><span class="hidden sm:inline">← felicoach.com</span>
         </a>
-        <button id="igShareBtn" type="button" style="background-color:#0f172a;color:#ffffff;" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/15 font-display font-bold hover:opacity-90 transition-all cursor-pointer shadow-md">
+        <button id="igShareBtn" type="button" style="background-color:#0f172a;color:#ffffff;" class="inline-flex items-center justify-center whitespace-nowrap gap-2 px-4 py-2 rounded-full border border-white/15 font-display font-bold hover:opacity-90 transition-all cursor-pointer shadow-md shrink-0">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3h-1M14 20h6"/></svg>
-          <span>Compartir / QR</span>
+          <span class="sm:hidden">QR</span><span class="hidden sm:inline">Compartir / QR</span>
         </button>
       </div>
 
@@ -230,8 +230,8 @@ async function bootIgHub() {
       <img src="${qrData}" alt="QR felicoach.com/instagram" class="w-52 h-52 mx-auto rounded-2xl border border-obsidian/10 p-2 bg-white" />
       <p class="text-xs text-obsidian/70 mt-3">Escanea o copia el enlace oficial de Instagram Bio.</p>
       <div class="mt-3 flex gap-2">
-        <button type="button" id="igCopyShareUrl" class="shadcn-btn shadcn-btn-primary rounded-full text-xs flex-1 cursor-pointer">Copiar Enlace</button>
-        <a href="${qrData}" download="QR-felicoach-instagram.png" class="shadcn-btn shadcn-btn-outline rounded-full text-xs flex-1">Descargar QR</a>
+        <button type="button" id="igCopyShareUrl" class="shadcn-btn shadcn-btn-primary rounded-full text-xs flex-1 cursor-pointer whitespace-nowrap"><span class="sm:hidden">Copiar</span><span class="hidden sm:inline">Copiar Enlace</span></button>
+        <a href="${qrData}" download="QR-felicoach-instagram.png" class="shadcn-btn shadcn-btn-outline rounded-full text-xs flex-1 whitespace-nowrap"><span class="sm:hidden">Descargar</span><span class="hidden sm:inline">Descargar QR</span></a>
       </div>
     `;
     dialog.querySelector('#igCopyShareUrl')?.addEventListener('click', async () => {

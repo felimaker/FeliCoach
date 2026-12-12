@@ -115,19 +115,19 @@ async function bootWorkshopLanding() {
           <div class="pt-3 flex flex-wrap gap-3">
             ${
               program.registration_open
-                ? `<a href="${esc(regUrl)}" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full px-6 py-3 text-xs sm:text-sm">
-                    Registrarse ${isWorkshop ? 'al Taller' : 'al Curso'} →
+                ? `<a href="${esc(regUrl)}" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full px-6 py-3 text-xs sm:text-sm whitespace-nowrap">
+                    <span class="sm:hidden">Registrarse</span><span class="hidden sm:inline">Registrarse ${isWorkshop ? 'al Taller' : 'al Curso'} →</span>
                   </a>
-                  <button type="button" id="landingProjectQrBtn" class="shadcn-btn bg-white/10 hover:bg-white/20 text-white rounded-full px-5 py-3 text-xs cursor-pointer">
-                    🖥 Proyectar QR en Pantalla
+                  <button type="button" id="landingProjectQrBtn" class="shadcn-btn bg-white/10 hover:bg-white/20 text-white rounded-full px-5 py-3 text-xs cursor-pointer whitespace-nowrap">
+                    <span class="sm:hidden">QR</span><span class="hidden sm:inline">🖥 Proyectar QR en Pantalla</span>
                   </button>`
-                : `<a href="https://wa.me/14695596166?text=${encodeURIComponent(`Hola Carlos, estoy viendo el detalle de "${program.title}" y quiero más información.`)}" target="_blank" rel="noopener noreferrer" class="shadcn-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full px-6 py-3 text-xs sm:text-sm font-bold shadow-lg">
-                    Más información (WhatsApp) →
+                : `<a href="https://wa.me/14695596166?text=${encodeURIComponent(`Hola Carlos, estoy viendo el detalle de "${program.title}" y quiero más información.`)}" target="_blank" rel="noopener noreferrer" class="shadcn-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full px-6 py-3 text-xs sm:text-sm font-bold shadow-lg whitespace-nowrap">
+                    <span class="sm:hidden">WhatsApp</span><span class="hidden sm:inline">Más información (WhatsApp) →</span>
                   </a>`
             }
             ${
               program.slug === 'ai-nextgen-2026'
-                ? `<a href="/cursos/ai-academy/ai-nextgen/index.html" class="shadcn-btn bg-white/15 hover:bg-white/25 text-white rounded-full px-5 py-3 text-xs">Ver Currículo Completo (120h) →</a>`
+                ? `<a href="/cursos/ai-academy/ai-nextgen/index.html" class="shadcn-btn bg-white/15 hover:bg-white/25 text-white rounded-full px-5 py-3 text-xs whitespace-nowrap"><span class="sm:hidden">Temario</span><span class="hidden sm:inline">Ver Currículo Completo (120h) →</span></a>`
                 : ''
             }
           </div>
@@ -149,8 +149,8 @@ async function bootWorkshopLanding() {
               Crea tu cuenta y queda inscrito automáticamente con el código <strong>${esc(program.access_code || '')}</strong>.
             </p>
             <div class="flex flex-wrap gap-2 w-full">
-              <button type="button" id="landingCopyUrlBtn" class="shadcn-btn shadcn-btn-outline rounded-full text-xs flex-1 cursor-pointer">Copiar Link</button>
-              <a href="${qrDataUrl}" download="QR-${esc(program.access_code || program.slug)}.png" class="shadcn-btn shadcn-btn-primary rounded-full text-xs flex-1">Descargar QR</a>
+              <button type="button" id="landingCopyUrlBtn" class="shadcn-btn shadcn-btn-outline rounded-full text-xs flex-1 cursor-pointer whitespace-nowrap"><span class="sm:hidden">Copiar</span><span class="hidden sm:inline">Copiar Link</span></button>
+              <a href="${qrDataUrl}" download="QR-${esc(program.access_code || program.slug)}.png" class="shadcn-btn shadcn-btn-primary rounded-full text-xs flex-1 whitespace-nowrap"><span class="sm:hidden">Descargar</span><span class="hidden sm:inline">Descargar QR</span></a>
             </div>
           </div>
         </div>

@@ -135,15 +135,15 @@ async function initHomeCourses() {
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            ${detailUrl ? `<a href="${esc(detailUrl)}" class="px-3.5 py-2 rounded-full border border-obsidian/20 hover:border-obsidian text-obsidian font-display font-bold text-xs transition-colors">${isEn ? 'View Details' : 'Ver detalles'}</a>` : ''}
+            ${detailUrl ? `<a href="${esc(detailUrl)}" class="inline-flex items-center justify-center whitespace-nowrap px-3.5 py-2 rounded-full border border-obsidian/20 hover:border-obsidian text-obsidian font-display font-bold text-xs transition-colors">${isEn ? '<span class="sm:hidden">Details</span><span class="hidden sm:inline">View Details</span>' : '<span class="sm:hidden">Detalles</span><span class="hidden sm:inline">Ver detalles</span>'}</a>` : ''}
             ${
               regOpen
-                ? `<a href="/portal.html?code=${encodeURIComponent(c.access_code || '')}&program=${encodeURIComponent(c.slug)}&mode=signup" class="px-4 py-2 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer shadow-md">
-                    ${isEn ? 'Register' : 'Registrarse'} →
+                ? `<a href="/portal.html?code=${encodeURIComponent(c.access_code || '')}&program=${encodeURIComponent(c.slug)}&mode=signup" class="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer shadow-md">
+                    ${isEn ? 'Register' : 'Registrarse'}
                   </a>`
-                : `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-xs transition-all shadow-md hover:shadow-lg cursor-pointer">
+                : `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center whitespace-nowrap gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-xs transition-all shadow-md hover:shadow-lg cursor-pointer">
                     ${WA_SVG_ICON}
-                    <span>${isEn ? 'More Info' : 'Más información'}</span>
+                    <span>${isEn ? '<span class="sm:hidden">WhatsApp</span><span class="hidden sm:inline">More Info</span>' : '<span class="sm:hidden">WhatsApp</span><span class="hidden sm:inline">Más información</span>'}</span>
                   </a>`
             }
           </div>
