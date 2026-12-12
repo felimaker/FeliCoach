@@ -413,7 +413,30 @@
                 <a href="#vision" class="hover:text-vermilion transition-colors interactive-target">Vision</a>
                 <a href="#metodo" class="hover:text-vermilion transition-colors interactive-target">Method</a>
                 <a href="#ecosistemas" class="hover:text-vermilion transition-colors interactive-target">Programs</a>
-                <a href="#cursos" class="hover:text-vermilion transition-colors interactive-target">Courses</a>
+                <div class="relative group">
+                    <a href="#servicios"
+                        class="inline-flex items-center gap-1 hover:text-vermilion transition-colors interactive-target py-2">
+                        <span>Services</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180"></i>
+                    </a>
+                    <div
+                        class="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200 absolute left-0 top-full pt-2 w-56 z-50">
+                        <div class="bg-white rounded-2xl border border-obsidian/10 shadow-2xl p-2 space-y-1 text-left normal-case tracking-normal">
+                            <a href="#cursos" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-paper text-obsidian font-display font-bold text-xs transition-colors">
+                                <span>Courses</span>
+                                <span class="text-[10px] text-vermilion">→</span>
+                            </a>
+                            <a href="#servicio-talleres" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-paper text-obsidian font-display font-bold text-xs transition-colors">
+                                <span>Workshops</span>
+                                <span class="text-[10px] text-vermilion">→</span>
+                            </a>
+                            <a href="#servicio-consultoria" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-paper text-obsidian font-display font-bold text-xs transition-colors">
+                                <span>Consulting</span>
+                                <span class="text-[10px] text-vermilion">→</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
                 <a href="#sala" class="hover:text-vermilion transition-colors interactive-target">Live Rooms</a>
             </nav>
 
@@ -445,7 +468,17 @@
             <a href="#vision" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">Vision</a>
             <a href="#metodo" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">Method</a>
             <a href="#ecosistemas" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">Programs</a>
-            <a href="#cursos" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">Courses</a>
+            <details class="group">
+                <summary class="py-1.5 font-display text-lg hover:text-champagne cursor-pointer flex items-center justify-between list-none">
+                    <span>Services</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-champagne transition-transform duration-200 group-open:rotate-180"></i>
+                </summary>
+                <div class="mt-1 pl-4 border-l border-white/15 space-y-1.5">
+                    <a href="#cursos" class="block py-1 font-display text-sm text-white/85 hover:text-champagne mobile-nav-link">Courses</a>
+                    <a href="#servicio-talleres" class="block py-1 font-display text-sm text-white/85 hover:text-champagne mobile-nav-link">Workshops</a>
+                    <a href="#servicio-consultoria" class="block py-1 font-display text-sm text-white/85 hover:text-champagne mobile-nav-link">Consulting</a>
+                </div>
+            </details>
             <a href="#sala" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">Live Rooms</a>
             <a href="../portal.html" data-open-auth="signin"
                 class="block py-2 px-4 rounded-2xl bg-white/10 font-display font-bold text-sm text-champagne mobile-nav-link">
@@ -894,7 +927,7 @@
                 </div>
             </article>
 
-            <article data-slide-up class="service-pillar-card pro-depth-card bg-white rounded-[2rem] overflow-hidden border border-obsidian/10 flex flex-col justify-between">
+            <article id="servicio-talleres" data-slide-up class="scroll-mt-28 service-pillar-card pro-depth-card bg-white rounded-[2rem] overflow-hidden border border-obsidian/10 flex flex-col justify-between">
                 <div>
                     <div class="relative h-52 bg-obsidian overflow-hidden">
                         <img src="/images/instagram/hero-entrenamiento.jpg" alt="FeliCoach Executive Workshops" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
@@ -919,7 +952,7 @@
                 </div>
             </article>
 
-            <article data-slide-right class="service-pillar-card pro-depth-card bg-obsidian text-white rounded-[2rem] overflow-hidden border border-white/15 flex flex-col justify-between ring-2 ring-champagne/40">
+            <article id="servicio-consultoria" data-slide-right class="scroll-mt-28 service-pillar-card pro-depth-card bg-obsidian text-white rounded-[2rem] overflow-hidden border border-white/15 flex flex-col justify-between ring-2 ring-champagne/40">
                 <div>
                     <div class="relative h-52 bg-charcoal overflow-hidden">
                         <img src="/images/instagram/hero-pack-videos.jpg" alt="Consulting & MVL Marketing USA" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
