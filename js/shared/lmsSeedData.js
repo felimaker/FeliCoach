@@ -94,6 +94,17 @@ export const CERTIFICATE_SECTION_ORDERS = [
   { key: 'allies_bottom', name: 'Institucional: Título → Participante → Programa → Aliados y Firmas Abajo' }
 ];
 
+export const WORKSHOP_PHOTO_GALLERY = [
+  { url: '/images/gallery/Entrenamientos/felicoach_01.jpg', caption: 'Inmersión Liderazgo Transformacional' },
+  { url: '/images/gallery/Entrenamientos/felicoach_02.jpg', caption: 'Entrenamiento Corporativo y Estrategia' },
+  { url: '/images/gallery/Entrenamientos/felicoach_03.jpg', caption: 'Dinámicas Grupales y Equipos' },
+  { url: '/images/gallery/Entrenamientos/felicoach_04.jpg', caption: 'Ejercicios Vivenciales en Sala' },
+  { url: '/images/gallery/Entrenamientos/felicoach_06.jpg', caption: 'Sesiones de Alto Impacto' },
+  { url: '/images/gallery/Entrenamientos/felicoach_07.jpg', caption: 'Construcción de Visión Compartida' },
+  { url: '/images/gallery/Entrenamientos/felicoach_08.jpg', caption: 'Emprendimiento y Liderazgo en Acción' },
+  { url: '/images/gallery/Entrenamientos/renacer_dallas_usa.jpg', caption: 'Cohorte Internacional Dallas, TX' }
+];
+
 export const SEED_ALLIES = [
   {
     id: 'ally-starmedica',
@@ -370,7 +381,7 @@ export const SEED_PROGRAMS = [
       auto_send_email: true
     },
     status: 'active',
-    cover_url: '/images/gallery/Entrenamientos/felicoach_01.jpg',
+    cover_url: '/images/programs/cover-liderazgo-transformacional.jpg',
     training_days: LIDERAZGO_BASICO_TRAINING_DAYS,
     syllabus: [
       { id: 's1', title: 'Jornada 1 · Despertar y Responsabilidad Radical', duration: '8h', release_during_enrollment: true, summary: 'Contrato personal, ruptura de paradigmas limitantes y toma de responsabilidad.' },
@@ -429,7 +440,7 @@ export const SEED_PROGRAMS = [
       auto_send_email: true
     },
     status: 'active',
-    cover_url: '/images/gallery/Entrenamientos/felicoach_01.jpg',
+    cover_url: '/images/programs/cover-comunica-conecta-impacta.jpg',
     training_days: [
       {
         id: 'day_1',
@@ -573,7 +584,7 @@ export const SEED_PROGRAMS = [
       auto_send_email: true
     },
     status: 'active',
-    cover_url: '/images/gallery/Entrenamientos/felicoach_02.jpg',
+    cover_url: '/images/programs/cover-arquitectura-empresarial.jpg',
     syllabus: [
       { id: 'm1', title: '1. Diagnóstico de Cuellos de Botella', duration: '2.5h', summary: 'Auditoría real de fugas operativas y márgenes.' },
       { id: 'm2', title: '2. Claridad Financiera y Precios', duration: '3h', summary: 'Ingeniería de costos y flujo semanal.' },
@@ -633,7 +644,7 @@ export const SEED_PROGRAMS = [
       auto_send_email: true
     },
     status: 'draft',
-    cover_url: '/images/gallery/Entrenamientos/felicoach_08.jpg',
+    cover_url: '/images/programs/cover-ai-nextgen.jpg',
     production_plan: AI_NEXTGEN_PRODUCTION_PLAN,
     syllabus: buildAiNextGenSyllabus('2026-12-15T07:00:00-05:00')
   },
@@ -687,7 +698,7 @@ export const SEED_PROGRAMS = [
       auto_send_email: true
     },
     status: 'active',
-    cover_url: '/images/gallery/Entrenamientos/felicoach_02.jpg',
+    cover_url: '/images/programs/cover-automatizaciones-ia.jpg',
     syllabus: [
       { id: 'ia1', title: 'Módulo 1 · Auditoría de Procesos y Prompts Maestros', duration: '3.5h', release_during_enrollment: true, summary: 'Detecta cuellos de botella automatizables y diseña prompts empresariales.' },
       { id: 'ia2', title: 'Módulo 2 · Asistentes con Datos del Negocio', duration: '3.5h', release_during_enrollment: true, summary: 'Entrena asistentes sobre tus catálogos, políticas y guiones de venta.' },

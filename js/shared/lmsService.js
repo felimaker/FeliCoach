@@ -315,6 +315,10 @@ function hydrateProgramWithSeed(row) {
       row.production_plan && Object.keys(row.production_plan).length > 0
         ? row.production_plan
         : seed?.production_plan || {},
+    cover_url:
+      !row.cover_url || /\/images\/gallery\/Entrenamientos\//i.test(row.cover_url)
+        ? (seed?.cover_url || '/images/programs/cover-arquitectura-empresarial.jpg')
+        : row.cover_url,
     syllabus: Array.isArray(row.syllabus) && row.syllabus.length > 0 ? row.syllabus : seed?.syllabus || []
   };
 }
@@ -413,7 +417,7 @@ export async function saveProgram(payload, actor) {
     certificate_config: payload.certificate_config || {},
     template_id: payload.template_id || null,
     status: payload.status || 'active',
-    cover_url: payload.cover_url || '/images/gallery/Entrenamientos/felicoach_01.jpg',
+    cover_url: payload.cover_url || '/images/programs/cover-arquitectura-empresarial.jpg',
     training_days: Array.isArray(payload.training_days) ? payload.training_days : [],
     production_plan: payload.production_plan && typeof payload.production_plan === 'object' ? payload.production_plan : {},
     syllabus: Array.isArray(payload.syllabus) ? payload.syllabus : []

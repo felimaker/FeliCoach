@@ -803,7 +803,7 @@
         <!-- Casos de Impacto Real Verificados (Visual + Conciso) -->
         <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
             <article data-slide-left class="pro-depth-card bg-white rounded-[1.75rem] overflow-hidden border border-obsidian/10 bento-card flex flex-col">
-                <img src="/images/gallery/Entrenamientos/felicoach_03.jpg" alt="Healthcare Scaling FeliCoach" loading="lazy" class="w-full h-40 object-cover" />
+                <img src="/images/programs/cover-comunica-conecta-impacta.jpg" alt="Healthcare Scaling FeliCoach" loading="lazy" class="w-full h-40 object-cover" />
                 <div class="p-6">
                     <span class="font-display text-[10px] font-bold uppercase tracking-widest text-vermilion">Healthcare &amp; Scale</span>
                     <h3 class="font-display font-bold text-lg text-obsidian mt-1">12+ Medical Branches</h3>
@@ -811,7 +811,7 @@
                 </div>
             </article>
             <article data-slide-up class="pro-depth-card bg-white rounded-[1.75rem] overflow-hidden border border-obsidian/10 bento-card flex flex-col">
-                <img src="/images/gallery/Entrenamientos/felicoach_05.jpg" alt="Executive Leadership Training" loading="lazy" class="w-full h-40 object-cover" />
+                <img src="/images/programs/cover-liderazgo-transformacional.jpg" alt="Executive Leadership Training" loading="lazy" class="w-full h-40 object-cover" />
                 <div class="p-6">
                     <span class="font-display text-[10px] font-bold uppercase tracking-widest text-vermilion">Executive Teams</span>
                     <h3 class="font-display font-bold text-lg text-obsidian mt-1">500+ Leaders Trained</h3>
@@ -819,7 +819,7 @@
                 </div>
             </article>
             <article data-slide-right class="pro-depth-card bg-white rounded-[1.75rem] overflow-hidden border border-obsidian/10 bento-card flex flex-col">
-                <img src="/images/gallery/Entrenamientos/felicoach_07.jpg" alt="LLC Structure, Credit & AI in DFW" loading="lazy" class="w-full h-40 object-cover" />
+                <img src="/images/programs/cover-arquitectura-empresarial.jpg" alt="LLC Structure, Credit & AI in DFW" loading="lazy" class="w-full h-40 object-cover" />
                 <div class="p-6">
                     <span class="font-display text-[10px] font-bold uppercase tracking-widest text-vermilion">U.S. Founders</span>
                     <h3 class="font-display font-bold text-lg text-obsidian mt-1">Structure, AI &amp; Capital</h3>
@@ -2071,6 +2071,20 @@
               </li>
             `).join('')}
           </ul>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-obsidian/10">
+          <div class="font-display text-xs font-bold uppercase tracking-widest text-obsidian/50 mb-2.5">Live Room Photo Gallery</div>
+          <div class="flex gap-2.5 overflow-x-auto pb-2">
+            ${[
+              '/images/gallery/Entrenamientos/felicoach_01.jpg',
+              '/images/gallery/Entrenamientos/felicoach_02.jpg',
+              '/images/gallery/Entrenamientos/felicoach_03.jpg',
+              '/images/gallery/Entrenamientos/felicoach_04.jpg',
+              '/images/gallery/Entrenamientos/felicoach_06.jpg',
+              '/images/gallery/Entrenamientos/renacer_dallas_usa.jpg'
+            ].map(src => `<img src="${src}" alt="FeliCoach live workshop moment" loading="lazy" class="w-28 h-20 rounded-xl object-cover border border-obsidian/10 shrink-0" />`).join('')}
+          </div>
         </div>
       `;
 

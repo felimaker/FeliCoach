@@ -15,6 +15,7 @@ import {
   fetchWorkshopParticipantLogs,
   saveParticipantDayExercises
 } from './lmsService.js';
+import { WORKSHOP_PHOTO_GALLERY } from './lmsSeedData.js';
 import DOMPurify from 'dompurify';
 import { esc, safeUrl, formatDateShort, showToast } from './dialogUtils.js';
 import { animateListEntrance } from './disruptiveMotion.js';
@@ -456,6 +457,23 @@ async function bootClassroom() {
         </div>
         `
         }
+
+        <details class="shadcn-card p-5 space-y-3">
+          <summary class="font-display font-bold text-sm text-obsidian cursor-pointer flex items-center justify-between">
+            <span>📸 Galería de Fotos del Entrenamiento &amp; Academia (${WORKSHOP_PHOTO_GALLERY.length})</span>
+            <span class="text-xs text-vermilion font-semibold">Ver galería ▾</span>
+          </summary>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
+            ${WORKSHOP_PHOTO_GALLERY.map(
+              (ph) => `
+              <figure class="rounded-2xl overflow-hidden border border-obsidian/10 bg-alabaster">
+                <img src="${esc(ph.url)}" alt="${esc(ph.caption)}" loading="lazy" class="w-full h-32 object-cover" />
+                <figcaption class="px-2.5 py-1.5 text-[11px] font-medium text-obsidian/75 truncate">${esc(ph.caption)}</figcaption>
+              </figure>
+            `
+            ).join('')}
+          </div>
+        </details>
       </main>
     `;
 

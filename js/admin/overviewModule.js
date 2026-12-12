@@ -73,7 +73,7 @@ export function renderOverviewModule(host, ctx) {
     return `
       <article class="shadcn-card overflow-hidden flex flex-col border-2 border-obsidian/10 hover:border-vermilion/40 transition-all shadow-sm">
         <div class="relative h-40 bg-obsidian overflow-hidden">
-          <img src="${esc(prog.cover_url || '/images/gallery/Entrenamientos/felicoach_01.jpg')}" alt="${esc(prog.title)}" class="w-full h-full object-cover opacity-80" />
+          <img src="${esc(prog.cover_url || '/images/programs/cover-arquitectura-empresarial.jpg')}" alt="${esc(prog.title)}" class="w-full h-full object-cover opacity-90" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
           <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
             <span class="px-2.5 py-1 rounded-full bg-vermilion text-white text-[10px] font-extrabold uppercase tracking-wider shadow">${esc(kindBadge)}</span>

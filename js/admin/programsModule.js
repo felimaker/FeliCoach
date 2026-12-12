@@ -169,7 +169,7 @@ function renderCatalogGrid(host, ctx) {
                       <div>
                         <!-- Portada Profesional -->
                         <div class="relative h-44 bg-obsidian overflow-hidden cursor-pointer" data-enter-prog="${esc(p.id)}">
-                          <img src="${esc(p.cover_url || '/images/gallery/Entrenamientos/felicoach_01.jpg')}" alt="${esc(p.title)}" class="w-full h-full object-cover opacity-85 hover:scale-105 transition-transform duration-500" />
+                          <img src="${esc(p.cover_url || '/images/programs/cover-arquitectura-empresarial.jpg')}" alt="${esc(p.title)}" class="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-500" />
                           <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/20"></div>
                           <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-1.5">
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -481,7 +481,7 @@ function renderDetailTabConfig(prog, ctx) {
           <input type="file" id="detailCoverFileInput" accept="image/*" class="block w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-obsidian file:text-white file:font-bold" />
         </div>
         <div class="flex items-center gap-3">
-          <img id="detailCoverPreviewImg" src="${esc(prog.cover_url || '/images/gallery/Entrenamientos/felicoach_01.jpg')}" alt="Portada" class="w-20 h-12 rounded-xl object-cover border border-obsidian/15" />
+          <img id="detailCoverPreviewImg" src="${esc(prog.cover_url || '/images/programs/cover-arquitectura-empresarial.jpg')}" alt="Portada" class="w-20 h-12 rounded-xl object-cover border border-obsidian/15" />
           <label class="inline-flex items-center gap-2 font-bold cursor-pointer">
             <input type="checkbox" name="is_flagship" ${prog.is_flagship ? 'checked' : ''} class="accent-vermilion w-4 h-4" />
             <span>🏆 Marcar como Insignia</span>
@@ -1192,7 +1192,7 @@ function renderCourseDetailWorkspace(host, ctx, prog) {
         </div>
 
         <div class="flex flex-col md:flex-row md:items-center gap-4">
-          <img src="${esc(prog.cover_url || '/images/gallery/Entrenamientos/felicoach_01.jpg')}" alt="${esc(prog.title)}" class="w-full md:w-28 h-24 rounded-2xl object-cover border border-obsidian/10 shrink-0" />
+          <img src="${esc(prog.cover_url || '/images/programs/cover-arquitectura-empresarial.jpg')}" alt="${esc(prog.title)}" class="w-full md:w-28 h-24 rounded-2xl object-cover border border-obsidian/10 shrink-0" />
           <div class="min-w-0 flex-1">
             <span class="text-[11px] font-mono text-obsidian/55 uppercase">${esc(prog.client_name)} · ${esc(prog.version_folder)} · Cód: ${esc(prog.access_code || '—')}</span>
             <h1 class="font-display font-extrabold text-xl sm:text-2xl text-obsidian leading-tight mt-0.5">${esc(prog.title)}</h1>

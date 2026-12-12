@@ -10,7 +10,8 @@ import {
   isSelectOrWorkshopProgram
 } from './lmsService.js';
 import { getProgramRegistrationUrl, generateQrDataUrl, openQrDialogForProgram } from './qrHelper.js';
-import { esc, formatDateShort } from './dialogUtils.js';
+import { esc, formatDateShort, safeUrl } from './dialogUtils.js';
+import { WORKSHOP_PHOTO_GALLERY } from './lmsSeedData.js';
 import { animateListEntrance } from './disruptiveMotion.js';
 import { initGlobalTheme } from './themeEngine.js';
 
@@ -104,25 +105,38 @@ async function bootWorkshopLanding() {
           </div>
 
           <div class="pt-3 flex flex-wrap gap-3">
-            <a href="${esc(regUrl)}" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full px-6 py-3 text-xs sm:text-sm">
-              Registrarme ${isWorkshop ? 'al Taller' : 'al Curso'} →
-            </a>
+            ${
+              program.registration_open
+                ? `<a href="${esc(regUrl)}" class="shadcn-btn bg-vermilion hover:bg-vermilion-dark text-white rounded-full px-6 py-3 text-xs sm:text-sm">
+                    Registrarse ${isWorkshop ? 'al Taller' : 'al Curso'} →
+                  </a>
+                  <button type="button" id="landingProjectQrBtn" class="shadcn-btn bg-white/10 hover:bg-white/20 text-white rounded-full px-5 py-3 text-xs cursor-pointer">
+                    🖥 Proyectar QR en Pantalla
+                  </button>`
+                : `<a href="https://wa.me/14695596166?text=${encodeURIComponent(`Hola Carlos, estoy viendo el detalle de "${program.title}" y quiero más información.`)}" target="_blank" rel="noopener noreferrer" class="shadcn-btn bg-emerald-600 hover:bg-emerald-500 text-white rounded-full px-6 py-3 text-xs sm:text-sm font-bold shadow-lg">
+                    Más información (WhatsApp) →
+                  </a>`
+            }
             ${
               program.slug === 'ai-nextgen-2026'
                 ? `<a href="/cursos/ai-academy/ai-nextgen/index.html" class="shadcn-btn bg-white/15 hover:bg-white/25 text-white rounded-full px-5 py-3 text-xs">Ver Currículo Completo (120h) →</a>`
                 : ''
             }
-            <button type="button" id="landingProjectQrBtn" class="shadcn-btn bg-white/10 hover:bg-white/20 text-white rounded-full px-5 py-3 text-xs cursor-pointer">
-              🖥 Proyectar QR en Pantalla
-            </button>
           </div>
         </div>
 
-        <!-- Tarjeta QR Escaneable -->
+        <!-- Portada del Programa + QR opcional cuando registro está abierto -->
         <div class="lg:col-span-5">
-          <div class="rounded-3xl bg-white text-obsidian p-6 shadow-xl flex flex-col items-center text-center gap-3">
-            <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Escanea para Registrarte</span>
-            <img src="${qrDataUrl}" alt="Código QR ${esc(program.title)}" class="w-56 h-56 rounded-2xl border border-obsidian/10 p-2 bg-white" />
+          ${
+            program.registration_open
+              ? `<div class="rounded-3xl bg-white text-obsidian p-6 shadow-xl flex flex-col items-center text-center gap-3">
+                  <span class="text-[11px] font-bold uppercase tracking-widest text-vermilion">Escanea para Registrarte</span>
+                  <img src="${qrDataUrl}" alt="Código QR ${esc(program.title)}" class="w-56 h-56 rounded-2xl border border-obsidian/10 p-2 bg-white" />`
+              : `<div class="rounded-3xl overflow-hidden border border-white/15 bg-charcoal shadow-xl">
+                  <img src="${esc(safeUrl(program.cover_url, { allowRelative: true }) || '/images/programs/cover-arquitectura-empresarial.jpg')}" alt="${esc(program.title)}" class="w-full h-64 sm:h-72 object-cover" />
+                  <div class="p-4 text-center space-y-2">
+                    <span class="block text-xs font-bold text-champagne-light uppercase tracking-wider">Solicita acceso o fechas vigentes vía WhatsApp</span>`
+          }
             <p class="text-xs text-obsidian/70">
               Crea tu cuenta y queda inscrito automáticamente con el código <strong>${esc(program.access_code || '')}</strong>.
             </p>
@@ -188,6 +202,24 @@ async function bootWorkshopLanding() {
       `
             : ''
       }
+
+      <!-- Galería de Fotos en Vivo (Solo dentro del detalle del curso/taller) -->
+      <section class="shadcn-card p-6 sm:p-8 space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-vermilion">Evidencia Visual · Experiencia en Sala</span>
+          <h2 class="font-display font-bold text-2xl text-obsidian mt-0.5">Galería de Fotos</h2>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          ${WORKSHOP_PHOTO_GALLERY.map(
+            (ph) => `
+            <figure class="rounded-2xl overflow-hidden border border-obsidian/10 bg-alabaster group">
+              <img src="${esc(ph.url)}" alt="${esc(ph.caption)}" loading="lazy" class="w-full h-36 object-cover group-hover:scale-105 transition-transform duration-500" />
+              <figcaption class="px-3 py-2 text-[11px] font-semibold text-obsidian/75 truncate">${esc(ph.caption)}</figcaption>
+            </figure>
+          `
+          ).join('')}
+        </div>
+      </section>
     </div>
   `;
 

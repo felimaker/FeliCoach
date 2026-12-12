@@ -402,7 +402,7 @@ function renderMyProgramsTab(host) {
                   <!-- Cabecera Visual con Figuras, Portada, Tag y Logo -->
                   <div>
                     <div class="relative h-32 bg-obsidian overflow-hidden">
-                      <img src="${esc(program.cover_url || '/images/gallery/Entrenamientos/felicoach_01.jpg')}" alt="${esc(program.title)}" class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500" />
+                      <img src="${esc(program.cover_url || '/images/programs/cover-arquitectura-empresarial.jpg')}" alt="${esc(program.title)}" class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500" />
                       <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/25 to-transparent"></div>
                       <!-- Figuras geométricas decorativas -->
                       <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full border-2 border-white/15 pointer-events-none"></div>
@@ -540,7 +540,7 @@ function renderAvailableTab(host) {
           return `
                 <article class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-obsidian via-charcoal to-obsidian text-white border border-white/10 shadow-2xl grid grid-cols-1 lg:grid-cols-12">
                   <div class="lg:col-span-4 relative min-h-[200px] bg-obsidian overflow-hidden">
-                    <img src="${esc(program.cover_url || '/images/gallery/Entrenamientos/felicoach_01.jpg')}" alt="${esc(program.title)}" class="w-full h-full object-cover opacity-80" />
+                    <img src="${esc(program.cover_url || '/images/programs/cover-arquitectura-empresarial.jpg')}" alt="${esc(program.title)}" class="w-full h-full object-cover opacity-90" />
                     <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent"></div>
                     <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-vermilion text-white text-[10px] font-bold uppercase tracking-wider">
                       Inscripciones Abiertas

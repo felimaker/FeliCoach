@@ -19,6 +19,7 @@ import { fetchCourses, subscribeToContent } from './coursesService.js';
 import { fetchPrograms } from '../shared/lmsService.js';
 import { getPortalUrl } from './config.js';
 import { openQrDialogForProgram, generateQrDataUrl, getProgramRegistrationUrl } from '../shared/qrHelper.js';
+import { esc, safeUrl } from '../shared/dialogUtils.js';
 import { animateSectionScrollReveals, pulseSuccess } from './motionEffects.js';
 import {
   mountThreeHeroCanvas,
@@ -81,10 +82,11 @@ async function initHomeCourses() {
   }
 
   grid.innerHTML = programs.map((c, idx) => {
-    const rawCover = c.cover_url || '/images/gallery/Entrenamientos/felicoach_02.jpg';
-    const imgSrc = (rawCover.startsWith('http') || rawCover.startsWith('/'))
+    const rawCover = c.cover_url || '/images/programs/cover-arquitectura-empresarial.jpg';
+    const resolvedRaw = (rawCover.startsWith('http') || rawCover.startsWith('/'))
       ? rawCover
       : `${assetPrefix}${rawCover}`;
+    const imgSrc = safeUrl(resolvedRaw, { allowRelative: true }) || '/images/programs/cover-arquitectura-empresarial.jpg';
     const regOpen = c.registration_open === true;
     const isWorkshop = c.kind === 'workshop' || c.delivery_mode === 'select_workshop' || c.delivery_mode === 'select_corporate';
     const typeLabel = isWorkshop
@@ -96,49 +98,50 @@ async function initHomeCourses() {
         : `Hola Carlos, vengo desde FeliCoach (Cursos y Talleres) y quiero más información sobre: ${c.title}.`
     );
     const waHref = `https://wa.me/14695596166?text=${waText}`;
-    const detailUrl = c.presentation_path || c.content_path || c.premium_url || '';
+    const rawDetail = c.presentation_path || c.content_path || c.premium_url || (c.slug ? `/taller.html?slug=${encodeURIComponent(c.slug)}` : '');
+    const detailUrl = safeUrl(rawDetail, { allowRelative: true });
     const slideAttr = idx % 2 === 0 ? 'data-slide-left' : 'data-slide-right';
 
     return `
       <article ${slideAttr} data-motion-reveal class="pro-depth-card bento-card bg-white rounded-[2rem] overflow-hidden border ${c.is_flagship || c.is_premium ? 'border-vermilion/40 ring-2 ring-champagne/45' : 'border-obsidian/10'} flex flex-col justify-between">
         <div>
           <div class="relative h-48 bg-charcoal overflow-hidden">
-            <img src="${imgSrc}" alt="${c.title}" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-500" />
+            <img src="${esc(imgSrc)}" alt="${esc(c.title)}" loading="lazy" decoding="async" class="w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-500" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20"></div>
             <span class="absolute top-3 left-3 px-3 py-1 rounded-full ${c.is_flagship || c.is_premium ? 'bg-vermilion text-white' : 'bg-obsidian/85 text-champagne'} backdrop-blur-md font-display text-[10px] font-bold uppercase tracking-wider shadow">
-              ${c.badge || `${typeLabel} · ${c.duration_hours || 8}h`}
+              ${esc(c.badge || `${typeLabel} · ${c.duration_hours || 8}h`)}
             </span>
             <span class="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full bg-white/90 text-obsidian font-display text-[10px] font-bold">
               ${regOpen ? (isEn ? 'Open Registration' : 'Inscripción Abierta') : (isEn ? 'Info via WhatsApp' : 'Info vía WhatsApp')}
             </span>
           </div>
           <div class="p-6">
-            <div class="text-[11px] font-display font-bold uppercase tracking-wider text-vermilion">${c.categoryLabel || c.category || typeLabel}</div>
-            <h3 class="font-display font-bold text-lg sm:text-xl text-obsidian mt-1 leading-snug">${c.title}</h3>
-            <p class="text-xs sm:text-sm text-obsidian/70 mt-2 leading-relaxed line-clamp-2">${c.subtitle || c.description || ''}</p>
+            <div class="text-[11px] font-display font-bold uppercase tracking-wider text-vermilion">${esc(c.categoryLabel || c.category || typeLabel)}</div>
+            <h3 class="font-display font-bold text-lg sm:text-xl text-obsidian mt-1 leading-snug">${esc(c.title)}</h3>
+            <p class="text-xs sm:text-sm text-obsidian/70 mt-2 leading-relaxed line-clamp-2">${esc(c.subtitle || c.description || '')}</p>
           </div>
         </div>
         <div class="px-6 pb-6 pt-3 border-t border-obsidian/10 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
             ${
               regOpen && c.show_public_qr !== false && c.access_code
-                ? `<button type="button" data-home-qr="${c.slug}" title="Proyectar QR de registro" class="w-11 h-11 rounded-xl border border-obsidian/15 bg-white p-1 shrink-0 hover:border-obsidian transition-colors cursor-pointer flex items-center justify-center">
-                    <img data-home-qr-img="${c.slug}" alt="QR ${c.access_code}" class="w-full h-full object-contain" />
+                ? `<button type="button" data-home-qr="${esc(c.slug)}" title="Proyectar QR de registro" class="w-11 h-11 rounded-xl border border-obsidian/15 bg-white p-1 shrink-0 hover:border-obsidian transition-colors cursor-pointer flex items-center justify-center">
+                    <img data-home-qr-img="${esc(c.slug)}" alt="QR ${esc(c.access_code)}" class="w-full h-full object-contain" />
                   </button>`
                 : ''
             }
             <div>
-              <span class="block text-xs text-obsidian/65 font-semibold">${c.modules_count || (c.syllabus || []).length || 4} ${t.modules} · ${c.duration_hours || 8}h</span>
+              <span class="block text-xs text-obsidian/65 font-semibold">${Number(c.modules_count || (c.syllabus || []).length || 4)} ${t.modules} · ${Number(c.duration_hours || 8)}h</span>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            ${detailUrl ? `<a href="${detailUrl}" class="px-3.5 py-2 rounded-full border border-obsidian/20 hover:border-obsidian text-obsidian font-display font-bold text-xs transition-colors">${isEn ? 'View Details' : 'Ver detalles'}</a>` : ''}
+            ${detailUrl ? `<a href="${esc(detailUrl)}" class="px-3.5 py-2 rounded-full border border-obsidian/20 hover:border-obsidian text-obsidian font-display font-bold text-xs transition-colors">${isEn ? 'View Details' : 'Ver detalles'}</a>` : ''}
             ${
               regOpen
                 ? `<a href="/portal.html?code=${encodeURIComponent(c.access_code || '')}&program=${encodeURIComponent(c.slug)}&mode=signup" class="px-4 py-2 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-bold text-xs transition-colors cursor-pointer shadow-md">
                     ${isEn ? 'Register' : 'Registrarse'} →
                   </a>`
-                : `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-xs transition-all shadow-md hover:shadow-lg cursor-pointer">
+                : `<a href="${esc(waHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-xs transition-all shadow-md hover:shadow-lg cursor-pointer">
                     ${WA_SVG_ICON}
                     <span>${isEn ? 'More Info' : 'Más información'}</span>
                   </a>`

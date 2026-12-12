@@ -16,7 +16,7 @@ export const DEFAULT_COURSES = [
     duration_hours: 16,
     modules_count: 6,
     badge: 'Certificable · 16h',
-    cover_url: '/images/gallery/Entrenamientos/felicoach_02.jpg',
+    cover_url: '/images/programs/cover-arquitectura-empresarial.jpg',
     description:
       'Domina las 6 fases del Método FeliCoach para ordenar finanzas, definir roles, estructurar procesos y construir un plan de crecimiento a 90 días en el mercado estadounidense.',
     syllabus: [
@@ -39,7 +39,7 @@ export const DEFAULT_COURSES = [
     duration_hours: 24,
     modules_count: 6,
     badge: 'Insignia · 24h',
-    cover_url: '/images/gallery/Entrenamientos/felicoach_01.jpg',
+    cover_url: '/images/programs/cover-liderazgo-transformacional.jpg',
     description:
       'Basado en el modelo original de Carlos Molano con más de 500 líderes entrenados en Colombia, México y Estados Unidos. Alinea mentalidad, comunicación y resultados.',
     syllabus: [
@@ -62,7 +62,7 @@ export const DEFAULT_COURSES = [
     duration_hours: 18,
     modules_count: 6,
     badge: 'Certificable · 18h',
-    cover_url: '/images/portfolio/offer/Logo-WolfAuction.png',
+    cover_url: '/images/programs/cover-wolfauction.jpg',
     description:
       'Aprende a estructurar legal y financieramente un negocio de inversión y reventa en subastas de Estados Unidos: vehículos, liquidaciones, industria y equipos biomédicos.',
     syllabus: [
