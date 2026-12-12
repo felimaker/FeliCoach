@@ -2,7 +2,11 @@
   "redirects": [
     { "source": "/instragram", "destination": "/instagram/", "permanent": true },
     { "source": "/ig", "destination": "/instagram/", "permanent": true },
-    { "source": "/lp/:slug", "destination": "/instagram/:slug", "permanent": true }
+    { "source": "/lp/:slug", "destination": "/instagram/:slug", "permanent": true },
+    { "source": "/instagram", "destination": "/instagram/", "permanent": true },
+    { "source": "/instagram/index.html", "destination": "/instagram/", "permanent": true },
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/en/index.html", "destination": "/en/", "permanent": true }
   ],
   "headers": [
     {

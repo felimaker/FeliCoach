@@ -66,6 +66,14 @@ async function bootWorkshopLanding() {
   }
 
   document.title = `${program.title} | FeliCoach Academy`;
+  const canonicalEl = document.querySelector('link[rel="canonical"]');
+  if (canonicalEl && program.slug) {
+    canonicalEl.setAttribute('href', `https://felicoach.com/taller.html?slug=${encodeURIComponent(program.slug)}`);
+  }
+  const descEl = document.querySelector('meta[name="description"]');
+  if (descEl && (program.description || program.subtitle)) {
+    descEl.setAttribute('content', `${program.title}: ${program.description || program.subtitle}`);
+  }
   const regUrl = getProgramRegistrationUrl(program);
   const qrDataUrl = await generateQrDataUrl(regUrl);
   const sessions = Array.isArray(program.syllabus) ? program.syllabus : [];

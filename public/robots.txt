@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /classroom.html
+Disallow: /propuestas/
+Disallow: /api/
+Disallow: /talleres/starmedica/
 
 Sitemap: https://felicoach.com/sitemap.xml

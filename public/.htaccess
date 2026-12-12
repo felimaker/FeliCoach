@@ -8,6 +8,10 @@ RewriteRule ^(?!\.well-known/)(.*/)?\. - [F,L]
 RewriteRule ^(ig|instragram)/?$ /instagram/ [R=301,L,NC]
 RewriteRule ^lp/(.+)$ /instagram/$1 [R=301,L,NC]
 
+# Canonicalizar index.html hacia su carpeta raíz para evitar contenido duplicado en Google
+RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
+RewriteRule ^(.*/)?index\.html$ /%1 [R=301,L]
+
 # Página 404 personalizada
 ErrorDocument 404 /404.html
 

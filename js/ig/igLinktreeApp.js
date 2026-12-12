@@ -165,16 +165,36 @@ async function bootIgHub() {
       .join('')}
         </section>
 
+        <!-- Contexto E-E-A-T y Preguntas Frecuentes -->
+        <section aria-label="Preguntas frecuentes sobre FeliCoach" class="rounded-2xl bg-white/85 border border-obsidian/10 p-4 sm:p-5 space-y-2.5 text-left shadow-sm">
+          <h2 class="font-display font-bold text-xs uppercase tracking-widest text-vermilion">Sobre Carlos Molano · FeliCoach Academy</h2>
+          <p class="text-xs text-obsidian/75 leading-relaxed">
+            Más de 15 años formando líderes, médicos y dueños de negocio en EE. UU., Colombia y México en arquitectura empresarial, automatizaciones con IA y liderazgo transformacional certificable.
+          </p>
+          <div class="grid grid-cols-1 gap-2 pt-1">
+            <details class="rounded-xl bg-alabaster/70 border border-obsidian/10 px-3 py-2 text-xs">
+              <summary class="font-display font-bold cursor-pointer text-obsidian">¿Dónde puedo ver el temario completo de AI NextGen y talleres?</summary>
+              <p class="mt-1.5 text-obsidian/70">En <a href="/instagram/curso-ia.html" class="underline font-semibold text-vermilion">Curso de IA</a>, <a href="/instagram/entrenamientos.html" class="underline font-semibold text-vermilion">Entrenamientos</a> o en <a href="/portal.html" class="underline font-semibold text-vermilion">FeliCoach Academy Portal</a>.</p>
+            </details>
+            <details class="rounded-xl bg-alabaster/70 border border-obsidian/10 px-3 py-2 text-xs">
+              <summary class="font-display font-bold cursor-pointer text-obsidian">¿Los certificados son verificables oficialmente?</summary>
+              <p class="mt-1.5 text-obsidian/70">Sí, cada diploma emitido cuenta con código único validable en <a href="/verificar.html" class="underline font-semibold text-vermilion">felicoach.com/verificar.html</a>.</p>
+            </details>
+          </div>
+        </section>
+
         <!-- Footer limpio -->
         <footer class="pt-4 text-center space-y-2 text-[11px] text-obsidian/55">
           <div class="flex flex-wrap justify-center gap-3 font-semibold">
+            <a href="/" class="hover:text-vermilion">Inicio</a>
+            <span>·</span>
             <a href="/portal.html" class="hover:text-vermilion">Campus &amp; Cursos</a>
             <span>·</span>
             <a href="/tienda.html" class="hover:text-vermilion">Tienda</a>
             <span>·</span>
             <a href="/verificar.html" class="hover:text-vermilion">Verificar Certificado</a>
           </div>
-          <p>© ${new Date().getFullYear()} FeliCoach · Carlos Molano.com/instagram</p>
+          <p>© ${new Date().getFullYear()} FeliCoach · felicoach.com/instagram</p>
         </footer>
       </main>
     </div>
