@@ -501,12 +501,12 @@ async function bootIgHub() {
               fetchpriority="high"
               class="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover object-top mx-auto border-[3px] border-[#07080D]"
             />
-            <div title="Perfil Oficial Verificado" class="z-20 w-7 h-7 sm:w-8 sm:h-8 absolute -bottom-1 -right-1 rounded-full flex items-center justify-center">
-              <span class="absolute inset-0 rounded-full bg-emerald-400/60 animate-ping" aria-hidden="true"></span>
-              <span class="relative z-10 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-500 border-2 border-[#07080D] shadow-xl flex items-center justify-center text-white">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              </span>
-            </div>
+            <span title="Cuenta Oficial Verificada" class="z-20 w-8 h-8 sm:w-9 sm:h-9 absolute -bottom-1 -right-1 flex items-center justify-center">
+              <svg viewBox="0 0 40 40" class="w-full h-full drop-shadow-[0_4px_10px_rgba(0,149,246,0.55)]" role="img" aria-label="Cuenta verificada">
+                <path d="M20,4.6Q27.81,1.15 30.89,9.11Q38.85,12.19 35.4,20Q38.85,27.81 30.89,30.89Q27.81,38.85 20,35.4Q12.19,38.85 9.11,30.89Q1.15,27.81 4.6,20Q1.15,12.19 9.11,9.11Q12.19,1.15 20,4.6Z" fill="#0095F6" stroke="#07080D" stroke-width="2.6" paint-order="stroke" />
+                <path d="M14.2 20.5l4 4 7.8-8.2" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
           </div>
 
           <div>
