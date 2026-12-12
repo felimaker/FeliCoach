@@ -36,8 +36,8 @@ const assetPrefix = window.location.pathname.includes('/en/') ? '../' : '';
 
 const t = isEn
   ? {
-      myPortal: 'My Portal',
-      enterAcademy: 'Academy / Sign In',
+      myPortal: 'Portal',
+      enterAcademy: 'Sign In',
       modules: 'modules',
       enterCourse: 'Enter Course & Certificate →',
       subSuccess: 'Subscribed! Welcome to FeliCoach VIP updates.',
@@ -48,8 +48,8 @@ const t = isEn
       hide: 'Hide'
     }
   : {
-      myPortal: 'Mi Portal',
-      enterAcademy: 'Academia / Ingresar',
+      myPortal: 'Portal',
+      enterAcademy: 'Ingresar',
       modules: 'módulos',
       enterCourse: 'Entrar al Curso y Certificado →',
       subSuccess: '¡Suscripción activada! Recibirás contenido estratégico de Carlos Molano.',

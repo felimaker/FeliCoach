@@ -403,27 +403,27 @@
         <div
             class="max-w-7xl mx-auto flex items-center justify-between gap-2 pointer-events-auto bg-alabaster/85 backdrop-blur-xl border border-obsidian/10 rounded-full px-3 sm:px-6 py-2 sm:py-2.5 shadow-sm">
             <!-- Marca -->
-            <a href="#top" class="flex items-center gap-2 sm:gap-2.5 min-w-0 interactive-target">
+            <a href="#top" class="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap interactive-target">
                 <span
                     class="w-8 h-8 rounded-full bg-obsidian text-alabaster flex items-center justify-center font-display font-bold text-xs tracking-tighter shrink-0">
                     FC
                 </span>
-                <div class="flex items-baseline gap-2 min-w-0">
+                <div class="flex items-baseline gap-2 shrink-0">
                     <span
-                        class="font-display font-bold text-sm sm:text-base tracking-tight text-obsidian truncate">FeliCoach</span>
-                    <span class="hidden sm:inline text-xs text-obsidian/50 font-medium whitespace-nowrap">· Carlos Molano</span>
+                        class="font-display font-bold text-sm sm:text-base tracking-tight text-obsidian whitespace-nowrap">FeliCoach</span>
+                    <span class="hidden 2xl:inline text-xs text-obsidian/50 font-medium whitespace-nowrap">· Carlos Molano</span>
                 </div>
             </a>
 
-            <!-- Enlaces Ultra-Limpios -->
+            <!-- Enlaces Ultra-Limpios (solo >= 1024px, sin saltos de línea) -->
             <nav
-                class="hidden md:flex items-center gap-7 text-xs font-display font-semibold uppercase tracking-wider text-obsidian/70">
-                <a href="#vision" class="hover:text-vermilion transition-colors interactive-target">Vision</a>
-                <a href="#metodo" class="hover:text-vermilion transition-colors interactive-target">Method</a>
-                <a href="#ecosistemas" class="hover:text-vermilion transition-colors interactive-target">Programs</a>
-                <div class="relative group">
+                class="hidden lg:flex items-center gap-4 xl:gap-6 text-xs font-display font-semibold uppercase tracking-wider text-obsidian/70 whitespace-nowrap shrink-0">
+                <a href="#vision" class="hover:text-vermilion transition-colors whitespace-nowrap shrink-0 interactive-target">Vision</a>
+                <a href="#metodo" class="hover:text-vermilion transition-colors whitespace-nowrap shrink-0 interactive-target">Method</a>
+                <a href="#ecosistemas" class="hover:text-vermilion transition-colors whitespace-nowrap shrink-0 interactive-target">Programs</a>
+                <div class="relative group shrink-0">
                     <a href="#servicios"
-                        class="inline-flex items-center gap-1 hover:text-vermilion transition-colors interactive-target py-2">
+                        class="inline-flex items-center gap-1 hover:text-vermilion transition-colors whitespace-nowrap interactive-target py-2">
                         <span>Services</span>
                         <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180"></i>
                     </a>
@@ -445,36 +445,37 @@
                         </div>
                     </div>
                 </div>
-                <a href="#sala" class="hover:text-vermilion transition-colors interactive-target">Live Rooms</a>
+                <a href="#sala" class="hover:text-vermilion transition-colors whitespace-nowrap shrink-0 interactive-target">Live Rooms</a>
             </nav>
 
-            <!-- CTA Directo + Selector Idioma -->
+            <!-- CTA Directo + Portal + Selector Idioma -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <a href="../" aria-label="Cambiar a Español" title="Español (ES)"
-                    class="interactive-target w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-1.5 rounded-full border border-obsidian/15 hover:border-obsidian text-[11px] font-display font-bold tracking-wider text-obsidian/80 hover:text-obsidian transition-colors flex items-center justify-center shrink-0">
+                    class="interactive-target w-9 h-9 sm:w-auto sm:h-9 sm:px-3 rounded-full border border-obsidian/15 hover:border-obsidian text-[11px] font-display font-bold tracking-wider text-obsidian/80 hover:text-obsidian transition-colors flex items-center justify-center shrink-0 whitespace-nowrap">
                     <svg class="w-4 h-4 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
                     <span class="hidden sm:inline">ES</span>
                 </a>
-                <a href="../portal.html" data-open-auth="signin"
-                    class="interactive-target hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-paper hover:bg-obsidian hover:text-alabaster border border-obsidian/15 font-display font-bold text-xs text-obsidian transition-colors whitespace-nowrap">
-                    <span data-nav-portal-label>Academy / Sign In</span>
+                <a href="../portal.html" data-open-auth="signin" aria-label="Portal" title="Portal"
+                    class="interactive-target hidden sm:inline-flex items-center justify-center gap-1.5 w-9 h-9 xl:w-auto xl:px-3.5 rounded-full bg-paper hover:bg-obsidian hover:text-alabaster border border-obsidian/15 font-display font-bold text-xs text-obsidian transition-colors whitespace-nowrap shrink-0">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i>
+                    <span class="hidden xl:inline" data-nav-portal-label>Portal</span>
                 </a>
                 <a href="#diagnostico" aria-label="Contact" title="Contact" onclick="trackFeliEvent('cta_click', { location: 'navbar' })"
-                    class="magnetic-btn interactive-target w-9 h-9 sm:w-auto sm:h-auto sm:px-5 sm:py-2 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-semibold text-xs tracking-wide flex items-center justify-center gap-2 shrink-0 whitespace-nowrap">
+                    class="magnetic-btn interactive-target w-9 h-9 sm:w-auto sm:h-9 sm:px-4 xl:px-5 rounded-full bg-obsidian hover:bg-vermilion text-alabaster font-display font-semibold text-xs tracking-wide flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap">
                     <svg class="w-4 h-4 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
                     <span class="hidden sm:inline">Contact</span>
-                    <i data-lucide="arrow-up-right" class="hidden sm:inline-block w-3.5 h-3.5"></i>
+                    <i data-lucide="arrow-up-right" class="hidden sm:inline-block w-3.5 h-3.5 shrink-0"></i>
                 </a>
                 <button id="mobileNavToggle" aria-label="Menu"
-                    class="md:hidden w-9 h-9 rounded-full border border-obsidian/15 text-obsidian flex items-center justify-center shrink-0">
+                    class="lg:hidden w-9 h-9 rounded-full border border-obsidian/15 text-obsidian flex items-center justify-center shrink-0">
                     <i data-lucide="menu" class="w-4 h-4"></i>
                 </button>
             </div>
         </div>
 
-        <!-- Menú Móvil Desplegable (Exact parity with desktop bar) -->
+        <!-- Menú Móvil / Tablet Desplegable (< 1024px) -->
         <div id="mobileNavMenu"
-            class="hidden md:hidden max-w-7xl mx-auto mt-2 pointer-events-auto bg-obsidian text-alabaster rounded-3xl p-6 shadow-2xl border border-white/10 space-y-3">
+            class="hidden lg:hidden max-w-7xl mx-auto mt-2 pointer-events-auto bg-obsidian text-alabaster rounded-3xl p-6 shadow-2xl border border-white/10 space-y-3">
             <a href="#vision" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">Vision</a>
             <a href="#metodo" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">Method</a>
             <a href="#ecosistemas" class="block py-1.5 font-display text-lg hover:text-champagne mobile-nav-link">Programs</a>
@@ -553,7 +554,7 @@
                         <a href="../portal.html"
                             class="shadcn-btn bg-white text-obsidian hover:bg-champagne-light rounded-full px-5 py-3 sm:py-3.5 shadow-lg whitespace-nowrap">
                             <i data-lucide="graduation-cap" class="w-4 h-4"></i>
-                            <span class="sm:hidden">Portal</span><span class="hidden sm:inline" data-nav-portal-label>Academy / Sign In</span>
+                            <span data-nav-portal-label>Portal</span>
                         </a>
                     </div>
 
