@@ -4,6 +4,7 @@
 // ============================================================================
 import { supabase } from '/js/portal/supabaseClient.js';
 import { logAudit } from './lmsService.js';
+import { initMetaPixelTracking } from './metaPixelEngine.js';
 
 export const THEME_STORAGE_KEY = 'fc_active_theme';
 
@@ -167,6 +168,7 @@ export async function saveSiteTheme(themeKey, actor) {
 export async function initGlobalTheme() {
   const initial = getStoredThemeKey();
   applyThemeToDom(initial);
+  initMetaPixelTracking().catch(() => {});
   const remote = await fetchSiteTheme();
   if (remote && remote !== initial) {
     applyThemeToDom(remote);

@@ -16,11 +16,18 @@ import {
   updateSocialLeadStatus
 } from '/js/shared/socialService.js';
 import { uploadAcademyAsset } from '/js/shared/lmsService.js';
+import {
+  fetchTrackingConfig,
+  saveTrackingConfig,
+  sanitizeMetaPixelId,
+  sanitizeGa4Id
+} from '/js/shared/metaPixelEngine.js';
 import { esc, formatDateShort, showToast } from '/js/shared/dialogUtils.js';
 
-let activeTab = 'links'; // 'links' | 'profile' | 'smtp' | 'leads'
+let activeTab = 'links'; // 'links' | 'profile' | 'smtp' | 'pixels' | 'leads'
 let editingLink = null;
 let cachedSmtp = null;
+let cachedTracking = null;
 let loadedOnce = false;
 
 const URL_PRESETS = [
@@ -471,19 +478,101 @@ function renderLeadsTab(leads, query) {
   `;
 }
 
+function renderPixelsTab(cfg = {}) {
+  const pixelId = sanitizeMetaPixelId(cfg.meta_pixel_id);
+  const ga4Id = sanitizeGa4Id(cfg.ga4_measurement_id);
+  const enabled = cfg.tracking_enabled !== false;
+
+  return `
+    <div class="grid lg:grid-cols-2 gap-6 items-start">
+      <form id="social-tracking-form" class="shadcn-card p-6 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold">Meta Pixel (Facebook / Instagram Ads) &amp; GA4</h3>
+            <p class="text-xs text-muted-foreground mt-0.5">Se inyecta automáticamente en todo el sitio público (Home, /en/, /instagram/*, /tienda.html, /taller.html, /portal.html) sin tocar código.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
+            pixelId && enabled ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700'
+          }">${pixelId && enabled ? 'Píxel Activo' : 'Sin ID Activo'}</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Meta Pixel ID (Identificador del conjunto de datos — 15 a 16 dígitos)</label>
+          <input type="text" name="meta_pixel_id" inputmode="numeric" value="${esc(pixelId)}" placeholder="Ej: 123456789012345" class="shadcn-input w-full font-mono" />
+          <p class="text-[11px] text-muted-foreground mt-1">Lo obtienes en Meta Business Suite → Administrador de eventos → Orígenes de datos → Configuración.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Google Analytics 4 Measurement ID (Opcional)</label>
+          <input type="text" name="ga4_measurement_id" value="${esc(ga4Id)}" placeholder="Ej: G-XXXXXXXXXX" class="shadcn-input w-full font-mono uppercase" />
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+          <input type="checkbox" name="tracking_enabled" ${enabled ? 'checked' : ''} class="rounded" />
+          Activar rastreo de eventos en páginas públicas (excluye Admin y Aula privada)
+        </label>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-border">
+          <a href="/instagram/" target="_blank" rel="noopener" class="shadcn-btn shadcn-btn-outline h-9 px-4 text-xs font-semibold">Probar en /instagram ↗</a>
+          <button type="submit" class="shadcn-btn shadcn-btn-primary h-9 px-5 text-xs font-bold">Guardar Píxeles</button>
+        </div>
+      </form>
+
+      <div class="shadcn-card p-6 space-y-4">
+        <div>
+          <h4 class="text-sm font-bold">Eventos Conectados Automáticamente</h4>
+          <p class="text-xs text-muted-foreground mt-0.5">Todo visitante en cualquier landing pública envía telemetría a Meta Ads Manager:</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div class="p-3 rounded-xl bg-muted/40 border border-border">
+            <strong class="block font-mono text-vermilion">PageView</strong>
+            <span class="text-muted-foreground">Cada visita a cualquier ruta pública.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-muted/40 border border-border">
+            <strong class="block font-mono text-vermilion">ViewContent</strong>
+            <span class="text-muted-foreground">Landings /instagram/*, cursos, talleres, tienda y drawers.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-muted/40 border border-border">
+            <strong class="block font-mono text-emerald-700">Contact + WhatsAppClick</strong>
+            <span class="text-muted-foreground">Cada clic en botones hacia WhatsApp con su origen.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-muted/40 border border-border">
+            <strong class="block font-mono text-emerald-700">Lead &amp; InitiateCheckout</strong>
+            <span class="text-muted-foreground">Registros a programas y botones de pago/tienda.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-muted/40 border border-border">
+            <strong class="block font-mono text-sky-700">ScrollDepth + SectionView</strong>
+            <span class="text-muted-foreground">Profundidad 25/50/75/100% y secciones realmente vistas.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-muted/40 border border-border">
+            <strong class="block font-mono text-sky-700">EngagedSession</strong>
+            <span class="text-muted-foreground">Sesiones reales de 15s y 45s sin rebote.</span>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-300/60 text-xs space-y-1">
+          <strong class="text-amber-900">Importante en Producción:</strong>
+          <p class="text-amber-900/80">1) Ejecuta <code>011_felicoach_meta_pixel.sql</code> en Supabase SQL Editor. 2) Verifica el dominio <code>felicoach.com</code> en Meta Business Suite usando registro TXT en Cloudflare DNS.</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 export async function renderSocialModule(host, ctx) {
-  if (!loadedOnce || !cachedSmtp) {
+  if (!loadedOnce || !cachedSmtp || !cachedTracking) {
     loadedOnce = true;
-    const [freshProfile, freshLinks, freshLeads, freshSmtp] = await Promise.all([
+    const [freshProfile, freshLinks, freshLeads, freshSmtp, freshTracking] = await Promise.all([
       fetchSocialProfile().catch(() => ctx.socialProfile || SEED_SOCIAL_PROFILE),
       fetchSocialLinks({ includeInactive: true }).catch(() => ctx.socialLinks || SEED_SOCIAL_LINKS),
       fetchSocialLeads().catch(() => ctx.socialLeads || []),
-      fetchGmailSmtpConfig().catch(() => ({}))
+      fetchGmailSmtpConfig().catch(() => ({})),
+      fetchTrackingConfig().catch(() => ({}))
     ]);
     ctx.socialProfile = freshProfile;
     ctx.socialLinks = freshLinks;
     ctx.socialLeads = freshLeads;
     cachedSmtp = freshSmtp;
+    cachedTracking = freshTracking;
   }
 
   const socialProfile = ctx.socialProfile || SEED_SOCIAL_PROFILE;
@@ -511,6 +600,7 @@ export async function renderSocialModule(host, ctx) {
         ${[
       { id: 'links', label: `Linktree (${socialLinks.length})` },
       { id: 'profile', label: 'Perfil & Conexiones' },
+      { id: 'pixels', label: 'Píxeles / Meta' },
       { id: 'smtp', label: 'SMTP Gmail' },
       { id: 'leads', label: `Leads (${socialLeads.length})` }
     ]
@@ -528,9 +618,11 @@ export async function renderSocialModule(host, ctx) {
       ? renderLinksTab(socialProfile, socialLinks)
       : activeTab === 'profile'
         ? renderProfileTab(socialProfile, socialLinks)
-        : activeTab === 'smtp'
-          ? renderSmtpTab(cachedSmtp || {})
-          : renderLeadsTab(socialLeads, ctx.searchQuery)
+        : activeTab === 'pixels'
+          ? renderPixelsTab(cachedTracking || {})
+          : activeTab === 'smtp'
+            ? renderSmtpTab(cachedSmtp || {})
+            : renderLeadsTab(socialLeads, ctx.searchQuery)
     }
       </div>
     </div>
@@ -717,6 +809,32 @@ export async function renderSocialModule(host, ctx) {
     );
     showToast('Perfil y conexiones sociales guardadas.', 'success');
     renderSocialModule(host, ctx);
+  });
+
+  // Pixels / Meta tab binding
+  host.querySelector('#social-tracking-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const rawPixel = String(fd.get('meta_pixel_id') || '').trim();
+    const cleanPixel = sanitizeMetaPixelId(rawPixel);
+    if (rawPixel && !cleanPixel) {
+      showToast('El Meta Pixel ID debe contener entre 8 y 20 dígitos numéricos.', 'error');
+      return;
+    }
+    try {
+      cachedTracking = await saveTrackingConfig(
+        {
+          meta_pixel_id: cleanPixel,
+          ga4_measurement_id: String(fd.get('ga4_measurement_id') || '').trim(),
+          tracking_enabled: fd.get('tracking_enabled') === 'on'
+        },
+        ctx.profile
+      );
+      showToast('Configuración de Meta Pixel y analítica guardada.', 'success');
+      renderSocialModule(host, ctx);
+    } catch (err) {
+      showToast(err.message || 'No se pudo guardar la configuración de píxeles.', 'error');
+    }
   });
 
   // SMTP tab bindings
