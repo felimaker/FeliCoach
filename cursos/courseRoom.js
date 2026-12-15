@@ -5,6 +5,7 @@
 import { getCurrentSession, getUserProfile, isAdminUser } from '/js/portal/authService.js';
 import { checkProgramAccess, fetchPrograms } from '/js/shared/lmsService.js';
 import { supabase } from '/js/portal/supabaseClient.js';
+import { initGlobalTheme } from '/js/shared/themeEngine.js';
 
 function esc(s) {
   return String(s ?? '')
@@ -15,6 +16,7 @@ function esc(s) {
 }
 
 export async function mountCourseRoom(programSlug, fallbackData) {
+  initGlobalTheme();
   const root = document.getElementById('course-room-root');
   if (!root) return;
 

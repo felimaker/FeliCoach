@@ -8,10 +8,12 @@ import { supabase } from '/js/portal/supabaseClient.js';
 import { logAudit } from './lmsService.js';
 
 const LS_TRACKING_KEY = 'fc_tracking_config_v1';
-const SKIP_TRACKING_REGEX = /\/(admin\.html|classroom\.html|flow-admin\.html)/i;
+const SKIP_TRACKING_REGEX = /\/(admin\.html|classroom\.html|flow-admin\.html|propuestas)/i;
+export const DEFAULT_META_PIXEL_ID = '3088689691474214';
 
 let booted = false;
 let activePixelId = '';
+const initializedPixels = new Set();
 let activeGa4Id = '';
 const eventBuffer = [];
 
@@ -26,7 +28,7 @@ export function sanitizeGa4Id(raw) {
 }
 
 export function getCachedTrackingConfig() {
-  const envPixel = sanitizeMetaPixelId(import.meta.env?.VITE_META_PIXEL_ID);
+  const envPixel = sanitizeMetaPixelId(import.meta.env?.VITE_META_PIXEL_ID) || DEFAULT_META_PIXEL_ID;
   const envGa4 = sanitizeGa4Id(import.meta.env?.VITE_GA4_MEASUREMENT_ID);
   try {
     const raw = localStorage.getItem(LS_TRACKING_KEY);
@@ -68,7 +70,7 @@ export async function fetchTrackingConfig() {
   try {
     const { data, error } = await supabase
       .from('site_settings')
-      .select('meta_pixel_id, ga4_measurement_id, tracking_enabled')
+      .select('*')
       .eq('id', 'default')
       .maybeSingle();
 
@@ -120,8 +122,14 @@ export async function saveTrackingConfig(input, actor) {
 }
 
 function injectMetaPixelScript(pixelId) {
-  if (!pixelId || typeof window === 'undefined' || activePixelId === pixelId) return;
+  if (!pixelId || typeof window === 'undefined') return;
   activePixelId = pixelId;
+
+  // Evitar doble init / doble PageView si el bloque oficial de Meta en <head> ya lo disparó
+  const headInitMap = (window.__FC_HEAD_PIXELS__ && typeof window.__FC_HEAD_PIXELS__ === 'object')
+    ? window.__FC_HEAD_PIXELS__
+    : {};
+  const alreadyInHead = Boolean(headInitMap[pixelId]);
 
   if (!window.fbq) {
     (function (f, b, e, v, n, t, s) {
@@ -142,10 +150,13 @@ function injectMetaPixelScript(pixelId) {
     })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
   }
 
-  window.fbq('init', pixelId);
-  window.fbq('track', 'PageView');
+  if (!alreadyInHead && !initializedPixels.has(pixelId)) {
+    window.fbq('init', pixelId);
+    window.fbq('track', 'PageView');
+  }
+  initializedPixels.add(pixelId);
 
-  // Reproducir eventos disparados antes de que cargara el pixelId desde Supabase
+  // Reproducir eventos disparados antes de que cargara el pixelId
   while (eventBuffer.length > 0) {
     const item = eventBuffer.shift();
     if (!item) continue;
@@ -219,13 +230,17 @@ function bindGlobalTelemetryListeners() {
     }
   };
 
-  // Disparar ViewContent automático en landings comerciales clave y /instagram/
-  if (/\/instagram\/|\/taller\.html|\/tienda\.html|\/cursos\//i.test(path)) {
+  // Disparar ViewContent automático en rutas públicas clave (Home, /instagram/*, tienda, taller, cursos)
+  if (path === '/' || path === '/en/' || path === '/en/index.html' || /\/instagram\/|\/taller\.html|\/tienda\.html|\/cursos\//i.test(path)) {
     trackMetaEvent(
       'ViewContent',
       {
         content_name: document.title,
-        content_category: path.includes('/instagram') ? 'instagram_funnel' : 'academy_program'
+        content_category: path.includes('/instagram')
+          ? 'instagram_funnel'
+          : (path === '/' || path.startsWith('/en'))
+            ? 'main_landing'
+            : 'academy_program'
       },
       { standard: true }
     );

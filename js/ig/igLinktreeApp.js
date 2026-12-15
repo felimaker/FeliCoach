@@ -8,6 +8,7 @@ import { animate as animeAnimate, stagger as animeStagger } from 'animejs';
 import lottie from 'lottie-web';
 import { animate as motionAnimate, inView } from 'motion';
 import { initGlobalTheme } from '/js/shared/themeEngine.js';
+import { trackMetaEvent } from '/js/shared/metaPixelEngine.js';
 import {
   fetchSocialProfile,
   fetchSocialLinks,
@@ -698,6 +699,11 @@ async function bootIgHub() {
   mountIgThreeScene(document.getElementById('igThreeBg'));
   mountIgLottieIcons();
   runIgChoreography();
+  trackMetaEvent('InstagramHubView', {
+    source: 'instagram_bio',
+    links_count: orderedLinks.length,
+    social_count: networks.length
+  });
 
   root.querySelectorAll('[data-ig-link-id]').forEach((anchor) => {
     anchor.addEventListener('click', () => {
@@ -707,6 +713,7 @@ async function bootIgHub() {
   });
 
   document.getElementById('igShareBtn')?.addEventListener('click', async () => {
+    trackMetaEvent('InstagramShareQR', { url: window.location.href });
     let dialog = document.getElementById('igShareQrDialog');
     if (!dialog) {
       dialog = document.createElement('dialog');
